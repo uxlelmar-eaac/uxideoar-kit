@@ -15,6 +15,8 @@ permissions:
 env:
   REGISTRY: ghcr.io
   OWNER: uxlelmar-eaac
+  # Los repos hermanos del producto viven bajo otro owner que el Kit.
+  SIBLINGS_OWNER: uxlelmarxinotheo-eaac
   # Las imágenes del producto se construyen desde los repos hermanos (checkout
   # por path) contra el SHA del tag; ajústalo si viven en repos separados.
   PRODUCT_BACKEND_PATH: uxideoar-backend
@@ -42,14 +44,14 @@ jobs:
       - name: Checkout producto (backend)
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/uxideoar-backend
+          repository: ${{ env.SIBLINGS_OWNER }}/uxideoar-backend
           path: uxideoar-backend
           ref: main
 
       - name: Checkout producto (frontend)
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/uxideoar-frontend
+          repository: ${{ env.SIBLINGS_OWNER }}/uxideoar-frontend
           path: uxideoar-frontend
           ref: main
 
@@ -127,13 +129,13 @@ jobs:
       - name: Checkout producto (backend)
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/uxideoar-backend
+          repository: ${{ env.SIBLINGS_OWNER }}/uxideoar-backend
           path: uxideoar-backend
           ref: main
       - name: Checkout producto (frontend)
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/uxideoar-frontend
+          repository: ${{ env.SIBLINGS_OWNER }}/uxideoar-frontend
           path: uxideoar-frontend
           ref: main
 
