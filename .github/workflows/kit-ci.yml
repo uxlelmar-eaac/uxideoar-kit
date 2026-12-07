@@ -26,6 +26,7 @@ jobs:
 
       - name: Valida compose.kit.yml (y el override local)
         run: |
+          export KIT_ENV_FILE=.env.kit.example
           docker compose -f compose.kit.yml --env-file .env.kit.example config --quiet
           docker compose -f compose.kit.yml -f compose.kit.local.yml --env-file .env.kit.example config --quiet
 
