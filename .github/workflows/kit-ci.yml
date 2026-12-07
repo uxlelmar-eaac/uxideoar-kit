@@ -1,0 +1,48 @@
+name: Kit CI
+
+# Lint + typecheck + test + build de los dos paquetes del Kit, y validación
+# sintáctica de los compose. En cada PR y push a main.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Activa pnpm (corepack)
+        run: corepack enable
+
+      - name: Instala dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Valida compose.kit.yml (y el override local)
+        run: |
+          docker compose -f compose.kit.yml --env-file .env.kit.example config --quiet
+          docker compose -f compose.kit.yml -f compose.kit.local.yml --env-file .env.kit.example config --quiet
+
+      - name: Typecheck
+        run: pnpm typecheck
+
+      - name: Lint (backend + frontend)
+        run: pnpm lint
+
+      - name: Lint CSS (frontend)
+        run: pnpm lint:css
+
+      - name: Format check
+        run: pnpm format:check
+
+      - name: Tests
+        run: pnpm test
+
+      - name: Build
+        run: pnpm build

@@ -1,0 +1,23 @@
+.row {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.box {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--action-primary-bg);
+  cursor: pointer;
+}
+
+.box:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.label {
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}

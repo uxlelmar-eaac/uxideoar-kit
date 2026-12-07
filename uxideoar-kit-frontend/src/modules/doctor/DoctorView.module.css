@@ -1,0 +1,40 @@
+.checkList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.checkRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.checkHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.optional {
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.checkDetail {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.checkRemediation {
+  margin: 0;
+  color: var(--text-brand);
+  font-size: var(--font-size-sm);
+}

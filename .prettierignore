@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.next/
+coverage/
+release/
+pnpm-lock.yaml
+*.log

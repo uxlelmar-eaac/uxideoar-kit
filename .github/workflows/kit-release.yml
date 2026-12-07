@@ -1,0 +1,169 @@
+name: Kit Release
+
+# En tag v* o manual: construye y publica las imágenes multi-arch del producto
+# en GHCR, empaqueta el Kit para Win/Mac/Linux y corre el smoke E2E completo.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+env:
+  REGISTRY: ghcr.io
+  OWNER: uxlelmar-eaac
+  # Las imágenes del producto se construyen desde los repos hermanos (checkout
+  # por path) contra el SHA del tag; ajústalo si viven en repos separados.
+  PRODUCT_BACKEND_PATH: uxideoar-backend
+  PRODUCT_FRONTEND_PATH: uxideoar-frontend
+
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          # [nombre, contexto, dockerfile, plataformas, build-args]
+          - { name: uxideoar-backend, context: uxideoar-backend, dockerfile: uxideoar-backend/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '' }
+          - { name: uxideoar-frontend, context: uxideoar-frontend, dockerfile: uxideoar-frontend/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: 'kit' }
+          - { name: uxideoar-manim, context: uxideoar-backend/sidecars/manim, dockerfile: uxideoar-backend/sidecars/manim/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '' }
+          - { name: uxideoar-matte, context: uxideoar-backend/sidecars/matte, dockerfile: uxideoar-backend/sidecars/matte/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '' }
+          - { name: uxideoar-voice-clone, context: uxideoar-backend/sidecars/voice-clone, dockerfile: uxideoar-backend/sidecars/voice-clone/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '' }
+          - { name: uxideoar-motion, context: uxideoar-backend/sidecars/motion, dockerfile: uxideoar-backend/sidecars/motion/Dockerfile, platforms: 'linux/amd64', args: '' }
+          - { name: uxideoar-gpu, context: uxideoar-backend/sidecars/gpu, dockerfile: uxideoar-backend/sidecars/gpu/Dockerfile, platforms: 'linux/amd64', args: '' }
+    steps:
+      - uses: actions/checkout@v4
+
+      # Repos hermanos del producto (misma organización): se traen por submodule
+      # o checkout explícito. Ajusta `repository` si viven en repos separados.
+      - name: Checkout producto (backend)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/uxideoar-backend
+          path: uxideoar-backend
+          ref: main
+
+      - name: Checkout producto (frontend)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/uxideoar-frontend
+          path: uxideoar-frontend
+          ref: main
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build args del frontend para el Kit
+        if: matrix.args == 'kit'
+        run: |
+          cat >> "$GITHUB_ENV" <<'EOF'
+          FRONTEND_ARGS<<EOT
+          PORT=3005
+          NEXT_PUBLIC_URL_BACK=http://backend:4005
+          NEXT_PUBLIC_SITE_NAME=Uxideoar
+          NEXT_PUBLIC_SITE_URL=http://127.0.0.1:3080
+          NEXT_PUBLIC_SITE_LOCALE=es-MX
+          NEXT_PUBLIC_ALLOW_INDEXING=false
+          NEXT_PUBLIC_DISABLE_PWA=true
+          NEXT_PUBLIC_LOCAL_HTTP_MODE=true
+          EOT
+          EOF
+
+      - name: Build & push
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          platforms: ${{ matrix.platforms }}
+          push: true
+          build-args: ${{ env.FRONTEND_ARGS }}
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ matrix.name }}:${{ github.ref_name }}
+            ${{ env.REGISTRY }}/${{ env.OWNER }}/${{ matrix.name }}:latest
+
+  packages:
+    needs: images
+    strategy:
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: 'linux-amd64', embed: '--embed-node' }
+          - { os: ubuntu-latest, target: 'linux-arm64', embed: '--embed-node' }
+          - { os: macos-14, target: 'darwin-arm64', embed: '--embed-node' }
+          - { os: macos-13, target: 'darwin-amd64', embed: '--embed-node' }
+          - { os: windows-latest, target: 'win-x64', embed: '--embed-node' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - name: Empaqueta ${{ matrix.target }}
+        run: pnpm package:release -- --target ${{ matrix.target }} ${{ matrix.embed }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kit-${{ matrix.target }}
+          path: release/uxideoar-kit-*
+          retention-days: 14
+
+  smoke-e2e:
+    needs: packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Para el modo --local-build el smoke construye las imágenes desde los
+      # repos hermanos presentes en el workspace.
+      - name: Checkout producto (backend)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/uxideoar-backend
+          path: uxideoar-backend
+          ref: main
+      - name: Checkout producto (frontend)
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/uxideoar-frontend
+          path: uxideoar-frontend
+          ref: main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+
+      - name: Smoke E2E contra Docker real
+        run: pnpm smoke:e2e -- --local-build
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: kit-logs-fallo
+          path: |
+            /home/runner/.uxideoar-kit/logs/
+          retention-days: 7
+
+  release:
+    needs: [packages, smoke-e2e]
+    runs-on: ubuntu-latest
+    if: startsWith(github.ref, 'refs/tags/v')
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: release
+      - name: Publica los paquetes en el Release del tag
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/uxideoar-kit-*

@@ -1,0 +1,43 @@
+.banner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+}
+
+.info {
+  color: var(--text-secondary);
+  background: var(--bg-raised);
+  border-color: var(--border-default);
+}
+
+.success {
+  color: var(--status-ok-fg);
+  background: var(--status-ok-bg);
+  border-color: var(--status-ok-border);
+}
+
+.warning {
+  color: var(--status-warning-fg);
+  background: var(--status-warning-bg);
+  border-color: var(--status-warning-border);
+}
+
+.error {
+  color: var(--status-error-fg);
+  background: var(--status-error-bg);
+  border-color: var(--status-error-border);
+}
+
+.title {
+  color: inherit;
+  font-size: var(--font-size-sm);
+}
+
+.text {
+  color: var(--text-secondary);
+}

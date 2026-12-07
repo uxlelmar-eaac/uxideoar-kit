@@ -1,0 +1,26 @@
+# Dependencias
+node_modules/
+
+# Artefactos de build
+dist/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+
+# Secretos locales del Kit (jamás en Git)
+.env
+.env.kit
+.env*.local
+.session-token
+
+# Datos y salidas del Kit
+release/
+.uxideoar-kit/
+logs/
+backups/
+
+# Varios
+*.log
+.DS_Store
+Thumbs.db

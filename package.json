@@ -1,0 +1,29 @@
+{
+  "name": "uxideoar-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Uxideoar Kit: instalador local y panel de control multiplataforma (Windows, Linux, macOS) para Uxideoar.",
+  "packageManager": "pnpm@12.4.2",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev:backend": "pnpm --filter uxideoar-kit-backend dev",
+    "dev:frontend": "pnpm --filter uxideoar-kit-frontend dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "lint": "pnpm -r lint",
+    "lint:css": "pnpm --filter uxideoar-kit-frontend lint:css",
+    "format:check": "pnpm -r format:check",
+    "test": "pnpm -r test",
+    "kit:cli": "pnpm --filter uxideoar-kit-backend cli",
+    "install:kit": "tsx scripts/instalar-kit.ts",
+    "package:release": "tsx scripts/package-release.ts",
+    "smoke:e2e": "tsx scripts/smoke-e2e.ts"
+  },
+  "devDependencies": {
+    "prettier": "^3.6.2",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}

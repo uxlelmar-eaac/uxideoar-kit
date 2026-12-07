@@ -1,0 +1,307 @@
+# Uxideoar Kit — stack autocontenido (usuarios finales).
+#
+# Todo lo que necesita el producto vive aquí: red propia, volúmenes nombrados
+# y solo puertos de loopback. Nada depende de redes externas del VPS hermano
+# (rd_proxy ni rd_<slug>): el Kit es una instalación independiente.
+#
+# Desarrollo local: añade el override (construye contra los repos hermanos):
+#   docker compose -f compose.kit.yml -f compose.kit.local.yml up -d --build
+#
+# Por defecto usa las imágenes publicadas en GHCR por CI (multi-arch).
+
+name: uxideoar-kit
+
+networks:
+  kit-internal:
+    driver: bridge
+    name: uxideoar-kit-net
+
+services:
+  # ── PostgreSQL 17 ────────────────────────────────────────────────────────────
+  db:
+    image: postgres:17-bookworm
+    container_name: uxideoar-kit-db
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-uxideoar}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD es obligatoria}
+      - POSTGRES_DB=${POSTGRES_DB:-uxideoar}
+    volumes:
+      - kit-pgdata:/var/lib/postgresql/data
+    networks:
+      - kit-internal
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+  # ── API del producto (NestJS + ffmpeg + edge-tts) ───────────────────────────
+  # Solo red interna: el navegador nunca la alcanza directamente; la UI del
+  # producto reescribe /auth/* y /backend/* hacia ella.
+  backend:
+    image: ${KIT_REGISTRY:-ghcr.io/uxlelmar-eaac}/uxideoar-backend:${KIT_VERSION:-0.1.0}
+    container_name: uxideoar-kit-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - kit-render:/data/render
+      - kit-assets:/data/assets
+      - kit-studio:/data/studio
+      - kit-avatars:/data/avatars
+      - kit-agents:/data/agents
+    env_file:
+      - path: ${KIT_ENV_FILE:-.env}
+        required: true
+    environment:
+      - NODE_ENV=production
+      - PORT=4005
+      - AVATARS_STORAGE_DIR=/data/avatars
+      - SUBTITLE_FONTS_STORAGE_DIR=/data/assets/subtitle-fonts
+      - RUN_MIGRATIONS=${RUN_MIGRATIONS:-true}
+    networks:
+      - kit-internal
+    healthcheck:
+      test: ['CMD', './healthcheck.sh']
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '5'
+
+  # ── UI del producto (Next.js standalone) ────────────────────────────────────
+  # Única puerta del navegador hacia el stack: 127.0.0.1:<KIT_UI_PORT>.
+  frontend:
+    image: ${KIT_REGISTRY:-ghcr.io/uxlelmar-eaac}/uxideoar-frontend:${KIT_VERSION:-0.1.0}
+    container_name: uxideoar-kit-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    ports:
+      - '${KIT_BIND_HOST:-127.0.0.1}:${KIT_UI_PORT:-3080}:3005'
+    environment:
+      - PORT=3005
+      - HOSTNAME=0.0.0.0
+    networks:
+      - kit-internal
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'wget',
+          '--no-verbose',
+          '--tries=1',
+          '--spider',
+          'http://127.0.0.1:3005/login',
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+  # ── Perfiles opcionales ──────────────────────────────────────────────────────
+  # Se activan desde el panel (PATCH /config) o `--profile <p>`. Sus *_URL y
+  # *_TOKEN los rellena el Kit al activar cada perfil.
+
+  # Worker de render dedicado (la API deja de renderizar con RENDER_WORKER_ENABLED=false).
+  worker:
+    profiles: ['worker']
+    image: ${KIT_REGISTRY:-ghcr.io/uxlelmar-eaac}/uxideoar-backend:${KIT_VERSION:-0.1.0}
+    container_name: uxideoar-kit-worker
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - kit-render:/data/render
+      - kit-assets:/data/assets
+      - kit-studio:/data/studio
+      - kit-avatars:/data/avatars
+      - kit-agents:/data/agents
+    env_file:
+      - path: ${KIT_ENV_FILE:-.env}
+        required: true
+    environment:
+      - NODE_ENV=production
+      - PORT=4005
+      - RUN_MIGRATIONS=false
+      - RENDER_WORKER_ENABLED=true
+    networks:
+      - kit-internal
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '5'
+
+  # Motion graphics / pizarra / caricatura 2D (Rhubarb Lip Sync x86_64).
+  motion:
+    profiles: ['motion']
+    platform: linux/amd64
+    image: ${KIT_REGISTRY:-ghcr.io/uxlelmar-eaac}/uxideoar-motion:${KIT_VERSION:-0.1.0}
+    container_name: uxideoar-kit-motion
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=2g
+    environment:
+      - PORT=4100
+      - MOTION_TOKEN=${MOTION_RENDERER_TOKEN:-}
+      - MOTION_CONCURRENCY=${MOTION_RENDER_CONCURRENCY:-2}
+    networks:
+      - kit-internal
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+  # Diagramas y fórmulas con Manim.
+  manim:
+    profiles: ['manim']
+    image: ${KIT_REGISTRY:-ghcr.io/uxlelmar-eaac}/uxideoar-manim:${KIT_VERSION:-0.1.0}
+    container_name: uxideoar-kit-manim
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=2g
+    environment:
+      - PORT=4200
+      - MANIM_TOKEN=${MANIM_RENDERER_TOKEN:-}
+      - MANIM_CONCURRENCY=${MANIM_RENDER_CONCURRENCY:-2}
+    networks:
+      - kit-internal
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+  # Clonado de voz local (Chatterbox Multilingual, CPU).
+  voice-clone:
+    profiles: ['voz']
+    image: ${KIT_REGISTRY:-ghcr.io/uxlelmar-eaac}/uxideoar-voice-clone:${KIT_VERSION:-0.1.0}
+    container_name: uxideoar-kit-voice-clone
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=1g
+    volumes:
+      - kit-voice-models:/models
+    environment:
+      - PORT=4400
+      - VOICE_CLONE_TOKEN=${VOICE_CLONE_TOKEN:-}
+      - VOICE_CLONE_CONCURRENCY=1
+    networks:
+      - kit-internal
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+  # Recorte de fondo de avatares (BiRefNet lite + rembg, CPU).
+  matte:
+    profiles: ['avatares']
+    image: ${KIT_REGISTRY:-ghcr.io/uxlelmar-eaac}/uxideoar-matte:${KIT_VERSION:-0.1.0}
+    container_name: uxideoar-kit-matte
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=512m
+    volumes:
+      - kit-matte-models:/models
+    environment:
+      - PORT=4410
+      - MATTE_TOKEN=${MATTE_TOKEN:-}
+      - MATTE_IDLE_SECONDS=300
+    networks:
+      - kit-internal
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+  # Worker GPU (NVIDIA, linux/amd64): video IA y presentador que habla.
+  # `doctor` y el panel lo bloquean fuera de Linux + NVIDIA Container Toolkit.
+  gpu:
+    profiles: ['gpu']
+    platform: linux/amd64
+    image: ${KIT_REGISTRY:-ghcr.io/uxlelmar-eaac}/uxideoar-gpu:${KIT_VERSION:-0.1.0}
+    container_name: uxideoar-kit-gpu
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - kit-gpu-models:/models
+    environment:
+      - PORT=4300
+      - GPU_TOKEN=${GPU_WORKER_TOKEN:-}
+      - GPU_VIDEO_MODEL=${GPU_VIDEO_MODEL:-wan2.2-ti2v-5b}
+      - GPU_AVATAR_MODEL=${GPU_AVATAR_MODEL:-infinitetalk}
+      - HF_HOME=/models/hf
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - kit-internal
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+volumes:
+  kit-pgdata:
+    name: uxideoar-kit-pgdata
+  kit-assets:
+    name: uxideoar-kit-assets
+  kit-render:
+    name: uxideoar-kit-render
+  kit-studio:
+    name: uxideoar-kit-studio
+  kit-avatars:
+    name: uxideoar-kit-avatars
+  kit-agents:
+    name: uxideoar-kit-agents
+  kit-voice-models:
+    name: uxideoar-kit-voice-models
+  kit-matte-models:
+    name: uxideoar-kit-matte-models
+  kit-gpu-models:
+    name: uxideoar-kit-gpu-models

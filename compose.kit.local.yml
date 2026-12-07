@@ -1,0 +1,54 @@
+# Uxideoar Kit — override de desarrollo local.
+#
+# Construye las imágenes contra los repos hermanos en lugar de descargarlas de
+# GHCR. El `.env` del Kit NO cambia: solo la procedencia de las imágenes.
+#
+#   docker compose -f compose.kit.yml -f compose.kit.local.yml up -d --build
+#
+# Requiere que ../uxideoar-backend y ../uxideoar-frontend existan junto a
+# uxideoar-kit/ (mismo directorio padre).
+
+services:
+  backend:
+    build:
+      context: ../uxideoar-backend
+
+  frontend:
+    build:
+      context: ../uxideoar-frontend
+      args:
+        PORT: '3005'
+        # El navegador solo habla con la UI; ella reescribe /auth/* y /backend/*.
+        NEXT_PUBLIC_URL_BACK: http://backend:4005
+        NEXT_PUBLIC_SITE_NAME: Uxideoar
+        NEXT_PUBLIC_SITE_URL: http://127.0.0.1:${KIT_UI_PORT:-3080}
+        NEXT_PUBLIC_SITE_LOCALE: es-MX
+        NEXT_PUBLIC_ALLOW_INDEXING: 'false'
+        # Sin Service Worker: evita cachear assets locales entre actualizaciones.
+        NEXT_PUBLIC_DISABLE_PWA: 'true'
+        # Sin upgrade-insecure-requests ni HSTS en HTTP local.
+        NEXT_PUBLIC_LOCAL_HTTP_MODE: 'true'
+
+  worker:
+    build:
+      context: ../uxideoar-backend
+
+  motion:
+    build:
+      context: ../uxideoar-backend/sidecars/motion
+
+  manim:
+    build:
+      context: ../uxideoar-backend/sidecars/manim
+
+  voice-clone:
+    build:
+      context: ../uxideoar-backend/sidecars/voice-clone
+
+  matte:
+    build:
+      context: ../uxideoar-backend/sidecars/matte
+
+  gpu:
+    build:
+      context: ../uxideoar-backend/sidecars/gpu

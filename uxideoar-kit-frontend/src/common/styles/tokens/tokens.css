@@ -1,0 +1,112 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+ * TOKENS DEL PANEL DEL KIT — única fuente de colores y escalas (exenta en
+ * Stylelint). Los módulos leen SOLO tokens semánticos; jamás un hex suelto.
+ * ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Primitivos (solo este archivo los usa directamente) ── */
+  --primitive-slate-0: #f8fafc;
+  --primitive-slate-100: #eef2f7;
+  --primitive-slate-200: #dfe6ee;
+  --primitive-slate-400: #8b99ab;
+  --primitive-slate-600: #46536a;
+  --primitive-slate-900: #101828;
+  --primitive-brand: #4c3fd9;
+  --primitive-brand-hover: #3b2fc0;
+  --primitive-brand-soft: #eceafc;
+  --primitive-green: #12804a;
+  --primitive-green-soft: #e7f5ee;
+  --primitive-amber: #b45309;
+  --primitive-amber-soft: #fdf3e3;
+  --primitive-red: #d92d3a;
+  --primitive-red-soft: #fdecec;
+
+  /* ── Superficies y textos ── */
+  --bg-app: var(--primitive-slate-100);
+  --bg-surface: var(--primitive-slate-0);
+  --bg-raised: var(--primitive-slate-100);
+  --bg-brand-subtle: var(--primitive-brand-soft);
+  --text-primary: var(--primitive-slate-900);
+  --text-secondary: var(--primitive-slate-600);
+  --text-muted: var(--primitive-slate-400);
+  --text-brand: var(--primitive-brand);
+  --text-on-brand: #ffffff;
+
+  /* ── Bordes ── */
+  --border-subtle: var(--primitive-slate-200);
+  --border-default: var(--primitive-slate-200);
+  --border-strong: var(--primitive-slate-400);
+  --border-focus: var(--primitive-brand);
+
+  /* ── Estados ── */
+  --status-ok-fg: var(--primitive-green);
+  --status-ok-bg: var(--primitive-green-soft);
+  --status-ok-border: var(--primitive-green);
+  --status-warning-fg: var(--primitive-amber);
+  --status-warning-bg: var(--primitive-amber-soft);
+  --status-warning-border: var(--primitive-amber);
+  --status-error-fg: var(--primitive-red);
+  --status-error-bg: var(--primitive-red-soft);
+  --status-error-border: var(--primitive-red);
+  --status-neutral-border: var(--primitive-slate-400);
+  --status-off-border: var(--primitive-slate-200);
+  --status-neutral-fg: var(--primitive-slate-600);
+  --status-neutral-bg: var(--primitive-slate-100);
+  --status-off-fg: var(--primitive-slate-400);
+  --status-off-bg: var(--primitive-slate-100);
+
+  /* ── Acciones ── */
+  --action-primary-bg: var(--primitive-brand);
+  --action-primary-hover: var(--primitive-brand-hover);
+  --action-primary-fg: var(--text-on-brand);
+  --action-ghost-hover: var(--primitive-slate-100);
+  --action-danger-bg: var(--primitive-red);
+  --action-danger-hover: #b91c28;
+  --action-danger-fg: var(--text-on-brand);
+
+  /* ── Elevación ── */
+  --shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 4px 12px rgba(16, 24, 40, 0.1);
+  --shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.16);
+
+  /* ── Forma ── */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* ── Espaciado ── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  /* ── Tipografía ── */
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-family-mono: ui-monospace, 'Cascadia Code', Menlo, monospace;
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-base: 15px;
+  --font-size-lg: 18px;
+  --font-size-xl: 24px;
+  --font-weight-normal: 400;
+  --font-weight-semibold: 600;
+  --line-height-tight: 1.3;
+  --line-height-normal: 1.55;
+
+  /* ── Interacción ── */
+  --tap-target-min: 40px;
+  --opacity-disabled: 0.6;
+  --backdrop-scrim: rgba(16, 24, 40, 0.45);
+  --font-size-code: 0.9em;
+  --focus-ring: 2px solid var(--border-focus);
+  --focus-ring-offset: 2px;
+  --transition-fast: 150ms ease-out;
+
+  /* ── Capas ── */
+  --z-nav: 200;
+  --z-modal: 400;
+}
