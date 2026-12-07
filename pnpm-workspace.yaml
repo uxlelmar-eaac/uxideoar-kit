@@ -3,11 +3,8 @@ packages:
   - 'uxideoar-kit-frontend'
 
 # pnpm 12 lee la aprobación de scripts de build aquí (ya no en package.json).
-onlyBuiltDependencies:
-  - esbuild
-  - '@parcel/watcher'
-  - '@scarf/scarf'
-
 # Telemetría opcional de una dependencia transitiva: sin build scripts.
-ignoredBuiltDependencies:
-  - '@scarf/scarf'
+allowBuilds:
+  '@parcel/watcher': true
+  '@scarf/scarf': true
+  esbuild: true
