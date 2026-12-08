@@ -28,11 +28,15 @@ import {
   mkdir,
   readFile,
   readdir,
+  rename,
   rm,
   stat,
   writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
+
+/** `pnpm` en Windows es `pnpm.cmd`; spawn sin shell no lo resuelve. */
+const PNPM = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
 
 const ROOT = path.resolve(__dirname, '..');
 const RELEASE_DIR = path.join(ROOT, 'release');
@@ -142,8 +146,10 @@ const embedNodeRuntime = async (target: Target, pkgDir: string): Promise<string>
   );
   if (!extracted) throw new Error('El runtime de Node no se descomprimió como se esperaba.');
   const inner = path.join(runtimeDir, extracted);
-  await run('mv', [inner, path.join(runtimeDir, 'dist')], ROOT);
-  return path.join(runtimeDir, 'dist');
+  const dest = path.join(runtimeDir, 'dist');
+  await rm(dest, { recursive: true, force: true });
+  await rename(inner, dest);
+  return dest;
 };
 
 const exists = async (target: string): Promise<boolean> => {
@@ -180,7 +186,7 @@ const packageTarget = async (
   console.log(`[${pkgName}] Empaquetando backend (pnpm deploy --prod) ...`);
   const backendDir = path.join(pkgDir, 'backend');
   await run(
-    'pnpm',
+    PNPM,
     [
       '--filter',
       'uxideoar-kit-backend',
@@ -288,7 +294,7 @@ const main = async (): Promise<void> => {
   const all = args.includes('--all');
 
   console.log('Compilando backend y frontend del Kit ...');
-  await run('pnpm', ['-r', 'build'], ROOT);
+  await run(PNPM, ['-r', 'build'], ROOT);
 
   await rm(STAGE_DIR, { recursive: true, force: true });
   await mkdir(RELEASE_DIR, { recursive: true });
