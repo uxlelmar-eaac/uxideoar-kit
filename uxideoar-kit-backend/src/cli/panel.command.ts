@@ -28,8 +28,10 @@ interface ChildSpec {
   readonly port: number;
 }
 
-const monorepoRoot = path.resolve(__dirname, '..', '..');
-const packageRoot = monorepoRoot; // dist/../ = uxideoar-kit-backend; src/../ = idem
+// Este archivo vive en `src/cli/` (dev) o `dist/cli/` (compilado).
+// Dos niveles arriba = raíz del paquete backend (node_modules, package.json).
+const packageRoot = path.resolve(__dirname, '..', '..');
+const kitRoot = path.resolve(packageRoot, '..');
 
 /** Resuelve el modo de ejecución: compilado (dist/main.js) o desarrollo (tsx). */
 const backendSpec = (): ChildSpec => {
@@ -40,11 +42,12 @@ const backendSpec = (): ChildSpec => {
       label: 'API de control',
       command: process.execPath,
       args: [entryOverride],
-      cwd: monorepoRoot,
+      cwd: packageRoot,
       port,
     };
   }
-  const compiledEntry = path.join(__dirname, 'main.js');
+  // Compilado: dist/cli/panel.command.js → dist/main.js (un nivel arriba).
+  const compiledEntry = path.join(__dirname, '..', 'main.js');
   if (existsSync(compiledEntry)) {
     return {
       label: 'API de control',
@@ -56,19 +59,19 @@ const backendSpec = (): ChildSpec => {
   }
   // Desarrollo: `node node_modules/tsx/dist/cli.mjs src/main.ts`.
   const tsxCli = path.join(
-    monorepoRoot,
+    packageRoot,
     'node_modules',
     'tsx',
     'dist',
     'cli.mjs',
   );
-  const sourceEntry = path.join(__dirname, 'main.ts');
+  const sourceEntry = path.join(__dirname, '..', 'main.ts');
   if (existsSync(tsxCli) && existsSync(sourceEntry)) {
     return {
       label: 'API de control (dev)',
       command: process.execPath,
       args: [tsxCli, sourceEntry],
-      cwd: monorepoRoot,
+      cwd: packageRoot,
       port,
     };
   }
@@ -82,12 +85,22 @@ const frontendSpec = (): ChildSpec | null => {
   const port = envPort('KIT_PANEL_PORT', 3081);
   const candidates = [
     process.env.UXIDEOAR_KIT_FRONTEND_SERVER,
-    // Paquete release: el standalone queda aplanado en <pkg>/frontend.
-    path.resolve(monorepoRoot, '..', 'frontend', 'server.js'),
-    // Desarrollo en el monorepo.
-    path.resolve(
-      monorepoRoot,
-      '..',
+    // Paquete release (Next standalone en monorepo pnpm):
+    //   <kit>/frontend/uxideoar-kit-frontend/server.js
+    path.join(kitRoot, 'frontend', 'uxideoar-kit-frontend', 'server.js'),
+    // Variante aplanada (por si el empaquetado reubica server.js).
+    path.join(kitRoot, 'frontend', 'server.js'),
+    // Desarrollo en el monorepo (hermano de uxideoar-kit-backend).
+    path.join(
+      kitRoot,
+      'uxideoar-kit-frontend',
+      '.next',
+      'standalone',
+      'uxideoar-kit-frontend',
+      'server.js',
+    ),
+    path.join(
+      kitRoot,
       'uxideoar-kit-frontend',
       '.next',
       'standalone',

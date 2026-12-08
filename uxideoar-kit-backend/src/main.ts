@@ -1,3 +1,4 @@
+import 'reflect-metadata';
 import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import helmet from 'helmet';
@@ -57,6 +58,8 @@ async function bootstrap(): Promise<void> {
 }
 
 bootstrap().catch((error: unknown) => {
+  // NestFactory({ logger: false }) silencia Logger; volcamos a stderr siempre.
+  console.error('No se pudo iniciar la API de control del Kit:', error);
   logger.error('No se pudo iniciar la API de control del Kit:', error);
   process.exit(1);
 });

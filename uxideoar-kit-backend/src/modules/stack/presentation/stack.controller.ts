@@ -2,7 +2,6 @@ import { Body, Controller, Get, Post, Query, Res, Sse } from '@nestjs/common';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import { Observable } from 'rxjs';
-import { DockerCliPort } from '../../../common/infrastructure/docker-cli.port';
 import {
   StackActionDto,
   StackStatusDto,
@@ -24,7 +23,6 @@ export class StackController {
   constructor(
     private readonly lifecycle: StackLifecycleUseCases,
     private readonly logs: LogsStreamUseCase,
-    private readonly docker: DockerCliPort,
   ) {}
 
   @Post('stack/start')
@@ -64,7 +62,6 @@ export class StackController {
     @Query('tail') tail: string | undefined,
     @Res() res: Response,
   ): void {
-    void this.docker; // El adaptador lo usa LogsStreamUseCase vía DI.
     this.logs.stream(res, service ?? 'all', Number(tail ?? '200'));
   }
 

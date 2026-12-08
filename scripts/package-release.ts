@@ -27,16 +27,67 @@ import {
   cp,
   mkdir,
   readFile,
+  readlink,
   readdir,
   rename,
   rm,
   stat,
+  symlink,
+  unlink,
   writeFile,
 } from 'node:fs/promises';
 import path from 'node:path';
 
 /** `pnpm` en Windows es `pnpm.cmd`; spawn sin shell no lo resuelve. */
 const PNPM = process.platform === 'win32' ? 'pnpm.cmd' : 'pnpm';
+
+/**
+ * El standalone de Next en monorepo deja symlinks ABSOLUTOS al path del
+ * builder (p. ej. `/home/runner/work/.../.next/standalone/...`). Tras copiar
+ * el árbol al paquete, se reescriben como relativos al destino.
+ */
+const rewriteAbsoluteSymlinks = async (
+  destRoot: string,
+  sourceRoot: string,
+): Promise<number> => {
+  const sourceResolved = path.resolve(sourceRoot);
+  const destResolved = path.resolve(destRoot);
+  let fixed = 0;
+
+  const walk = async (dir: string): Promise<void> => {
+    const entries = await readdir(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        await walk(full);
+        continue;
+      }
+      if (!entry.isSymbolicLink()) continue;
+      const target = await readlink(full);
+      if (!path.isAbsolute(target)) continue;
+      const targetResolved = path.resolve(target);
+      let suffix: string | null = null;
+      if (targetResolved.startsWith(`${sourceResolved}${path.sep}`)) {
+        suffix = targetResolved.slice(sourceResolved.length + 1);
+      } else {
+        const marker = `${path.sep}.next${path.sep}standalone${path.sep}`;
+        const idx = targetResolved.indexOf(marker);
+        if (idx >= 0) {
+          suffix = targetResolved.slice(idx + marker.length);
+        }
+      }
+      if (!suffix) continue;
+      const newAbs = path.join(destResolved, suffix);
+      const newRel = path.relative(path.dirname(full), newAbs);
+      await unlink(full);
+      await symlink(newRel, full);
+      fixed += 1;
+    }
+  };
+
+  await walk(destResolved);
+  return fixed;
+};
 
 const ROOT = path.resolve(__dirname, '..');
 const RELEASE_DIR = path.join(ROOT, 'release');
@@ -200,6 +251,9 @@ const packageTarget = async (
   await rm(path.join(backendDir, 'src'), { recursive: true, force: true });
 
   // 2. Frontend: standalone + static + public.
+  // En monorepo pnpm el standalone anida `uxideoar-kit-frontend/server.js` y
+  // puede dejar symlinks ABSOLUTOS al path del builder: se reescriben a
+  // relativos. No usar `dereference` (rompe la resolución de deps de Next).
   console.log(`[${pkgName}] Empaquetando frontend (standalone) ...`);
   const standalone = path.join(FRONTEND_PKG, '.next', 'standalone');
   if (!(await exists(standalone))) {
@@ -207,12 +261,21 @@ const packageTarget = async (
   }
   const frontendDir = path.join(pkgDir, 'frontend');
   await cp(standalone, frontendDir, { recursive: true });
-  await cp(path.join(FRONTEND_PKG, '.next', 'static'), path.join(frontendDir, '.next', 'static'), {
+  const rewritten = await rewriteAbsoluteSymlinks(frontendDir, standalone);
+  if (rewritten > 0) {
+    console.log(`[${pkgName}] Symlinks absolutos reescritos: ${rewritten}`);
+  }
+  const nestedApp = path.join(frontendDir, 'uxideoar-kit-frontend');
+  const appRoot = (await exists(path.join(nestedApp, 'server.js')))
+    ? nestedApp
+    : frontendDir;
+  await mkdir(path.join(appRoot, '.next'), { recursive: true });
+  await cp(path.join(FRONTEND_PKG, '.next', 'static'), path.join(appRoot, '.next', 'static'), {
     recursive: true,
   });
   const publicDir = path.join(FRONTEND_PKG, 'public');
   if (await exists(publicDir)) {
-    await cp(publicDir, path.join(frontendDir, 'public'), { recursive: true });
+    await cp(publicDir, path.join(appRoot, 'public'), { recursive: true });
   }
 
   // 3. Compose, plantilla de entorno, docs y launcher.

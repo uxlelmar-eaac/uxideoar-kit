@@ -1,7 +1,7 @@
 # Versión del Kit
 
 ```yaml
-version: 0.1.0
+version: 0.1.1
 fecha: 2026-12-08
 ```
 
@@ -10,6 +10,8 @@ y la documenta el CHANGELOG). Las imágenes Docker del producto usan esta
 misma versión como etiqueta (`KIT_VERSION`).
 
 ## Historial
+
+- `0.1.1` — Fix panel: rutas de main.js/standalone, DI Nest (ConfigModule + DockerCliPort), empaquetado frontend sin symlinks absolutos del CI.
 
 - `0.1.0` — Primera versión. Instalador `curl | bash` / `irm | iex`, panel
   local multiplataforma (Windows, Linux, macOS): CLI `uxideoar-kit` + API de

@@ -4,6 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) ·
 Versionado: [SemVer](https://semver.org/lang/es/). Fuente de la versión:
 [VERSION.md](VERSION.md).
 
+## [0.1.1] — 2026-12-08
+
+### Corregido
+- `uxideoar-kit panel` no encontraba `dist/main.js` (buscaba en `dist/cli/`).
+- Standalone del panel: path anidado + symlinks absolutos del CI a `next`.
+- DI Nest: `StackModule` importa `ConfigModule`; `StackController` ya no inyecta la interfaz `DockerCliPort`.
+- Empaquetado: `cp` del frontend con `dereference: true` y static en la app anidada.
+
 ## [0.1.0] — 2026-12-08
 
 Primera versión pública del Uxideoar Kit.
