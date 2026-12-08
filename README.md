@@ -15,14 +15,37 @@ un comando, un panel web local y todo el tráfico confinado a tu máquina
 
 ## Instalación
 
-### Opción A — Paquete oficial (recomendada; sin Node en el equipo)
+### Opción A — Un comando (recomendada; sin Node en el equipo)
 
 1. Instala [Docker Desktop](https://www.docker.com/products/docker-desktop/)
    (Windows/macOS) o Docker Engine (ver [docs/INSTALAR.md](docs/INSTALAR.md)).
-2. Descarga de *Releases* el paquete de tu sistema
-   (`uxideoar-kit-<versión>-linux-amd64.tar.gz`,
-   `…-darwin-arm64.tar.gz`, `…-win-x64.zip`, …) y descomprímelo.
-3. Arranca el panel desde la carpeta descomprimida:
+2. Instala el Kit desde el último Release público:
+
+   ```bash
+   # Linux / macOS (y Git Bash)
+   curl -fsSL https://github.com/uxlelmar-eaac/uxideoar-kit/releases/latest/download/install.sh | bash
+   ```
+
+   ```powershell
+   # Windows (PowerShell)
+   irm https://github.com/uxlelmar-eaac/uxideoar-kit/releases/latest/download/install.ps1 | iex
+   ```
+
+   El script descarga el paquete de tu plataforma, verifica `SHA256SUMS`, lo
+   deja en `~/.uxideoar-kit/app` (o `%APPDATA%\UxideoarKit\app`) y registra el
+   comando `uxideoar-kit`. Versión concreta: `VERSION=0.1.0` (o `-Version 0.1.0`).
+3. Arranca el panel:
+
+   ```bash
+   uxideoar-kit panel
+   ```
+
+### Opción B — Descarga manual del paquete
+
+1. Con Docker ya instalado, descarga de *Releases* el archivo de tu sistema
+   (`uxideoar-kit-<versión>-linux-amd64.tar.gz`, `…-darwin-arm64.tar.gz`,
+   `…-win-x64.zip`, …) y descomprímelo.
+2. Arranca desde la carpeta descomprimida:
 
    ```bash
    ./uxideoar-kit panel        # Linux / macOS
@@ -31,7 +54,7 @@ un comando, un panel web local y todo el tráfico confinado a tu máquina
 
    Verifica los hashes con `SHA256SUMS` (`sha256sum -c SHA256SUMS`).
 
-### Opción B — Desde el código fuente (con Node >= 24 y pnpm)
+### Opción C — Desde el código fuente (con Node >= 24 y pnpm)
 
 ```bash
 git clone https://github.com/uxlelmar-eaac/uxideoar-kit.git
@@ -44,7 +67,7 @@ pnpm install:kit      # asistente: doctor + copia compose + comando en el PATH
 El asistente muestra el plan antes de escribir (mismo estilo que el pack
 uxyngraphar) y es idempotente: se puede volver a ejecutar sin sorpresas.
 
-### Primer arranque (ambas opciones)
+### Primer arranque (todas las opciones)
 
 1. El navegador se abre en el panel (`http://127.0.0.1:3081`). Pulsa
    **Iniciar Uxideoar**. En el primer arranque verás UNA VEZ el usuario y

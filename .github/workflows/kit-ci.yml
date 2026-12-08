@@ -47,3 +47,6 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Smoke del instalador curl|bash
+        run: pnpm smoke:install

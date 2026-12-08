@@ -19,7 +19,8 @@
     "kit:cli": "pnpm --filter uxideoar-kit-backend cli",
     "install:kit": "tsx scripts/instalar-kit.ts",
     "package:release": "tsx scripts/package-release.ts",
-    "smoke:e2e": "tsx scripts/smoke-e2e.ts"
+    "smoke:e2e": "tsx scripts/smoke-e2e.ts",
+    "smoke:install": "bash scripts/smoke-install.sh"
   },
   "devDependencies": {
     "prettier": "^3.6.2",

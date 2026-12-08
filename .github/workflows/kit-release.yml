@@ -171,11 +171,37 @@ jobs:
     runs-on: ubuntu-latest
     if: startsWith(github.ref, 'refs/tags/v')
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           merge-multiple: true
           path: release
+      # Cada job de packages emite su propio SHA256SUMS parcial; regeneramos uno
+      # único que cubra todos los artefactos del Release.
+      - name: Regenera SHA256SUMS del Release
+        run: |
+          set -euo pipefail
+          cd release
+          rm -f SHA256SUMS
+          {
+            for f in uxideoar-kit-*.tar.gz uxideoar-kit-*.zip; do
+              [ -f "$f" ] || continue
+              sha256sum "$f"
+            done
+          } | sort -k2 > SHA256SUMS
+          echo "SHA256SUMS:"
+          cat SHA256SUMS
+      - name: Copia instaladores al directorio de upload
+        run: |
+          cp scripts/install.sh release/install.sh
+          cp scripts/install.ps1 release/install.ps1
+          chmod +x release/install.sh
       - name: Publica los paquetes en el Release del tag
         uses: softprops/action-gh-release@v2
         with:
-          files: release/uxideoar-kit-*
+          files: |
+            release/uxideoar-kit-*.tar.gz
+            release/uxideoar-kit-*.zip
+            release/SHA256SUMS
+            release/install.sh
+            release/install.ps1

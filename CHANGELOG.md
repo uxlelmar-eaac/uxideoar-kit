@@ -4,11 +4,14 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) ·
 Versionado: [SemVer](https://semver.org/lang/es/). Fuente de la versión:
 [VERSION.md](VERSION.md).
 
-## [0.1.0] — 2026-12-07
+## [0.1.0] — 2026-12-08
 
 Primera versión pública del Uxideoar Kit.
 
 ### Añadido
+- Instalador de una línea: `scripts/install.sh` (`curl | bash`) e
+  `scripts/install.ps1` (`irm | iex`); publican el Release junto a
+  `SHA256SUMS`. Smoke aislado: `pnpm smoke:install`.
 - CLI `uxideoar-kit`: `panel`, `doctor`, `start`, `stop`, `restart`, `status`,
   `logs`, `update`, `backup`, `restore`, `reset-data`, `uninstall`, `config`,
   con códigos de salida estandarizados (0/1/2/3).
@@ -34,6 +37,10 @@ Primera versión pública del Uxideoar Kit.
 - Instalador desde el código fuente (`scripts/instalar-kit.ts`).
 - CI (`kit-ci.yml`) y release multi-arch a GHCR + smoke E2E de 11 pasos
   (`kit-release.yml`).
+
+### Cambiado
+- Sufijos de artefactos alineados con la documentación (`linux-amd64`,
+  `darwin-amd64`, …) en `package-release.ts`.
 
 ### Requisitos
 - Docker Desktop (Windows/macOS) o Docker Engine + Compose v2 ≥ 2.20 (Linux).

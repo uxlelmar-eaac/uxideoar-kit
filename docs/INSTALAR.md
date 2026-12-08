@@ -2,7 +2,29 @@
 
 Guía por sistema operativo. El único prerequisito es **Docker**; el paquete
 del Kit trae todo lo demás (incluido el runtime de Node, si usaste el
-instalador con runtime embebido).
+instalador con runtime embebido). Los Releases del repositorio deben ser
+**públicos** para que el instalador de una línea funcione sin token.
+
+## Instalación rápida (recomendada)
+
+Con Docker ya instalado y en marcha:
+
+```bash
+# Linux / macOS (y Git Bash en Windows)
+curl -fsSL https://github.com/uxlelmar-eaac/uxideoar-kit/releases/latest/download/install.sh | bash
+uxideoar-kit panel
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://github.com/uxlelmar-eaac/uxideoar-kit/releases/latest/download/install.ps1 | iex
+& "$env:APPDATA\UxideoarKit\uxideoar-kit.cmd" panel
+```
+
+Versión concreta: `VERSION=0.1.0 bash …` o `$env:VERSION='0.1.0'; irm … | iex`.
+
+El instalador verifica `SHA256SUMS`, deja el paquete en `~/.uxideoar-kit/app`
+(o `%APPDATA%\UxideoarKit\app`) y registra el comando `uxideoar-kit`.
 
 ---
 
@@ -14,10 +36,16 @@ instalador con runtime embebido).
    3. Si Windows pide activar WSL2, abre PowerShell como administrador y
       ejecuta `wsl --install`, luego reinicia.
    4. Abre Docker Desktop y espera a que el icono de la ballena esté en verde.
-2. **Descarga el paquete** `uxideoar-kit-<versión>-win-x64.zip` y descomprímelo
-   en una carpeta sin acentos ni espacios idealmente (p. ej. `C:\UxideoarKit`).
-3. **Arranca el panel**: doble clic en `uxideoar-kit.cmd` o desde PowerShell:
+2. **Instala el Kit** con PowerShell (recomendado) o descarga manual:
    ```powershell
+   irm https://github.com/uxlelmar-eaac/uxideoar-kit/releases/latest/download/install.ps1 | iex
+   ```
+   Manual: descarga `uxideoar-kit-<versión>-win-x64.zip` y descomprímelo
+   en una carpeta sin acentos ni espacios (p. ej. `C:\UxideoarKit`).
+3. **Arranca el panel**:
+   ```powershell
+   & "$env:APPDATA\UxideoarKit\uxideoar-kit.cmd" panel
+   # o, instalación manual:
    cd C:\UxideoarKit
    .\uxideoar-kit.cmd panel
    ```
@@ -35,15 +63,14 @@ instalador con runtime embebido).
       — elige el instalador según tu chip (Intel o Apple Silicon).
    2. Arrastra la app a *Aplicaciones*, ábrela y concede los permisos que
       pida (privileged helper).
-2. **Descarga el paquete** correspondiente:
-   - `uxideoar-kit-<versión>-darwin-arm64.tar.gz` (M1/M2/M3/M4)
-   - `uxideoar-kit-<versión>-darwin-amd64.tar.gz` (Intel)
-3. **Arranca el panel**:
+2. **Instala el Kit** (recomendado):
    ```bash
-   tar -xzf uxideoar-kit-*.tar.gz
-   cd uxideoar-kit-*/
-   ./uxideoar-kit panel
+   curl -fsSL https://github.com/uxlelmar-eaac/uxideoar-kit/releases/latest/download/install.sh | bash
+   uxideoar-kit panel
    ```
+   Manual: descarga el paquete correspondiente
+   (`…-darwin-arm64.tar.gz` o `…-darwin-amd64.tar.gz`), descomprímelo y
+   ejecuta `./uxideoar-kit panel`.
    Si macOS bloquea el binario por *Gatekeeper*: clic derecho → **Abrir** la
    primera vez, o `xattr -d com.apple.quarantine uxideoar-kit`.
 
@@ -70,16 +97,17 @@ instalador con runtime embebido).
    ```bash
    docker compose version    # >= 2.20
    ```
-4. **Descarga el paquete** `uxideoar-kit-<versión>-linux-<amd64|arm64>.tar.gz`:
+4. **Instala el Kit** (recomendado):
    ```bash
-   tar -xzf uxideoar-kit-*.tar.gz
-   cd uxideoar-kit-*/
-   ./uxideoar-kit panel
+   curl -fsSL https://github.com/uxlelmar-eaac/uxideoar-kit/releases/latest/download/install.sh | bash
+   uxideoar-kit panel
    ```
+   Manual: descarga `uxideoar-kit-<versión>-linux-<amd64|arm64>.tar.gz`,
+   descomprímelo y ejecuta `./uxideoar-kit panel`.
    Si tu navegador no se abre solo, entra a `http://127.0.0.1:3081`.
 
 > **Servidores sin escritorio:** usa solo la CLI
-> (`./uxideoar-kit start --no-open`) y accede a `http://127.0.0.1:3080`
+> (`uxideoar-kit start --no-open`) y accede a `http://127.0.0.1:3080`
 > mediante un túnel SSH: `ssh -L 3080:127.0.0.1:3080 tu-servidor`.
 
 ---

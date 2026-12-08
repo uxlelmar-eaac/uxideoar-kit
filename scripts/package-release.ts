@@ -2,8 +2,10 @@
  * Empaquetado multiplataforma del Uxideoar Kit (en TypeScript, se ejecuta con
  * tsx). Genera en `release/` un paquete autocontenido por SO:
  *
- *   uxideoar-kit-<version>-linux-<arch>.tar.gz     (amd64 | arm64)
- *   uxideoar-kit-<version>-darwin-<arch>.tar.gz    (amd64 | arm64)
+ *   uxideoar-kit-<version>-linux-amd64.tar.gz
+ *   uxideoar-kit-<version>-linux-arm64.tar.gz
+ *   uxideoar-kit-<version>-darwin-amd64.tar.gz
+ *   uxideoar-kit-<version>-darwin-arm64.tar.gz
  *   uxideoar-kit-<version>-win-x64.zip
  *
  * Cada paquete incluye: runtime Node 24 embebido (opcional, `--embed-node`),
@@ -42,16 +44,48 @@ const EMBED_NODE_VERSION = 'v24.19.0';
 interface Target {
   readonly os: 'linux' | 'darwin' | 'win';
   readonly arch: 'x64' | 'arm64';
+  /** Sufijo del artefacto publicado (coincide con docs e install.sh). */
+  readonly suffix: string;
   readonly nodeArch: string;
   readonly archiveExt: '.tar.gz' | '.zip';
 }
 
 const TARGETS: Record<string, Target> = {
-  'linux-amd64': { os: 'linux', arch: 'x64', nodeArch: 'x64', archiveExt: '.tar.gz' },
-  'linux-arm64': { os: 'linux', arch: 'arm64', nodeArch: 'arm64', archiveExt: '.tar.gz' },
-  'darwin-amd64': { os: 'darwin', arch: 'x64', nodeArch: 'x64', archiveExt: '.tar.gz' },
-  'darwin-arm64': { os: 'darwin', arch: 'arm64', nodeArch: 'arm64', archiveExt: '.tar.gz' },
-  'win-x64': { os: 'win', arch: 'x64', nodeArch: 'x64', archiveExt: '.zip' },
+  'linux-amd64': {
+    os: 'linux',
+    arch: 'x64',
+    suffix: 'linux-amd64',
+    nodeArch: 'x64',
+    archiveExt: '.tar.gz',
+  },
+  'linux-arm64': {
+    os: 'linux',
+    arch: 'arm64',
+    suffix: 'linux-arm64',
+    nodeArch: 'arm64',
+    archiveExt: '.tar.gz',
+  },
+  'darwin-amd64': {
+    os: 'darwin',
+    arch: 'x64',
+    suffix: 'darwin-amd64',
+    nodeArch: 'x64',
+    archiveExt: '.tar.gz',
+  },
+  'darwin-arm64': {
+    os: 'darwin',
+    arch: 'arm64',
+    suffix: 'darwin-arm64',
+    nodeArch: 'arm64',
+    archiveExt: '.tar.gz',
+  },
+  'win-x64': {
+    os: 'win',
+    arch: 'x64',
+    suffix: 'win-x64',
+    nodeArch: 'x64',
+    archiveExt: '.zip',
+  },
 };
 
 const run = async (command: string, args: readonly string[], cwd: string): Promise<void> => {
@@ -70,9 +104,10 @@ const run = async (command: string, args: readonly string[], cwd: string): Promi
 };
 
 const hostTarget = (): Target => {
-  const key = `${process.platform === 'win32' ? 'win' : process.platform}-${
-    process.arch === 'arm64' ? 'arm64' : 'amd64'
-  }`;
+  const key =
+    process.platform === 'win32'
+      ? 'win-x64'
+      : `${process.platform}-${process.arch === 'arm64' ? 'arm64' : 'amd64'}`;
   const target = TARGETS[key];
   if (!target) throw new Error(`Plataforma anfitriona no soportada: ${key}`);
   return target;
@@ -136,8 +171,7 @@ const packageTarget = async (
   const version = (JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf8')) as {
     version: string;
   }).version;
-  const suffix = target.os === 'win' ? 'win-x64' : `${target.os}-${target.arch}`;
-  const pkgName = `uxideoar-kit-${version}-${suffix}`;
+  const pkgName = `uxideoar-kit-${version}-${target.suffix}`;
   const pkgDir = path.join(STAGE_DIR, pkgName);
   await rm(pkgDir, { recursive: true, force: true });
   await mkdir(pkgDir, { recursive: true });
