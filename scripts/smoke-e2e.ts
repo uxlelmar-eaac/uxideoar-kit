@@ -225,9 +225,7 @@ const main = async (): Promise<void> => {
   const backupDir = path.join(backupsDir, backupId);
   for (const file of [
     'database.dump',
-    'assets.tar.gz',
-    'studio.tar.gz',
-    'avatars.tar.gz',
+    'media.tar.gz',
     'agents.tar.gz',
     'SHA256SUMS',
   ]) {

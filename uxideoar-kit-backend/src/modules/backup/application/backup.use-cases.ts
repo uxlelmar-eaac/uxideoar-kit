@@ -20,14 +20,12 @@ import {
 /**
  * Respaldo completo en TypeScript (portado de `ops/backup.sh`):
  * 1. `pg_dump --format=custom` directo a `database.dump` (stdout a archivo).
- * 2. `tar -czf` de `assets`, `studio`, `avatars`, `agents` (y `render` opcional)
+ * 2. `tar -czf` de `media` (assets/avatars/renders/studio) y `agents`
  *    vía un contenedor efímero con `--volumes-from <backendContainer>`.
  * 3. SHA-256 de todo + `metadata.json`.
  * El `.env` (con `AI_SECRET_KEY`) NUNCA entra al respaldo: se respalda aparte.
  */
 
-const DATA_FOLDERS = ['assets', 'studio', 'avatars', 'agents'] as const;
-const RENDER_FOLDER = 'render';
 const COMPOSE_NETWORK = 'uxideoar-kit-net';
 
 export interface BackupSummary {
@@ -55,14 +53,13 @@ export class BackupUseCases {
       const databaseUrl = await this.requireDatabaseUrl();
 
       await this.dumpDatabase(dir, databaseUrl);
-      const folders = includeRenders
-        ? [...DATA_FOLDERS, RENDER_FOLDER]
-        : [...DATA_FOLDERS];
       const files: string[] = ['database.dump'];
-      for (const folder of folders) {
-        await this.archiveFolder(dir, backendContainer, folder);
-        files.push(`${folder}.tar.gz`);
-      }
+      await this.archiveFolder(dir, backendContainer, 'media', {
+        excludeRenders: !includeRenders,
+      });
+      files.push('media.tar.gz');
+      await this.archiveFolder(dir, backendContainer, 'agents');
+      files.push('agents.tar.gz');
 
       await writeChecksums(dir, files);
       await writeFile(
@@ -149,7 +146,17 @@ export class BackupUseCases {
     dir: string,
     backendContainer: string,
     folder: string,
+    options: { excludeRenders?: boolean } = {},
   ): Promise<void> {
+    const tarArgs = [
+      'tar',
+      '-czf',
+      `/backup/${folder}.tar.gz`,
+      '-C',
+      '/data',
+      ...(options.excludeRenders ? ['--exclude=media/renders'] : []),
+      folder,
+    ];
     const result = await this.docker.run(
       [
         'run',
@@ -159,12 +166,7 @@ export class BackupUseCases {
         '-v',
         `${dir}:/backup`,
         'postgres:17-bookworm',
-        'tar',
-        '-czf',
-        `/backup/${folder}.tar.gz`,
-        '-C',
-        '/data',
-        folder,
+        ...tarArgs,
       ],
       { timeoutMs: 600_000 },
     );

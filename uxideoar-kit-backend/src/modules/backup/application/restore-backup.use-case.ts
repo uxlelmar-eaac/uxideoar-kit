@@ -21,13 +21,7 @@ import { isValidBackupId, verifyChecksums } from '../domain/backup-files';
  * 6. Vuelve a levantar el stack.
  */
 
-const RESTORED_FOLDERS = [
-  'assets',
-  'studio',
-  'avatars',
-  'agents',
-  'render',
-] as const;
+const RESTORED_FOLDERS = ['media', 'agents'] as const;
 const COMPOSE_NETWORK = 'uxideoar-kit-net';
 
 @Injectable()

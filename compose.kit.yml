@@ -56,10 +56,7 @@ services:
     security_opt:
       - no-new-privileges:true
     volumes:
-      - kit-render:/data/render
-      - kit-assets:/data/assets
-      - kit-studio:/data/studio
-      - kit-avatars:/data/avatars
+      - kit-media:/data/media
       - kit-agents:/data/agents
     env_file:
       - path: ${KIT_ENV_FILE:-.env}
@@ -67,8 +64,12 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=4005
-      - AVATARS_STORAGE_DIR=/data/avatars
-      - SUBTITLE_FONTS_STORAGE_DIR=/data/assets/subtitle-fonts
+      - STORAGE_LOCAL_DIR=/data/media
+      - RENDER_WORKSPACE_DIR=/data/media/renders
+      - ASSETS_DIR=/data/media/assets
+      - STUDIO_STORAGE_DIR=/data/media/studio
+      - AVATARS_STORAGE_DIR=/data/media/avatars
+      - SUBTITLE_FONTS_STORAGE_DIR=/data/media/assets/subtitle-fonts
       - RUN_MIGRATIONS=${RUN_MIGRATIONS:-true}
     networks:
       - kit-internal
@@ -138,15 +139,18 @@ services:
     security_opt:
       - no-new-privileges:true
     volumes:
-      - kit-render:/data/render
-      - kit-assets:/data/assets
-      - kit-studio:/data/studio
-      - kit-avatars:/data/avatars
+      - kit-media:/data/media
       - kit-agents:/data/agents
     env_file:
       - path: ${KIT_ENV_FILE:-.env}
         required: true
     environment:
+      - STORAGE_LOCAL_DIR=/data/media
+      - RENDER_WORKSPACE_DIR=/data/media/renders
+      - ASSETS_DIR=/data/media/assets
+      - STUDIO_STORAGE_DIR=/data/media/studio
+      - AVATARS_STORAGE_DIR=/data/media/avatars
+      - SUBTITLE_FONTS_STORAGE_DIR=/data/media/assets/subtitle-fonts
       - NODE_ENV=production
       - PORT=4005
       - RUN_MIGRATIONS=false
@@ -289,14 +293,8 @@ services:
 volumes:
   kit-pgdata:
     name: uxideoar-kit-pgdata
-  kit-assets:
-    name: uxideoar-kit-assets
-  kit-render:
-    name: uxideoar-kit-render
-  kit-studio:
-    name: uxideoar-kit-studio
-  kit-avatars:
-    name: uxideoar-kit-avatars
+  kit-media:
+    name: uxideoar-kit-media
   kit-agents:
     name: uxideoar-kit-agents
   kit-voice-models:

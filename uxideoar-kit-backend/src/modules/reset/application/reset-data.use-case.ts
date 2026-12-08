@@ -17,13 +17,7 @@ import { buildResetSql } from '../domain/reset-sql';
  * datos y el stack vuelve a arrancar con sus migraciones intactas.
  */
 
-const DATA_FOLDERS = [
-  'assets',
-  'render',
-  'studio',
-  'avatars',
-  'agents',
-] as const;
+const DATA_FOLDERS = ['media', 'agents'] as const;
 const START_TIMEOUT_MS = 180_000;
 const POLL_INTERVAL_MS = 3000;
 
