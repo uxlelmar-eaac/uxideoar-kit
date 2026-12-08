@@ -25,17 +25,21 @@ env:
 jobs:
   images:
     runs-on: ubuntu-latest
+    # El perfil gpu es opt-in; si su build falla (deps externos), el resto del
+    # Release debe continuar. fail-fast:false evita cancelar hermanos en curso.
+    continue-on-error: ${{ matrix.optional == true }}
     strategy:
+      fail-fast: false
       matrix:
         include:
-          # [nombre, contexto, dockerfile, plataformas, build-args]
-          - { name: uxideoar-backend, context: uxideoar-backend, dockerfile: uxideoar-backend/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '' }
-          - { name: uxideoar-frontend, context: uxideoar-frontend, dockerfile: uxideoar-frontend/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: 'kit' }
-          - { name: uxideoar-manim, context: uxideoar-backend/sidecars/manim, dockerfile: uxideoar-backend/sidecars/manim/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '' }
-          - { name: uxideoar-matte, context: uxideoar-backend/sidecars/matte, dockerfile: uxideoar-backend/sidecars/matte/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '' }
-          - { name: uxideoar-voice-clone, context: uxideoar-backend/sidecars/voice-clone, dockerfile: uxideoar-backend/sidecars/voice-clone/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '' }
-          - { name: uxideoar-motion, context: uxideoar-backend/sidecars/motion, dockerfile: uxideoar-backend/sidecars/motion/Dockerfile, platforms: 'linux/amd64', args: '' }
-          - { name: uxideoar-gpu, context: uxideoar-backend/sidecars/gpu, dockerfile: uxideoar-backend/sidecars/gpu/Dockerfile, platforms: 'linux/amd64', args: '' }
+          # [nombre, contexto, dockerfile, plataformas, build-args, optional]
+          - { name: uxideoar-backend, context: uxideoar-backend, dockerfile: uxideoar-backend/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '', optional: false }
+          - { name: uxideoar-frontend, context: uxideoar-frontend, dockerfile: uxideoar-frontend/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: 'kit', optional: false }
+          - { name: uxideoar-manim, context: uxideoar-backend/sidecars/manim, dockerfile: uxideoar-backend/sidecars/manim/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '', optional: false }
+          - { name: uxideoar-matte, context: uxideoar-backend/sidecars/matte, dockerfile: uxideoar-backend/sidecars/matte/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '', optional: false }
+          - { name: uxideoar-voice-clone, context: uxideoar-backend/sidecars/voice-clone, dockerfile: uxideoar-backend/sidecars/voice-clone/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '', optional: false }
+          - { name: uxideoar-motion, context: uxideoar-backend/sidecars/motion, dockerfile: uxideoar-backend/sidecars/motion/Dockerfile, platforms: 'linux/amd64', args: '', optional: false }
+          - { name: uxideoar-gpu, context: uxideoar-backend/sidecars/gpu, dockerfile: uxideoar-backend/sidecars/gpu/Dockerfile, platforms: 'linux/amd64', args: '', optional: true }
     steps:
       - uses: actions/checkout@v4
 
