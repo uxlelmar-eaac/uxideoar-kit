@@ -1,0 +1,15 @@
+.wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.withTrailing {
+  padding-right: calc(var(--tap-target-min) + var(--space-1));
+}
+
+.trailing {
+  position: absolute;
+  right: 0;
+  display: inline-flex;
+}

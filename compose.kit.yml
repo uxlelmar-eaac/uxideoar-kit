@@ -71,6 +71,8 @@ services:
       - AVATARS_STORAGE_DIR=/data/media/avatars
       - SUBTITLE_FONTS_STORAGE_DIR=/data/media/assets/subtitle-fonts
       - RUN_MIGRATIONS=${RUN_MIGRATIONS:-true}
+      # Producto del Kit: sin login (identidad = SUR_SEED_*).
+      - KIT_LOCAL_MODE=${KIT_LOCAL_MODE:-true}
     networks:
       - kit-internal
     healthcheck:
@@ -101,6 +103,7 @@ services:
     environment:
       - PORT=3005
       - HOSTNAME=0.0.0.0
+      - KIT_LOCAL_MODE=${KIT_LOCAL_MODE:-true}
     networks:
       - kit-internal
     healthcheck:
@@ -111,7 +114,7 @@ services:
           '--no-verbose',
           '--tries=1',
           '--spider',
-          'http://127.0.0.1:3005/login',
+          'http://127.0.0.1:3005/app',
         ]
       interval: 30s
       timeout: 5s

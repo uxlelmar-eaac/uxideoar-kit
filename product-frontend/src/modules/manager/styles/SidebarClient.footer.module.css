@@ -1,0 +1,177 @@
+/* Botonera del pie (port fiel de uxideoar).
+   Botones en superficie con etiquetas solo en la lateral expandida de
+   escritorio; en riel y franja solo quedan Salir y Listo (iconos).
+   `.footerBtnExtra/.footerBtnEdit` son marcadores para esos selectores.
+   Mover, editar y ocultar viven en Perfil -> Preferencias (D5). */
+
+.footerActions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(2.1rem, 1fr));
+  gap: 0.3rem;
+}
+
+.footerBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 0;
+  min-height: 2.15rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid var(--sidebar-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--sidebar-surface-1);
+  color: var(--sidebar-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease, color var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease;
+}
+
+.footerBtn:hover,
+.footerBtn:focus-visible {
+  background: var(--sidebar-surface-2);
+  border-color: var(--text-warning);
+  color: var(--sidebar-text-strong);
+}
+
+.footerBtn:active {
+  transform: scale(0.97);
+}
+
+.footerBtnActive {
+  background: var(--bg-brand-strong);
+  border-color: var(--text-warning);
+  color: var(--text-on-brand);
+}
+
+.footerBtnActive:hover,
+.footerBtnActive:focus-visible {
+  background: var(--bg-brand-strong);
+  color: var(--text-on-brand);
+}
+
+/* Las etiquetas viven solo en la sidebar lateral expandida de escritorio. */
+.footerBtnLabel {
+  display: none;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Marcadores (ver cabecera). */
+.footerBtnExtra,
+.footerBtnEdit {
+  min-width: 0;
+}
+
+.footerBtn:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+/* NOTA: aquí vivían `.footerBtnUpdate`/`.updateSpinning` (botón Actualizar del
+   origen): muertos, la PWA-update nunca se portó. Eliminados (AUD-20260920
+   §24); re-añadirlos con el provider si la feature llega. */
+
+/* En el riel solo quedan Salir y Listo. */
+:global(aside[data-sidebar-rail='true']) .footerActions {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+:global(aside[data-sidebar-rail='true']) .footerBtn {
+  justify-content: center;
+  gap: 0;
+  padding: 0.35rem;
+}
+
+:global(aside[data-sidebar-rail='true']) .footerBtnLabel {
+  display: none;
+}
+
+:global(aside[data-sidebar-rail='true']) .footerActions .footerBtnExtra {
+  display: none;
+}
+
+/* En franja solo iconos de Salir y Listo. */
+:global(aside[data-sidebar-position='top']) .footerActions,
+:global(aside[data-sidebar-position='bottom']) .footerActions {
+  display: flex;
+  flex-direction: row;
+  gap: 0.3rem;
+}
+
+:global(aside[data-sidebar-position='top']) .footerActions .footerBtnExtra,
+:global(aside[data-sidebar-position='bottom']) .footerActions .footerBtnExtra {
+  display: none;
+}
+
+:global(aside[data-sidebar-position='top']) .footerBtn,
+:global(aside[data-sidebar-position='bottom']) .footerBtn {
+  justify-content: center;
+  width: calc(var(--sidebar-rail-h) - 0.9rem);
+  min-width: 0;
+  height: calc(var(--sidebar-rail-h) - 0.9rem);
+  min-height: 0;
+  padding: 0;
+}
+
+:global(aside[data-sidebar-position='top']) .footerBtnLabel,
+:global(aside[data-sidebar-position='bottom']) .footerBtnLabel {
+  display: none;
+}
+
+/* Barra expandida (drawer móvil o lateral de escritorio): cada acción en fila
+   con su etiqueta. El riel no publica nada en el body: cuando está activo,
+   `open` es `false` y estas reglas no aplican; la franja se excluye por
+   posición (allí los aside-hooks ocultan las etiquetas). */
+:global(body[data-sidebar-open='true']:not([data-sidebar-position='top']):not([data-sidebar-position='bottom'])) .footerActions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+:global(body[data-sidebar-open='true']:not([data-sidebar-position='top']):not([data-sidebar-position='bottom'])) .footerBtn {
+  justify-content: flex-start;
+}
+
+:global(body[data-sidebar-open='true']:not([data-sidebar-position='top']):not([data-sidebar-position='bottom'])) .footerBtnLabel {
+  display: inline;
+}
+
+@media (--bp-sm-down) {
+  .footerBtn {
+    font-size: var(--font-size-2xs);
+  }
+}
+
+@media (--touch) {
+  .footerBtn {
+    min-height: var(--touch-min);
+  }
+}
+
+@media (--short), (--phone-landscape) {
+  :global(body[data-sidebar-open='true']) .footerBtn {
+    min-height: 1.75rem;
+    font-size: var(--font-size-2xs);
+  }
+}
+
+@media (--motion-reduce) {
+  .footerBtn {
+    transition: none;
+  }
+}
+
+@media (--contrast-more) {
+  .footerBtn {
+    border: 1px solid var(--border-inverse);
+  }
+
+  .footerBtnActive {
+    border: 2px solid var(--border-focus);
+  }
+}

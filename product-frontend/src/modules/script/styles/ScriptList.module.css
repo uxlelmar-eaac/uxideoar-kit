@@ -1,0 +1,67 @@
+/* Lista de guiones: una columna centrada con una sola acción sugerida, como la de investigación. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 2 * var(--layout-gutter) - var(--space-4));
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-app);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-primary);
+}
+
+.clamp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--layout-gutter) var(--space-12);
+  box-sizing: border-box;
+}
+
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.startRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.startRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-error);
+}
+
+@media (max-width: 560px) {
+  .startRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

@@ -1,0 +1,6 @@
+# Chatterbox Multilingual (MIT, Resemble AI). On a machine without NVIDIA
+# install the CPU wheels of torch/torchaudio 2.6.0 first (see the guide).
+chatterbox-tts==0.1.7
+fastapi==0.162.6
+uvicorn==0.54.0
+setuptools<81

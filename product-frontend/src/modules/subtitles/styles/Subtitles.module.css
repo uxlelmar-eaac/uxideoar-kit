@@ -1,0 +1,322 @@
+/* Estilos de subtítulos: galería, editor, fuentes y subtítulos de los videos. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 76rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--layout-gutter) var(--space-12);
+  box-sizing: border-box;
+  color: var(--text-primary);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-error);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semibold);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface, var(--bg-app));
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-app);
+}
+
+.card[data-kit='true'] {
+  border-color: var(--border-focus, var(--text-primary));
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.cardHead strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.preview {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  /* Escenario del monitor de video: superficie de profundidad, no un hex suelto. */
+  background: var(--bg-media);
+}
+
+/* Fits inside the monitor (whatever its shape) so bottom subtitles are never clipped. */
+.previewOverlay {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.previewScene {
+  position: absolute;
+  inset: 0;
+  /* Decoración neutral: brillos de acento y marca (tokens translúcidos) sobre
+     la escala de elevación, sin mezclar colores fuera de tokens/. */
+  background:
+    radial-gradient(circle at 30% 30%, var(--bg-accent-strong), transparent 45%),
+    radial-gradient(circle at 75% 60%, var(--bg-brand-strong), transparent 50%),
+    linear-gradient(160deg, var(--bg-raised), var(--bg-media));
+}
+
+.previewBackground {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.previewCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.previewError {
+  position: absolute;
+  inset: auto var(--space-2) var(--space-2);
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--scrim-media);
+  color: var(--text-on-media);
+  font-size: var(--font-size-xs);
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: minmax(16rem, 24rem) 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.editorPreview {
+  position: sticky;
+  top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.editorPreview .preview {
+  width: min(100%, calc(70dvh * var(--ar, 1)));
+  margin: 0 auto;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.group {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-app);
+}
+
+.group > summary {
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  font-weight: var(--font-weight-semibold);
+}
+
+.groupBody {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+}
+
+.control input[type='range'] {
+  width: 100%;
+}
+
+.control input[type='color'] {
+  width: 3rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: none;
+}
+
+.control select,
+.control input[type='number'] {
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-app);
+  color: var(--text-primary);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.listRow[data-selected='true'] {
+  border-color: var(--border-focus, var(--text-primary));
+}
+
+.cue {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1);
+  padding: var(--space-1) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.cueIndex {
+  min-width: 2rem;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.word {
+  padding: 0 var(--space-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.word[aria-pressed='true'] {
+  border-color: var(--border-accent);
+  background: var(--bg-accent-strong);
+  font-weight: var(--font-weight-semibold);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: minmax(14rem, 20rem) 1fr;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .editor,
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .editorPreview {
+    z-index: var(--z-local-above);
+    top: 0;
+    padding-bottom: var(--space-2);
+    background: var(--bg-app);
+  }
+
+  .editorPreview .preview {
+    width: min(100%, calc(40dvh * var(--ar, 1)));
+  }
+}
+
+.nameInput {
+  min-height: 2.25rem;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.videoRow {
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+}

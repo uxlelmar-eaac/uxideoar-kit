@@ -5,18 +5,20 @@ import { Tabs, type TabItem } from '@/common/ui';
 import styles from './layout.module.css';
 import './globals.css';
 
+/** Panel del Kit = solo configuración local (la app vive en :3080/app). */
 const NAV_ITEMS: readonly TabItem[] = [
-  { href: '/', label: 'Inicio' },
+  { href: '/?stay=1', label: 'Stack' },
   { href: '/doctor', label: 'Diagnóstico' },
   { href: '/profiles', label: 'Perfiles' },
   { href: '/logs', label: 'Registros' },
   { href: '/backups', label: 'Respaldos' },
-  { href: '/settings', label: 'Configuración' },
+  { href: '/settings', label: 'Ajustes' },
 ];
 
 export const metadata: Metadata = {
-  title: 'Panel de Uxideoar Kit',
-  description: 'Control local de tu instalación de Uxideoar.',
+  title: 'Configuración local · Uxideoar Kit',
+  description:
+    'Configuración local de tu instalación de Uxideoar en este equipo.',
   robots: { index: false, follow: false },
 };
 
@@ -31,14 +33,15 @@ export default function RootLayout({
         <QueryProvider>
           <div className={styles.shell}>
             <header className={styles.header}>
-              <Link href='/' className={styles.brand}>
-                Uxideoar <span className={styles.brandAccent}>Kit</span>
+              <Link href='/?stay=1' className={styles.brand}>
+                Uxideoar{' '}
+                <span className={styles.brandAccent}>Configuración local</span>
               </Link>
               <Tabs items={NAV_ITEMS} />
             </header>
             <main className={styles.main}>{children}</main>
             <footer className={styles.footer}>
-              Panel local · todo el tráfico queda en este equipo (127.0.0.1)
+              Configuración local · el tráfico queda en este equipo (127.0.0.1)
             </footer>
           </div>
         </QueryProvider>

@@ -1,24 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { productAppUrl } from '@/common/api/product-app-url';
 import { kitApi, queryKeys } from '@/common/api/query-keys';
 import { isApiError } from '@/common/api/ApiError';
 import { Banner, Button, Card, Spinner, StatusBadge } from '@/common/ui';
-import { CredentialsModal, stackStatusView } from './CredentialsModal';
+import { stackStatusView } from './stack-status-view';
 import styles from './DashboardView.module.css';
 
 /**
- * Inicio: estado general del stack, botón principal Iniciar/Abrir, controles
- * secundarios y tarjeta de salud del motor. El modal de primer arranque
- * aparece SOLO cuando la API devuelve credenciales nuevas.
+ * Configuración local · Stack: estado, iniciar/detener y salud.
+ * Con el stack activo, la entrada del usuario es la app del producto (`/app`).
  */
 export function DashboardView() {
   const queryClient = useQueryClient();
-  const [credentials, setCredentials] = useState<{
-    email: string;
-    password: string;
-  } | null>(null);
 
   const statusQuery = useQuery({
     queryKey: queryKeys.status,
@@ -26,6 +22,15 @@ export function DashboardView() {
     refetchInterval: 8_000,
   });
   const status = statusQuery.data;
+  const appUrl = productAppUrl(status?.uiUrl);
+
+  useEffect(() => {
+    if (!status?.running || typeof window === 'undefined') return;
+    // Si el usuario llega al home de config con el stack ya arriba, mándalo a la app.
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('stay') === '1') return;
+    window.location.replace(appUrl);
+  }, [status?.running, appUrl]);
 
   const invalidate = (): void => {
     void queryClient.invalidateQueries({ queryKey: queryKeys.status });
@@ -36,9 +41,8 @@ export function DashboardView() {
     mutationFn: kitApi.startStack,
     onSuccess: result => {
       invalidate();
-      if (result.initialRootCredentials) {
-        setCredentials(result.initialRootCredentials);
-      }
+      const target = productAppUrl(result.uiUrl ?? status?.uiUrl);
+      if (typeof window !== 'undefined') window.location.assign(target);
     },
   });
   const stopMutation = useMutation({
@@ -79,12 +83,7 @@ export function DashboardView() {
           <>
             <StatusBadge tone={stateView.tone} label={stateView.label} />
             {status?.running ? (
-              <a
-                href={status.uiUrl}
-                target='_blank'
-                rel='noreferrer'
-                className={styles.openLink}
-              >
+              <a href={appUrl} className={styles.openLink}>
                 <Button>Abrir Uxideoar</Button>
               </a>
             ) : (
@@ -178,16 +177,11 @@ export function DashboardView() {
         </ul>
         {status && !status.running && (
           <p>
-            Inicia el stack para ver la salud del motor: la comprobación vive
-            dentro de la API del producto.
+            Inicia el stack para usar Uxideoar. Esta pantalla es solo la
+            configuración local del Kit.
           </p>
         )}
       </Card>
-
-      <CredentialsModal
-        credentials={credentials}
-        onClose={() => setCredentials(null)}
-      />
     </>
   );
 }

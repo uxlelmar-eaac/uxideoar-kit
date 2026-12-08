@@ -1,21 +1,20 @@
 # Uxideoar Kit — override de desarrollo local.
 #
-# Construye las imágenes contra los repos hermanos en lugar de descargarlas de
-# GHCR. El `.env` del Kit NO cambia: solo la procedencia de las imágenes.
+# Construye las imágenes contra las copias del producto DENTRO del kit
+# (`product-backend/`, `product-frontend/`), no contra los repos hermanos.
 #
 #   docker compose -f compose.kit.yml -f compose.kit.local.yml up -d --build
-#
-# Requiere que ../uxideoar-backend y ../uxideoar-frontend existan junto a
-# uxideoar-kit/ (mismo directorio padre).
 
 services:
   backend:
     build:
-      context: ../uxideoar-backend
+      context: ./product-backend
+    environment:
+      - KIT_LOCAL_MODE=true
 
   frontend:
     build:
-      context: ../uxideoar-frontend
+      context: ./product-frontend
       args:
         PORT: '3005'
         # El navegador solo habla con la UI; ella reescribe /auth/* y /backend/*.
@@ -28,27 +27,33 @@ services:
         NEXT_PUBLIC_DISABLE_PWA: 'true'
         # Sin upgrade-insecure-requests ni HSTS en HTTP local.
         NEXT_PUBLIC_LOCAL_HTTP_MODE: 'true'
+        # Sin login: trabajo local en este equipo.
+        NEXT_PUBLIC_KIT_LOCAL_MODE: 'true'
+    environment:
+      - KIT_LOCAL_MODE=true
 
   worker:
     build:
-      context: ../uxideoar-backend
+      context: ./product-backend
+    environment:
+      - KIT_LOCAL_MODE=true
 
   motion:
     build:
-      context: ../uxideoar-backend/sidecars/motion
+      context: ./product-backend/sidecars/motion
 
   manim:
     build:
-      context: ../uxideoar-backend/sidecars/manim
+      context: ./product-backend/sidecars/manim
 
   voice-clone:
     build:
-      context: ../uxideoar-backend/sidecars/voice-clone
+      context: ./product-backend/sidecars/voice-clone
 
   matte:
     build:
-      context: ../uxideoar-backend/sidecars/matte
+      context: ./product-backend/sidecars/matte
 
   gpu:
     build:
-      context: ../uxideoar-backend/sidecars/gpu
+      context: ./product-backend/sidecars/gpu

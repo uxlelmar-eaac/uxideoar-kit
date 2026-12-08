@@ -1,0 +1,9 @@
+/* Error de ruta: EmptyState con reintento dentro del área de contenido. */
+.root {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40vh;
+  padding: var(--space-8) var(--layout-gutter);
+  color: var(--text-primary);
+}

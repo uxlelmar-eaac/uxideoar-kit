@@ -1,0 +1,86 @@
+.root {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--tap-target-min);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.track {
+  position: relative;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-inset);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.thumb {
+  position: absolute;
+  top: 50%;
+  left: 0.2rem;
+  width: 1.05rem;
+  height: 1.05rem;
+  border-radius: var(--radius-circle);
+  background: var(--text-secondary);
+  transform: translateY(-50%);
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.input:checked + .track {
+  border-color: var(--action-primary-bg);
+  background: var(--action-primary-bg);
+}
+
+.input:checked + .track .thumb {
+  background: var(--action-primary-fg);
+  transform: translate(1.2rem, -50%);
+}
+
+.input:focus-visible + .track {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.input:disabled + .track {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+}
+
+.description {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+@media (--motion-reduce) {
+  .track,
+  .thumb {
+    transition: none;
+  }
+}

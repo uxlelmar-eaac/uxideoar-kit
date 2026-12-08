@@ -2,6 +2,7 @@ import { Command } from 'commander';
 import { DockerCliAdapter } from './common/infrastructure/docker-cli.adapter';
 import type { DockerCliPort } from './common/infrastructure/docker-cli.port';
 import { openInBrowser } from './common/infrastructure/browser-open.adapter';
+import { productAppUrl } from './common/domain/product-app-url';
 import { EnsureKitEnvUseCase } from './modules/config/application/ensure-kit-env.use-case';
 import {
   ReadConfigUseCase,
@@ -80,7 +81,9 @@ const main = async (): Promise<void> => {
 
   program
     .command('panel')
-    .description('Levanta la API y el panel web del Kit y abre el navegador.')
+    .description(
+      'Levanta la API y la configuración local; abre Uxideoar (/app) si el stack está activo.',
+    )
     .option('--no-open', 'No abrir el navegador automáticamente')
     .action(async (options: { open: boolean }) => {
       await runPanel({ noOpen: !options.open });
@@ -124,16 +127,17 @@ const main = async (): Promise<void> => {
             : config.activeProfiles,
           localBuild: options.localBuild ?? config.localBuild,
         });
-        console.log(`\nUxideoar está activo: ${result.uiUrl}`);
+        const appUrl = productAppUrl(result.uiUrl);
+        console.log(`\nUxideoar está activo: ${appUrl}`);
+        console.log(
+          'Configuración local del Kit: uxideoar-kit panel (puerto KIT_PANEL_PORT).',
+        );
         if (result.initialRootCredentials) {
-          console.log('\n=== SOLO ESTA VEZ: credenciales del usuario ROOT ===');
-          console.log(`Correo:    ${result.initialRootCredentials.email}`);
-          console.log(`Contraseña: ${result.initialRootCredentials.password}`);
           console.log(
-            'Guárdalas ahora. También quedan en ~/.uxideoar-kit/.env (permisos 0600).',
+            '\n(Nota) Usuario seed en ~/.uxideoar-kit/.env — solo relevante si la UI del producto pide login.',
           );
         }
-        if (options.open) await openInBrowser(result.uiUrl ?? '');
+        if (options.open) await openInBrowser(appUrl);
       },
     );
 
@@ -150,7 +154,7 @@ const main = async (): Promise<void> => {
     .description('Reinicia el stack completo.')
     .action(async () => {
       const result = await deps.lifecycle.restart();
-      console.log(`\nStack reiniciado: ${result.uiUrl}`);
+      console.log(`\nStack reiniciado: ${productAppUrl(result.uiUrl)}`);
     });
 
   program

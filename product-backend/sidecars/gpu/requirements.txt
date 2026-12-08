@@ -1,0 +1,16 @@
+--extra-index-url https://download.pytorch.org/whl/cu124
+torch==2.6.0
+torchvision==0.21.0
+diffusers>=0.35.0
+transformers>=4.51.0
+accelerate>=1.6.0
+peft>=0.15.0
+ftfy
+imageio[ffmpeg]
+sentencepiece
+pillow
+fastapi==0.162.6
+uvicorn==0.54.0
+timm
+kornia
+einops

@@ -1,0 +1,41 @@
+/* Radios, sombras y anillo de foco. */
+
+:root {
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --radius-full: var(--radius-pill);
+  --radius-circle: 50%;
+
+  --shadow-xs: 0 2px 4px color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --shadow-sm: 0 2px 8px color-mix(in srgb, var(--color-depth) 35%, transparent);
+  --shadow-md: 0 8px 20px color-mix(in srgb, var(--color-depth) 45%, transparent);
+  --shadow-lg: 0 16px 32px color-mix(in srgb, var(--color-depth) 55%, transparent);
+  --shadow-lift: 0 4px 6px color-mix(in srgb, var(--color-ink) 10%, transparent);
+
+  /* Directional shadows for docked panels, named by the side the shadow falls on. */
+  --shadow-cast-right: 4px 0 24px var(--shadow-color-strong);
+  --shadow-cast-left: -4px 0 24px var(--shadow-color-strong);
+  --shadow-cast-down: 0 6px 22px var(--shadow-color);
+  --shadow-cast-up: 0 -6px 22px var(--shadow-color);
+  --shadow-glow-accent: 0 8px 24px var(--bg-accent-strong);
+  --shadow-dialog: var(--shadow-lg), 0 0 0 1px var(--border-subtle);
+  --shadow-raised-inset: var(--shadow-md), inset 0 2px 4px var(--border-default);
+
+  --ring-brand: 0 0 0 3px var(--bg-brand-strong);
+  --ring-accent: 0 0 0 3px var(--bg-accent-strong);
+  --ring-focus-thin: 0 0 0 1px var(--border-focus);
+  --ring-accent-thin: 0 0 0 1px var(--text-accent);
+  --ring-accent-inset: inset 0 0 0 2px var(--border-accent);
+  --ring-accent-inset-thin: inset 0 0 0 1px var(--border-accent);
+  --edge-accent-inset-start: inset 3px 0 0 var(--border-accent);
+  --halo-brand: 0 0 0 8px var(--bg-brand-strong);
+  --halo-accent: 0 0 0 8px var(--bg-accent-strong);
+
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring-color: color-mix(in srgb, var(--color-tone) 76%, var(--color-edge));
+}

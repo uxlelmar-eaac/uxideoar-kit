@@ -1,0 +1,88 @@
+.container {
+  max-width: 100dvw;
+  margin: 0 auto;
+  padding: 1rem;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  width: 100%;
+  box-sizing: border-box;
+  color: var(--text-primary);
+}
+
+.tabs {
+  width: 100%;
+  max-width: var(--layout-reading-max);
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding-block: var(--space-4);
+}
+
+.accountActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.preferences {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.preferenceRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.preferenceHint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+@media (--below-md) {
+  .container {
+    padding: 0.75rem;
+    gap: 1.5rem;
+  }
+}
+
+@media (--md) {
+  .container {
+    padding: 2rem;
+    gap: 2.5rem;
+  }
+}
+
+@media (--lg) {
+  .container {
+    padding: 3rem 2rem;
+    gap: 3rem;
+  }
+}
+
+@media (--xl) {
+  .container {
+    padding: 4rem 2rem;
+  }
+}
+
+/* Anillo de foco para cualquier control interactivo de la página de perfil. */
+.container :is(a, button, input, select, textarea):focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}

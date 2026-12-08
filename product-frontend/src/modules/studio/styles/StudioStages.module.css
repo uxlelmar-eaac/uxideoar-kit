@@ -1,0 +1,123 @@
+.alert {
+  composes: alert from './StudioShared.module.css';
+}
+
+.hint {
+  composes: hint from './StudioShared.module.css';
+}
+
+.srOnly {
+  composes: srOnly from './StudioShared.module.css';
+}
+
+.stripTitle {
+  composes: stripTitle from './StudioShared.module.css';
+}
+
+.researchPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-lg);
+  background: var(--bg-inset);
+}
+
+.researchPanelBody {
+  margin: 0;
+  max-height: 14rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.voicePreview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.voicePreview audio {
+  max-width: 100%;
+  flex: 1 1 12rem;
+}
+
+.voiceActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.progressLabel {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+/* —— Etapas + agent chat (Sloth-inspired) —— */
+.etapasPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+}
+
+.etapasPanel .etapasList {
+  flex-direction: column;
+  gap: 0;
+}
+
+.etapasPanel .etapasList > li {
+  flex-direction: row;
+  padding-bottom: var(--space-3);
+}
+
+.etapasPanel .etapasList > li::after {
+  top: calc(2.25rem + var(--space-2));
+  bottom: var(--space-1);
+  left: calc(1.125rem - 1px);
+  right: auto;
+  width: 2px;
+  height: auto;
+}
+
+.etapaPhaseHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+}
+
+.etapaPhaseStatus {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+
+.etapaSteps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.etapaStepStatus {
+  opacity: var(--opacity-muted);
+}
+
+.etapaJobProgress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+}

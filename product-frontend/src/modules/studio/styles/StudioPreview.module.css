@@ -1,0 +1,123 @@
+.alert {
+  composes: alert from './StudioShared.module.css';
+}
+
+.composerInput {
+  composes: composerInput from './StudioShared.module.css';
+}
+
+.hint {
+  composes: hint from './StudioShared.module.css';
+}
+
+.job {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-inset);
+}
+
+.jobHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.status {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.jobId {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.videoWrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.deliveryTitle {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.deliveryCover {
+  display: block;
+  width: auto;
+  max-width: 12rem;
+  max-height: 16rem;
+  margin: 0 auto;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  background: var(--bg-media);
+}
+
+.video {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 70vh;
+  margin: 0 auto;
+  border-radius: var(--radius-md);
+  background: var(--bg-media);
+}
+
+.deliveryActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.download {
+  color: var(--text-accent);
+  font-size: var(--font-size-sm);
+}
+
+.download:hover,
+.download:focus-visible {
+  text-decoration-thickness: 2px;
+}
+
+.deliveryChanges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.deliveryChangePrompt {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.subtitleEditor {
+  margin-top: var(--space-3, 0.75rem);
+  display: grid;
+  gap: var(--space-2, 0.5rem);
+}
+
+.subtitleCueList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2, 0.5rem);
+  max-height: 16rem;
+  overflow: auto;
+}
+
+.subtitleCue {
+  display: grid;
+  gap: 0.25rem;
+}

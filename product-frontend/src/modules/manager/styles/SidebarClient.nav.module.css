@@ -1,0 +1,316 @@
+/* Navegación de la sidebar (port fiel de uxideoar).
+   Links transparentes, hover en superficie, activo con gradiente de marca +
+   barra dorada lateral, descripción solo en tooltip, scrollbar warning. */
+
+.nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.5rem var(--sidebar-inline) 0.75rem;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-warning) transparent;
+}
+
+.nav::-webkit-scrollbar {
+  width: 6px;
+}
+
+.nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.nav::-webkit-scrollbar-thumb {
+  background-color: var(--text-warning);
+  border-radius: var(--radius-xs);
+}
+
+.nav::-webkit-scrollbar-thumb:hover {
+  background-color: var(--text-warning);
+}
+
+.linkList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+}
+
+.linkItem {
+  margin: 0;
+}
+
+.linkButton {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 2.2rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid transparent;
+  border-radius: var(--sidebar-radius);
+  background: transparent;
+  color: var(--sidebar-text);
+  font-family: var(--font-body);
+  font-size: var(--font-size-xs);
+  /* 550 no existe como instancia de Poppins/Inter (400/500/600/…): se
+     sintetizaría. 600 es el peso real más cercano (AUD-20260920 §18). */
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--duration-fast) ease, color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+}
+
+.linkButton:hover,
+.linkButton:focus-visible {
+  background: var(--sidebar-surface-1);
+  border-color: var(--sidebar-hairline);
+  color: var(--sidebar-text-strong);
+}
+
+.linkButton:active {
+  transform: scale(0.99);
+}
+
+/* Estado activo: gradiente de marca + barra dorada + texto on-brand.
+   Excepción documentada (§13.2): el `!important` blinda el contraste AA del
+   texto activo frente al color base del link, gane quien gane en cascada. */
+.active {
+  background: linear-gradient(
+    100deg,
+    var(--bg-brand-strong),
+    var(--bg-selected)
+  );
+  border-color: var(--text-warning);
+  color: var(--text-on-brand) !important; /* stylelint-disable-line declaration-no-important */
+  font-weight: 700;
+}
+
+.active::before {
+  content: '';
+  position: absolute;
+  left: 0.1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 58%;
+  border-radius: var(--radius-pill);
+  background: var(--action-accent-bg);
+  box-shadow: var(--shadow-glow-accent);
+}
+
+.active:hover,
+.active:focus-visible {
+  background: var(--action-primary-bg);
+  border-color: var(--text-warning);
+}
+
+.linkIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 1.35rem;
+  height: 1.35rem;
+  font-size: var(--font-size-base);
+  line-height: 1;
+}
+
+.linkIcon svg {
+  width: 1em;
+  height: 1em;
+}
+
+.linkContent {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+}
+
+.linkContent > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* La descripción vive en el tooltip del riel/franja, no en el link. */
+.linkDescription {
+  display: none;
+}
+
+/* ── Riel: solo iconos ───────────────────────────────────────────────────── */
+
+:global(aside[data-sidebar-rail='true']) .linkButton {
+  justify-content: center;
+  gap: 0;
+  padding-inline: 0;
+}
+
+:global(aside[data-sidebar-rail='true']) .linkContent {
+  display: none;
+}
+
+:global(aside[data-sidebar-rail='true']) .nav {
+  padding: 0.4rem 0.35rem 0.6rem;
+}
+
+/* ── Franja horizontal: iconos en fila con máscara de desvanecido ────────── */
+
+:global(aside[data-sidebar-position='top']) .nav,
+:global(aside[data-sidebar-position='bottom']) .nav {
+  flex: 1 1 0%;
+  min-width: 0;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0.2rem;
+  padding: 0.2rem 0.3rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-warning) transparent;
+  /* stylelint-disable-next-line color-named -- mask only reads alpha, the color is irrelevant */
+  mask-image: linear-gradient(to right, transparent 0, black 14px, black calc(100% - 14px), transparent 100%);
+  /* stylelint-disable-next-line color-named -- mask only reads alpha, the color is irrelevant */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, black 14px, black calc(100% - 14px), transparent 100%);
+}
+
+:global(aside[data-sidebar-position='top']) .nav::-webkit-scrollbar,
+:global(aside[data-sidebar-position='bottom']) .nav::-webkit-scrollbar {
+  height: 4px;
+}
+
+:global(aside[data-sidebar-position='top']) .nav::-webkit-scrollbar-thumb,
+:global(aside[data-sidebar-position='bottom']) .nav::-webkit-scrollbar-thumb {
+  background: var(--bg-accent-strong);
+  border-radius: var(--radius-xs);
+}
+
+:global(aside[data-sidebar-position='top']) .linkList,
+:global(aside[data-sidebar-position='bottom']) .linkList {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+:global(aside[data-sidebar-position='top']) .linkItem,
+:global(aside[data-sidebar-position='bottom']) .linkItem {
+  margin: 0;
+}
+
+:global(aside[data-sidebar-position='top']) .linkButton,
+:global(aside[data-sidebar-position='bottom']) .linkButton {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15rem;
+  width: auto;
+  min-width: 2.6rem;
+  min-height: calc(var(--sidebar-rail-h) - 0.6rem);
+  padding: 0.2rem 0.3rem;
+  border-color: transparent;
+}
+
+:global(aside[data-sidebar-position='top']) .linkContent,
+:global(aside[data-sidebar-position='bottom']) .linkContent {
+  display: none;
+}
+
+:global(aside[data-sidebar-position='top']) .linkIcon,
+:global(aside[data-sidebar-position='bottom']) .linkIcon {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: var(--font-size-lg);
+}
+
+:global(aside[data-sidebar-position='top']) .active::before,
+:global(aside[data-sidebar-position='bottom']) .active::before {
+  display: none;
+}
+
+/* Posición derecha: la barra activa espeja al borde derecho. */
+:global(body[data-sidebar-position='right']) .active::before {
+  left: auto;
+  right: 0.1rem;
+}
+
+/* ── Escritorio: respiro mayor ───────────────────────────────────────────── */
+
+@media (--bp-lg) {
+  .nav {
+    padding: 0.55rem 0.65rem 0.85rem;
+  }
+}
+
+/* ── Móvil estrecho ──────────────────────────────────────────────────────── */
+
+@media (--bp-sm-down) {
+  .linkButton {
+    font-size: var(--font-size-xs);
+  }
+}
+
+/* ── Interacción táctil ──────────────────────────────────────────────────── */
+
+@media (--touch) {
+  .linkButton {
+    min-height: var(--touch-min);
+  }
+}
+
+/* ── Accesibilidad ───────────────────────────────────────────────────────── */
+
+@media (--motion-reduce) {
+  .linkButton {
+    transition: none;
+    animation: none;
+  }
+
+  .linkButton:hover,
+  .linkButton:active {
+    transform: none;
+  }
+}
+
+@media (--contrast-more) {
+  .linkButton {
+    border: 1px solid var(--border-inverse);
+  }
+
+  .active {
+    border: 2px solid var(--border-focus);
+  }
+}
+
+/* CTA principal del panel de usuario: crear un video desde cualquier vista. */
+.newVideo {
+  flex: 0 0 auto;
+  margin: 0.5rem var(--sidebar-inline) 0;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+:global(aside[data-sidebar-rail='true']) .newVideo {
+  padding-inline: 0;
+}
+
+:global(aside[data-sidebar-rail='true']) .newVideoLabel,
+:global(aside[data-sidebar-position='top']) .newVideoLabel,
+:global(aside[data-sidebar-position='bottom']) .newVideoLabel {
+  display: none;
+}
+
+:global(aside[data-sidebar-position='top']) .newVideo,
+:global(aside[data-sidebar-position='bottom']) .newVideo {
+  margin: 0 0.25rem;
+}

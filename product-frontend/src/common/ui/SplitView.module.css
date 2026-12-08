@@ -1,0 +1,42 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(18rem, 22rem) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+
+/* Each pane is the containing block of its absolutely positioned descendants
+   (visually hidden labels): otherwise they sit at their scrolled offset in the
+   page and stretch it, giving the window a second, empty scroll. */
+.sidebar,
+.content {
+  position: relative;
+}
+
+.sidebar {
+  min-height: 0;
+  overflow-y: auto;
+  border-right: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.content {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+@media (max-width: 900px) {
+  .root {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    border-right: 0;
+  }
+
+  .narrow-content .sidebar,
+  .narrow-sidebar .content {
+    display: none;
+  }
+}

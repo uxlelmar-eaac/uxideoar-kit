@@ -1,0 +1,163 @@
+.alert {
+  composes: alert from './StudioShared.module.css';
+}
+
+.composerInput {
+  composes: composerInput from './StudioShared.module.css';
+}
+
+.draftRow {
+  composes: draftRow from './StudioShared.module.css';
+}
+
+.hint {
+  composes: hint from './StudioShared.module.css';
+}
+
+.srOnly {
+  composes: srOnly from './StudioShared.module.css';
+}
+
+.stripTitle {
+  composes: stripTitle from './StudioShared.module.css';
+}
+
+.textarea {
+  composes: textarea from './StudioShared.module.css';
+}
+
+/* —— Composer —— */
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  flex: 1 1 auto;
+  min-height: 14rem;
+  z-index: var(--z-local-above);
+  padding: var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-brand-tint);
+  box-shadow: var(--shadow-md);
+  backdrop-filter: blur(8px);
+}
+
+.composerToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.composerSubmit {
+  margin-left: auto;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: var(--radius-circle);
+  background: var(--action-accent-bg);
+  color: var(--text-on-accent);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: filter var(--duration-fast) var(--ease-out);
+}
+
+.composerSubmit:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.composerSubmit:disabled {
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.composerStatus {
+  margin: 0;
+  min-height: 1em;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.urlHint {
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.advancedPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: min(50vh, 28rem);
+  overflow: auto;
+  padding: var(--space-4);
+  border: 1px dashed var(--border-accent);
+  border-radius: var(--radius-lg);
+  background: var(--bg-inset);
+}
+
+@media (max-width: 720px) {
+  .composer {
+    min-height: 12rem;
+  }
+}
+
+/* —— Etapas + agent chat (Sloth-inspired) —— */
+.studioChat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+}
+
+.chatLog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: 14rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chatUser,
+.chatAssistant {
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+}
+
+.chatAssistant {
+  border-left: 2px solid var(--border-focus);
+}
+
+.chatBody {
+  margin: 0.25rem 0 0;
+  white-space: pre-wrap;
+  font: inherit;
+  font-size: var(--font-size-sm);
+}
+
+.chatComposer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.chatReference {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border: 1px dashed var(--border-accent);
+  border-radius: var(--radius-md);
+  background: var(--bg-accent-subtle);
+}

@@ -1,0 +1,149 @@
+/* Suscripciones de IA: una fila por cuenta, inicio de sesión por código y límites de uso. */
+
+.name {
+  composes: name from './AiConnections.module.css';
+}
+
+.description {
+  composes: description from './AiConnections.module.css';
+}
+
+.hint {
+  composes: hint from './AiConnections.module.css';
+}
+
+.roles {
+  composes: roles from './AiConnections.module.css';
+}
+
+.docs {
+  composes: docs from './AiConnections.module.css';
+}
+
+.feedback {
+  composes: feedback from './AiConnections.module.css';
+}
+
+.input {
+  composes: input from './AiConnections.module.css';
+}
+
+.keyField {
+  composes: keyField from './AiConnections.module.css';
+  flex-basis: 12rem;
+}
+
+.tags {
+  composes: tags from './AiCapabilities.module.css';
+}
+
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.accountRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.logo {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-accent-strong);
+  color: var(--text-accent);
+  font-size: var(--font-size-base);
+  font-weight: 700;
+}
+
+.accountText {
+  display: flex;
+  flex: 1 1 14rem;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.accountSide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.signInBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-inset);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.userCode {
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+
+.userCode strong {
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+.codeForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.codeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.limits {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-xs);
+}
+
+.limitHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+
+
+.risk {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}

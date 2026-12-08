@@ -1,0 +1,31 @@
+/* Capa 1 · Primitivos — los 20 colores que el usuario puede sobrescribir desde su perfil.
+ * Único archivo con hex. Deben coincidir con DEFAULT_PALETTE (common/theme/primitives.ts)
+ * y con las claves de uxideoar-backend/src/modules/theme/domain/theme-primitives.ts.
+ * Paleta v2: tinta azulada, índigo eléctrico de marca y cobre-coral de acento.
+ * Ratios WCAG calculados con common/theme/contrast.ts. */
+
+:root {
+  /* Base */
+  --color-ink: #0e1016;         /* Tinta azulada — fondo base de la app */
+  --color-depth: #08090d;       /* Profundidad máxima — modales, superficies hundidas, fondo de video */
+  --color-brand: #4c3fd9;       /* Índigo eléctrico — acción primaria, selección */
+  --color-brand-alt: #8a93a8;   /* Pizarra — apoyo, texto secundario, info */
+  --color-tone: #f08a4b;        /* Cobre-coral — acento cálido, destacados, grabación */
+  --color-canvas: #f6f7fb;      /* Extremo claro — superficies invertidas, tema claro futuro */
+  --color-surface: #e7e9f2;     /* Claro medio */
+  --color-edge: #ffffff;        /* Blanco — texto principal sobre oscuro */
+  --color-affirm: #12804a;      /* Verde — éxito */
+  --color-signal: #d92d3a;      /* Rojo — error */
+
+  /* On-color: texto garantizado sobre cada base (WCAG AA) */
+  --color-on-ink: #f6f7fb;        /* 17.8:1 */
+  --color-on-depth: #eceef5;      /* 17.2:1 */
+  --color-on-brand: #ffffff;      /*  7.0:1 */
+  --color-on-brand-alt: #0e1016;  /*  6.2:1 (pizarra es clara: texto oscuro encima) */
+  --color-on-tone: #0e1016;       /*  7.6:1 (coral brillante: texto oscuro encima) */
+  --color-on-canvas: #0e1016;     /* 17.8:1 */
+  --color-on-surface: #0e1016;    /* 15.7:1 */
+  --color-on-edge: #0e1016;       /* 19.0:1 */
+  --color-on-affirm: #ffffff;     /*  5.0:1 */
+  --color-on-signal: #ffffff;     /*  4.8:1 */
+}

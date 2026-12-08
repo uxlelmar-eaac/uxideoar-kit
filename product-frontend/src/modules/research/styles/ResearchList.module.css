@@ -1,0 +1,65 @@
+/* Lista de investigaciones: una columna centrada (Clamp de GNOME) con una sola acción sugerida. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 2 * var(--layout-gutter) - var(--space-4));
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-app);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-primary);
+}
+
+.clamp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--layout-gutter) var(--space-12);
+  box-sizing: border-box;
+}
+
+.ask {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.askLabel {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+.askRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.askRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.askInput {
+  min-height: 3rem;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-error);
+}
+
+@media (max-width: 560px) {
+  .askRow {
+    flex-direction: column;
+  }
+}

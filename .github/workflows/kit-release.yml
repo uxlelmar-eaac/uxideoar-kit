@@ -15,12 +15,9 @@ permissions:
 env:
   REGISTRY: ghcr.io
   OWNER: uxlelmar-eaac
-  # Los repos hermanos del producto viven bajo otro owner que el Kit.
-  SIBLINGS_OWNER: uxlelmarxinotheo-eaac
-  # Las imágenes del producto se construyen desde los repos hermanos (checkout
-  # por path) contra el SHA del tag; ajústalo si viven en repos separados.
-  PRODUCT_BACKEND_PATH: uxideoar-backend
-  PRODUCT_FRONTEND_PATH: uxideoar-frontend
+  # Producto local del Kit (copias adaptadas en este mismo repo).
+  PRODUCT_BACKEND_PATH: product-backend
+  PRODUCT_FRONTEND_PATH: product-frontend
 
 jobs:
   images:
@@ -33,37 +30,16 @@ jobs:
       matrix:
         include:
           # [nombre, contexto, dockerfile, plataformas, build-args, optional]
-          - { name: uxideoar-backend, context: uxideoar-backend, dockerfile: uxideoar-backend/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '', optional: false }
-          - { name: uxideoar-frontend, context: uxideoar-frontend, dockerfile: uxideoar-frontend/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: 'kit', optional: false }
-          - { name: uxideoar-manim, context: uxideoar-backend/sidecars/manim, dockerfile: uxideoar-backend/sidecars/manim/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '', optional: false }
-          - { name: uxideoar-matte, context: uxideoar-backend/sidecars/matte, dockerfile: uxideoar-backend/sidecars/matte/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '', optional: false }
-          - { name: uxideoar-voice-clone, context: uxideoar-backend/sidecars/voice-clone, dockerfile: uxideoar-backend/sidecars/voice-clone/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '', optional: false }
-          - { name: uxideoar-motion, context: uxideoar-backend/sidecars/motion, dockerfile: uxideoar-backend/sidecars/motion/Dockerfile, platforms: 'linux/amd64', args: '', optional: false }
+          - { name: uxideoar-backend, context: product-backend, dockerfile: product-backend/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '', optional: false }
+          - { name: uxideoar-frontend, context: product-frontend, dockerfile: product-frontend/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: 'kit', optional: false }
+          - { name: uxideoar-manim, context: product-backend/sidecars/manim, dockerfile: product-backend/sidecars/manim/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '', optional: false }
+          - { name: uxideoar-matte, context: product-backend/sidecars/matte, dockerfile: product-backend/sidecars/matte/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '', optional: false }
+          - { name: uxideoar-voice-clone, context: product-backend/sidecars/voice-clone, dockerfile: product-backend/sidecars/voice-clone/Dockerfile, platforms: 'linux/amd64,linux/arm64', args: '', optional: false }
+          - { name: uxideoar-motion, context: product-backend/sidecars/motion, dockerfile: product-backend/sidecars/motion/Dockerfile, platforms: 'linux/amd64', args: '', optional: false }
           # gpu queda fuera del Release: sus deps externos (RIFE/Real-ESRGAN)
           # rompen el job; se publica aparte cuando el Dockerfile esté estable.
     steps:
       - uses: actions/checkout@v4
-
-      # Repos hermanos del producto (misma organización): se traen por submodule
-      # o checkout explícito. Ajusta `repository` si viven en repos separados.
-      # Si los repos hermanos son privados bajo otro owner, crea un PAT
-      # fine-grained con lectura sobre ellos y guárdalo como secreto
-      # SIBLINGS_TOKEN; si no, el checkout cae al GITHUB_TOKEN del Kit.
-      - name: Checkout producto (backend)
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ env.SIBLINGS_OWNER }}/uxideoar-backend
-          path: uxideoar-backend
-          ref: main
-          token: ${{ secrets.SIBLINGS_TOKEN || github.token }}
-
-      - name: Checkout producto (frontend)
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ env.SIBLINGS_OWNER }}/uxideoar-frontend
-          path: uxideoar-frontend
-          ref: main
-          token: ${{ secrets.SIBLINGS_TOKEN || github.token }}
 
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
@@ -87,8 +63,10 @@ jobs:
           NEXT_PUBLIC_ALLOW_INDEXING=false
           NEXT_PUBLIC_DISABLE_PWA=true
           NEXT_PUBLIC_LOCAL_HTTP_MODE=true
+          NEXT_PUBLIC_KIT_LOCAL_MODE=true
           EOT
           EOF
+
 
       - name: Build & push
         uses: docker/build-push-action@v6

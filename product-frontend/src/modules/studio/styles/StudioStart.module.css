@@ -1,0 +1,141 @@
+/* Studio start: style grid (step 1), then topic with formats on the right (step 2). */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: var(--container-3xl);
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+  color: var(--text-primary);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.step {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-2xl);
+}
+
+.hint {
+  margin: 0;
+  max-width: var(--layout-reading-max);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+/* —— Step 1: styles —— */
+.styleGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.styleItem {
+  position: relative;
+  display: flex;
+}
+
+.styleCard {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  background: var(--bg-inset);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+}
+
+.styleCard:hover {
+  border-color: var(--border-accent);
+  background: var(--bg-hover);
+}
+
+.styleCard[aria-current='true'] {
+  border-color: var(--border-focus);
+}
+
+.styleIcon {
+  display: inline-flex;
+  font-size: var(--font-size-xl);
+  color: var(--text-accent);
+}
+
+.styleName {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+.styleDescription {
+  font-size: var(--font-size-sm);
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+
+.styleStages {
+  margin-top: auto;
+  font-size: var(--font-size-2xs);
+  color: var(--text-muted);
+}
+
+.styleDelete {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+}
+
+/* —— Step 2: topic + formats on the right —— */
+.topicLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.topicLayout[data-has-formats='true'] {
+  grid-template-columns: minmax(0, 1fr) minmax(8.5rem, 11rem);
+}
+
+.topicMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 719px) {
+  .topicLayout[data-has-formats='true'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

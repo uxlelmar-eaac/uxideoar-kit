@@ -1,0 +1,207 @@
+.monitor {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  max-height: 22rem;
+  margin: 0 auto;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-default);
+  background-color: var(--bg-media);
+}
+
+.monitor[data-playing='true'] {
+  box-shadow: var(--ring-accent);
+}
+
+/* The picture is its own layer so the camera move and entrance never touch the text. */
+.picture {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  animation-duration: 0.4s;
+  animation-timing-function: ease-out;
+  animation-fill-mode: both;
+}
+
+.picture[data-transition='fade'] { animation-name: enterFade; }
+.picture[data-transition='slide'] { animation-name: enterSlide; }
+.picture[data-transition='wipe'] { animation-name: enterWipe; }
+.picture[data-transition='dissolve'] { animation-name: enterDissolve; }
+
+.pictureMotion {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  animation-duration: 8s;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+  animation-play-state: paused;
+}
+
+.monitor[data-playing='true'] .pictureMotion {
+  animation-play-state: running;
+}
+
+.pictureMotion[data-motion='zoomIn'] { animation-name: motionZoomIn; }
+.pictureMotion[data-motion='zoomOut'] { animation-name: motionZoomOut; }
+.pictureMotion[data-motion='panLeft'] { animation-name: motionPanLeft; }
+.pictureMotion[data-motion='panRight'] { animation-name: motionPanRight; }
+.pictureMotion[data-motion='drift'] { animation-name: motionDrift; animation-timing-function: ease-in-out; }
+.pictureMotion[data-motion='pushPan'] { animation-name: motionPushPan; animation-timing-function: ease-in-out; }
+.pictureMotion[data-motion='handheld'] {
+  animation-name: motionHandheld;
+  animation-duration: 3s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.pictureClip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes enterFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes enterSlide { from { translate: 100% 0; } to { translate: 0 0; } }
+@keyframes enterWipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes enterDissolve { from { opacity: 0; filter: blur(6px); } to { opacity: 1; filter: blur(0); } }
+@keyframes motionZoomIn { from { scale: 1; } to { scale: 1.06; } }
+@keyframes motionZoomOut { from { scale: 1.06; } to { scale: 1; } }
+@keyframes motionPanLeft { from { scale: 1.08; translate: 3.7% 0; } to { scale: 1.08; translate: -3.7% 0; } }
+@keyframes motionPanRight { from { scale: 1.08; translate: -3.7% 0; } to { scale: 1.08; translate: 3.7% 0; } }
+@keyframes motionDrift { from { scale: 1; translate: -1.5% 1%; } to { scale: 1.06; translate: 1.5% -1%; } }
+@keyframes motionPushPan { from { scale: 1.04; translate: -2.5% 0; } to { scale: 1.1; translate: 2.5% 0; } }
+@keyframes motionHandheld { from { scale: 1.06; translate: -0.8% 0.5%; } to { scale: 1.06; translate: 0.8% -0.5%; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .picture,
+  .pictureMotion {
+    animation: none;
+  }
+  .pictureMotion[data-motion='handheld'] {
+    animation: none;
+  }
+}
+
+.monitor[data-text-position='top'] { align-items: flex-start; }
+.monitor[data-text-position='middle'] { align-items: center; }
+.monitor[data-text-position='bottom'] { align-items: flex-end; }
+
+.kindBadge {
+  z-index: 1;
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--overlay-scrim);
+  color: var(--text-primary);
+  font-size: var(--font-size-xs);
+}
+
+.badge {
+  z-index: 1;
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--overlay-scrim);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-xs);
+}
+
+.caption {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin: 0;
+  padding: var(--space-4) var(--space-3);
+  background: linear-gradient(
+    transparent,
+    var(--overlay-scrim)
+  );
+  color: var(--text-on-media);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.shellDefault {
+  aspect-ratio: 9 / 16;
+}
+
+/* Noticiero: lower-third bar */
+.shellNoticiero {
+  aspect-ratio: 9 / 16;
+  align-items: flex-end;
+}
+.shellNoticiero .caption {
+  padding: var(--space-2) var(--space-3);
+  background: var(--scrim-media);
+  border-top: 3px solid var(--border-focus);
+  font-size: var(--font-size-xs);
+  text-align: left;
+}
+
+/* Explicativo: readable mid caption */
+.shellExplicativo {
+  aspect-ratio: 16 / 9;
+  max-height: 16rem;
+  align-items: center;
+}
+.shellExplicativo .caption {
+  background: var(--bg-inset);
+  border-radius: var(--radius-md);
+  margin: var(--space-3);
+  width: auto;
+  max-width: 90%;
+}
+
+/* Reel: vertical safe-zone */
+.shellReel {
+  aspect-ratio: 9 / 16;
+  align-items: flex-end;
+}
+.shellReel .caption {
+  padding-bottom: 18%;
+  padding-inline: 12%;
+}
+
+/* Documental: muted mono feel */
+.shellDocumental {
+  aspect-ratio: 16 / 9;
+  max-height: 16rem;
+  filter: grayscale(0.35);
+  align-items: flex-end;
+}
+.shellDocumental .caption {
+  font-style: italic;
+  letter-spacing: 0.02em;
+}
+
+/* Cita: big centered type */
+.shellCita {
+  aspect-ratio: 1 / 1;
+  max-height: 18rem;
+  align-items: center;
+  justify-content: center;
+}
+.shellCita .caption {
+  background: transparent;
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  line-height: 1.25;
+  padding: var(--space-5);
+}

@@ -1,0 +1,17 @@
+.pageContainer {
+  width: 100%;
+  max-width: var(--layout-content-max);
+  margin: 0 auto;
+  padding: clamp(0.875rem, 2.5vw, 2rem);
+}
+
+/* Portada de panel: antes iban como `style={{...}}` en línea en el JSX. */
+.pageTitle {
+  margin-bottom: 0.75rem;
+  font-family: var(--font-heading);
+}
+
+.pageIntro {
+  max-width: 560px;
+  line-height: 1.6;
+}

@@ -1,0 +1,60 @@
+/* /root/stats: cabecera y rejilla de tarjetas KPI. */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--layout-section-gap);
+  width: 100%;
+  max-width: var(--layout-content-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--layout-gutter);
+  box-sizing: border-box;
+  color: var(--text-primary);
+}
+
+.cardsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-4);
+}
+
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border-top: 3px solid var(--border-brand);
+}
+
+.kpiLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.kpiIcon {
+  display: inline-flex;
+  color: var(--text-accent);
+  font-size: var(--font-size-lg);
+}
+
+.kpiValue {
+  font-family: var(--font-heading);
+  font-size: var(--font-size-3xl);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.kpiHint {
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+}
+
+@media (--below-md) {
+  .container {
+    padding-top: var(--space-4);
+  }
+}

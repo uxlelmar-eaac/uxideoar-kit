@@ -1,0 +1,59 @@
+/* Two-class selectors so these rules win over Modal.module.css regardless of load order. */
+.overlay.start,
+.overlay.end {
+  align-items: stretch;
+  padding: 0;
+}
+
+.overlay.start {
+  justify-content: flex-start;
+}
+
+.overlay.end {
+  justify-content: flex-end;
+}
+
+.panel.panel-start,
+.panel.panel-end {
+  height: 100dvh;
+  max-height: none;
+  padding-bottom: var(--safe-bottom);
+  border-radius: 0;
+}
+
+.panel.panel-start {
+  border-width: 0 1px 0 0;
+  animation: slide-from-start var(--duration-normal) var(--ease-out);
+}
+
+.panel.panel-end {
+  border-width: 0 0 0 1px;
+  animation: slide-from-end var(--duration-normal) var(--ease-out);
+}
+
+.panel.width-sm {
+  max-width: min(22rem, 90vw);
+}
+
+.panel.width-md {
+  max-width: min(28rem, 92vw);
+}
+
+@keyframes slide-from-start {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes slide-from-end {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@media (--motion-reduce) {
+  .panel.panel-start,
+  .panel.panel-end {
+    animation: none;
+  }
+}

@@ -1,0 +1,124 @@
+/* Shared studio bits: the format rail and the guided notices. */
+.hint {
+  composes: hint from './StudioShared.module.css';
+}
+
+.connectCard {
+  gap: var(--space-2);
+}
+
+/* —— Format rail —— */
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-height: calc(100dvh - var(--space-8));
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: var(--space-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-selected);
+  align-self: start;
+  position: sticky;
+  top: var(--space-4);
+}
+
+.rail::-webkit-scrollbar {
+  display: none;
+}
+
+.railTitle {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-accent);
+}
+
+.railList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.railItem,
+.railItemActive {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: var(--bg-inset);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+  border-color var(--duration-fast) var(--ease-out),
+  background var(--duration-fast) var(--ease-out);
+}
+
+.railItem:hover {
+  border-color: var(--border-accent);
+}
+
+.railItemActive {
+  border-color: var(--border-focus);
+  background: var(--bg-accent-subtle);
+}
+
+.railIcon {
+  flex: 0 0 auto;
+  font-size: var(--font-size-base);
+  line-height: 1;
+  color: var(--text-accent);
+}
+
+.railText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.railName {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.railMeta {
+  font-size: var(--font-size-2xs);
+  line-height: 1.25;
+  color: var(--text-muted);
+}
+
+@media (max-width: 899px) {
+  .rail {
+    position: static;
+    padding: var(--space-2);
+  }
+
+  .railList {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: var(--space-1);
+    padding-bottom: var(--space-1);
+  }
+
+  .railList > li {
+    flex: 0 0 auto;
+  }
+
+  .railItem,
+  .railItemActive {
+    min-width: 7.5rem;
+  }
+}

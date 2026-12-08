@@ -1,0 +1,7 @@
+# BiRefNet (MIT) through rembg (MIT) on onnxruntime CPU; u2netp (Apache-2.0) fallback.
+rembg[cpu]==2.0.87
+fastapi==0.165.0
+uvicorn[standard]==0.54.0
+pillow==13.0.0
+numpy==2.5.5
+scipy==1.18.1

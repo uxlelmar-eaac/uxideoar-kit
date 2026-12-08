@@ -1,0 +1,118 @@
+.root,
+.ring {
+  --progress-color: var(--progress-fill);
+}
+
+.root[data-tone='accent'],
+.ring[data-tone='accent'] {
+  --progress-color: var(--action-accent-bg);
+}
+
+.root[data-tone='success'],
+.ring[data-tone='success'] {
+  --progress-color: var(--status-success-solid);
+}
+
+.root[data-tone='danger'],
+.ring[data-tone='danger'] {
+  --progress-color: var(--status-error-solid);
+}
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--font-size-xs);
+  color: var(--text-secondary);
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.track {
+  position: relative;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--progress-track);
+}
+
+.fill {
+  display: block;
+  width: var(--progress, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--progress-color);
+  transition: width var(--duration-normal) var(--ease-out);
+}
+
+.indeterminate .fill {
+  width: 40%;
+  animation: indeterminate calc(var(--duration-slower) * 2) var(--ease-standard) infinite;
+}
+
+@keyframes indeterminate {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+.ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.ringTrack,
+.ringFill {
+  fill: none;
+  stroke-width: 3.5;
+}
+
+.ringTrack {
+  stroke: var(--progress-track);
+}
+
+.ringFill {
+  stroke: var(--progress-color);
+  stroke-linecap: round;
+  transition: stroke-dasharray var(--duration-normal) var(--ease-out);
+}
+
+.ringValue {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+@media (--motion-reduce) {
+  .fill,
+  .ringFill {
+    transition: none;
+  }
+
+  .indeterminate .fill {
+    animation: none;
+    width: 100%;
+    opacity: var(--opacity-faint);
+  }
+}

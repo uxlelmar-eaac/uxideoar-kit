@@ -1,0 +1,307 @@
+/* Shell de la sidebar: base fija + expandida + FAB + cierre + focos.
+   Port fiel de uxideoar `SidebarClient.module.css` (base, .open,
+   .fab, .closeBtn, focos, espejos de posición, responsive y accesibilidad).
+   Las posiciones finas (riel/oculto/overlay) viven en *.position; la
+   navegación en *.nav; los grupos en *.groups; la edición en *.edit; la
+   botonera en *.footer; los tooltips en *.tooltip; la cabecera en *.navheader. */
+
+.sidebar {
+  --sidebar-rail-width: 56px;
+  --sidebar-inline: 0.55rem;
+  --sidebar-radius: 10px;
+  width: var(--sidebar-rail-width);
+  height: 100vh;
+  height: 100dvh;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--z-nav);
+  color: var(--sidebar-text);
+  font-family: var(--font-body);
+  background:
+    radial-gradient(130% 42% at 50% 0%, var(--bg-accent-subtle), transparent 72%),
+    linear-gradient(180deg, var(--sidebar-bg-tint) 0%, var(--bg-sunken) 100%);
+  border-right: 1px solid var(--sidebar-hairline);
+  box-shadow: var(--shadow-cast-right);
+  overflow: hidden;
+  transition:
+    width var(--duration-normal) var(--ease-standard),
+    transform var(--duration-normal) var(--ease-standard),
+    box-shadow var(--duration-normal) ease;
+}
+
+/* Apila el contenido sobre los degradados del fondo. No se eleva más: el
+   overlay, los modales y los tooltips viven fuera del aside con la escala
+   `--z-*` global (AUD-20260920 §23). */
+.sidebar > * {
+  position: relative;
+  z-index: 1;
+}
+
+.open {
+  width: min(var(--sidebar-width), calc(100vw - 44px));
+  box-shadow: var(--shadow-cast-right);
+}
+
+/* Excepción documentada (§13.2): `.hidden` se aplica sobre botones de otros
+   módulos (misma especificidad); sin `!important` el `display` del módulo
+   dueño ganaría según el orden del bundle. */
+.hidden {
+  display: none !important; /* stylelint-disable-line declaration-no-important */
+}
+
+/* El reset global acota el outline a :focus-visible; aquí el color/tamaño. */
+.sidebar a:focus-visible,
+.sidebar button:focus-visible,
+.fab:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+/* ── Toggle flotante (reapertura) ────────────────────────────────────────── */
+
+.fab {
+  --floating-action-size: 56px;
+  --floating-action-edge: max(var(--space-8), var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+  --floating-action-inline-edge: max(var(--space-8), var(--safe-left, env(safe-area-inset-left, 0px)));
+  position: fixed;
+  left: var(--floating-action-inline-edge);
+  right: auto;
+  bottom: var(--floating-action-edge);
+  top: auto;
+  z-index: var(--z-fab);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--floating-action-size);
+  height: var(--floating-action-size);
+  padding: 0;
+  border: 2px solid var(--border-accent);
+  border-radius: var(--radius-circle);
+  background: var(--action-primary-bg);
+  color: var(--text-on-brand);
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  transition: transform var(--duration-normal) var(--ease-out), background var(--duration-normal) ease, box-shadow var(--duration-normal) ease;
+}
+
+.fab:hover,
+.fab:focus-visible {
+  background: var(--action-primary-hover);
+  border-color: var(--text-warning);
+  box-shadow: var(--shadow-glow-accent);
+  transform: scale(1.05);
+}
+
+.fab:active {
+  transform: scale(0.95);
+}
+
+:global(body[data-sidebar-position='right']) .fab {
+  left: auto;
+  right: max(var(--space-8), var(--safe-right, env(safe-area-inset-right, 0px)));
+}
+
+/* ── Botón de cierre ─────────────────────────────────────────────────────── */
+
+.closeBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  min-width: 0;
+  min-height: 0;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--sidebar-hairline);
+  border-radius: var(--radius-circle);
+  background: var(--sidebar-surface-1);
+  color: var(--sidebar-text-strong);
+  cursor: pointer;
+  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease, transform var(--duration-fast) ease;
+}
+
+.closeBtn:hover,
+.closeBtn:focus-visible {
+  background: var(--bg-accent-strong);
+  border-color: var(--text-warning);
+}
+
+.closeBtn:active {
+  transform: scale(0.92);
+}
+
+/* En el riel y la franja no hay botón de cierre (solo expandir/ocultar). */
+:global(aside[data-sidebar-rail='true']) .closeBtn,
+:global(aside[data-sidebar-position='top']) .closeBtn,
+:global(aside[data-sidebar-position='bottom']) .closeBtn {
+  display: none;
+}
+
+/* ── Pie (contenedor): lo pinta este módulo; la botonera vive en *.footer ── */
+
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex-shrink: 0;
+  padding: 0.55rem var(--sidebar-inline) max(0.55rem, var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+  border-top: 1px solid var(--sidebar-hairline);
+}
+
+.footerCopyright {
+  color: var(--text-secondary);
+  font-size: var(--font-size-2xs);
+  text-align: center;
+}
+
+.footerCopyright a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footerCopyright a:hover,
+.footerCopyright a:focus-visible {
+  color: var(--text-on-brand);
+}
+
+/* `overflow-x: hidden` del `.sidebar` es guarda de diseño (riel + drawer con
+   `transform`): el nav interno ya desplaza en ambos ejes por separado
+   (AUD-20260920 §15). */
+
+/* ── Espejos de borde/sombra por posición ────────────────────────────────── */
+
+:global(body[data-sidebar-position='right']) .sidebar {
+  left: auto;
+  right: 0;
+  border-right: none;
+  border-left: 1px solid var(--sidebar-hairline);
+  box-shadow: var(--shadow-cast-left);
+}
+
+:global(body[data-sidebar-position='right']) .open {
+  box-shadow: var(--shadow-cast-left);
+}
+
+:global(body[data-sidebar-position='top']) .sidebar,
+:global(body[data-sidebar-position='bottom']) .sidebar {
+  left: 0;
+  right: 0;
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+  border-radius: 0;
+  padding: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+:global(body[data-sidebar-position='top']) .sidebar {
+  top: 0;
+  bottom: auto;
+  height: calc(var(--sidebar-rail-h) + var(--safe-top, env(safe-area-inset-top, 0px)));
+  min-height: calc(var(--sidebar-rail-h) + var(--safe-top, env(safe-area-inset-top, 0px)));
+  padding-top: var(--safe-top, env(safe-area-inset-top, 0px));
+  border-right: none;
+  border-bottom: 1px solid var(--sidebar-hairline);
+  box-shadow: var(--shadow-md);
+}
+
+:global(body[data-sidebar-position='bottom']) .sidebar {
+  bottom: 0;
+  top: auto;
+  height: calc(var(--sidebar-rail-h) + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+  min-height: calc(var(--sidebar-rail-h) + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+  padding-bottom: var(--safe-bottom, env(safe-area-inset-bottom, 0px));
+  border-right: none;
+  border-top: 1px solid var(--sidebar-hairline);
+  box-shadow: var(--shadow-cast-up);
+}
+
+/* La franja no tiene estado expandido: pie en fila con borde lateral. */
+:global(body[data-sidebar-position='top']) .footer,
+:global(body[data-sidebar-position='bottom']) .footer {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.3rem;
+  flex: none;
+  padding: 0 0.3rem;
+  border-top: none;
+  border-left: 1px solid var(--sidebar-hairline);
+}
+
+/* En el riel y la franja no hay copyright (56px no dan para texto). */
+:global(aside[data-sidebar-rail='true']) .footerCopyright,
+:global(aside[data-sidebar-position='top']) .footerCopyright,
+:global(aside[data-sidebar-position='bottom']) .footerCopyright {
+  display: none;
+}
+
+/* ── Móvil estrecho ──────────────────────────────────────────────────────── */
+
+@media (--bp-sm-down) {
+  .sidebar {
+    --sidebar-rail-width: 50px;
+    --sidebar-inline: 0.4rem;
+  }
+
+  .fab {
+    --floating-action-size: 48px;
+    --floating-action-edge: max(var(--space-4), var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+    --floating-action-inline-edge: max(var(--space-4), var(--safe-left, env(safe-area-inset-left, 0px)));
+    left: var(--floating-action-inline-edge);
+    bottom: var(--floating-action-edge);
+    width: var(--floating-action-size);
+    height: var(--floating-action-size);
+  }
+
+  :global(body[data-sidebar-position='right']) .fab {
+    left: auto;
+    right: max(var(--space-4), var(--safe-right, env(safe-area-inset-right, 0px)));
+  }
+}
+
+/* ── Interacción táctil ──────────────────────────────────────────────────── */
+
+@media (--touch) {
+  .fab {
+    width: var(--touch-min);
+    height: var(--touch-min);
+  }
+
+  .closeBtn {
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+  }
+}
+
+/* ── Accesibilidad ───────────────────────────────────────────────────────── */
+
+@media (--motion-reduce) {
+  .sidebar,
+  .fab {
+    transition: none;
+    animation: none;
+  }
+
+  .fab:hover {
+    transform: none;
+  }
+}
+
+@media (--contrast-more) {
+  .sidebar {
+    border-right: 2px solid var(--border-inverse);
+  }
+
+  .footer {
+    border-color: var(--border-inverse);
+  }
+}

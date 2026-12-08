@@ -146,7 +146,8 @@ export class StackLifecycleUseCases {
     const localFile = localBuild ? composeLocalFile() : null;
     if (localBuild && !localFile) {
       throw KitError.execution(
-        'Modo local-build activo pero no se encontró compose.kit.local.yml. La construcción local requiere los repos hermanos.',
+        'Modo local-build activo pero no se encontró compose.kit.local.yml. La construcción local usa product-backend/ y product-frontend/ dentro del Kit.',
+
       );
     }
     // `--build` es flag de `compose up`, no del binario: va al final.

@@ -1,0 +1,322 @@
+.userCard {
+  background: var(--bg-selected);
+  border-radius: var(--radius-md);
+  padding: 2rem;
+  box-shadow: var(--shadow-lift);
+  transition:
+    transform var(--duration-normal) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-standard);
+  border: 1px solid var(--border-subtle);
+  position: relative;
+  overflow: hidden;
+}
+
+.userCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient-brand);
+}
+
+.userCard:hover {
+  transform: translateY(-8px);
+  box-shadow: var(--shadow-lg);
+}
+
+.deletedUser {
+  opacity: var(--opacity-muted);
+  background: var(--bg-selected);
+}
+
+.deletedUser::before {
+  background: var(--status-neutral-solid);
+}
+
+.userHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 1.5rem;
+  gap: 1rem;
+}
+
+.userInfo {
+  flex: 1;
+}
+
+.userName {
+  margin: 0 0 0.5rem 0;
+  font-size: var(--font-size-xl);
+  color: var(--text-primary);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.userEmail {
+  margin: 0 0 1rem 0;
+  color: var(--text-info);
+  font-size: var(--font-size-base);
+  font-weight: 500;
+}
+
+.userRole {
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 700;
+  font-size: var(--font-size-sm);
+}
+
+.userStatus {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-items: flex-end;
+}
+
+.verified {
+  color: var(--text-brand);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.verified::before {
+  content: '✓';
+  font-weight: 700;
+}
+
+.unverified {
+  color: var(--text-accent);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.unverified::before {
+  content: '✗';
+  font-weight: 700;
+}
+
+.deleted {
+  color: var(--text-info);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+/* Deleted status - icon handled in JSX if needed */
+
+.userDetails {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem;
+  background: var(--bg-selected);
+  border-radius: var(--radius-sm);
+}
+
+.userDetails p {
+  margin: 0.5rem 0;
+  font-size: var(--font-size-sm);
+  color: var(--text-info);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.userDetails strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.userActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.userActions button {
+  padding: 0.75rem 1.25rem;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  transition:
+    transform var(--duration-normal) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-standard);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 120px;
+  justify-content: center;
+}
+
+.userActions button:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+.editButton {
+  background: var(--action-primary-bg);
+  color: var(--text-primary);
+}
+
+.editButton:hover {
+  background: var(--bg-brand-strong);
+}
+
+.passwordButton {
+  background: var(--action-accent-bg);
+  color: var(--text-on-accent);
+}
+
+.passwordButton:hover {
+  background: var(--action-accent-bg);
+}
+
+.roleButton {
+  background: var(--action-primary-bg);
+  color: var(--text-primary);
+}
+
+.roleButton:hover {
+  background: var(--action-primary-bg);
+}
+
+.verifyButton {
+  background: var(--action-primary-bg);
+  color: var(--text-primary);
+}
+
+.verifyButton:hover {
+  background: var(--action-primary-bg);
+}
+
+.sendVerificationButton {
+  background: var(--action-primary-bg);
+  color: var(--text-primary);
+}
+
+.sendVerificationButton:hover {
+  background: var(--action-primary-bg);
+}
+
+.deleteButton {
+  background: var(--action-accent-bg);
+  color: var(--text-on-accent);
+}
+
+.deleteButton:hover {
+  background: var(--action-accent-bg);
+}
+
+/* Tablet Landscape (768px - 1023px) */
+
+@media (--below-lg) {
+  .userCard {
+    padding: 1.5rem;
+  }
+  .userHeader {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-start;
+  }
+  .userStatus {
+    align-items: flex-start;
+  }
+  .userActions {
+    flex-direction: column;
+  }
+  .userActions button {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Tablet Portrait (600px - 767px) */
+
+@media (--below-md) {
+  .userCard {
+    padding: 1.25rem;
+  }
+  .userDetails {
+    padding: 1rem;
+  }
+  .userDetails p {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  /* Mobile Large (480px - 599px): fusionado aquí (§24); estas reglas ganan
+     por ir después, igual que antes. */
+  .userCard {
+    padding: 1rem;
+  }
+  .userName {
+    font-size: var(--font-size-lg);
+  }
+  .userEmail {
+    font-size: var(--font-size-sm);
+  }
+  .userDetails {
+    padding: 0.75rem;
+  }
+  .userDetails p {
+    font-size: var(--font-size-sm);
+  }
+  .userActions button {
+    padding: 0.5rem 1rem;
+    font-size: var(--font-size-xs);
+    min-width: 100px;
+  }
+}
+
+/* Mobile Small (320px - 479px) */
+
+@media (--below-sm) {
+  .userCard {
+    padding: 0.75rem;
+  }
+  .userName {
+    font-size: var(--font-size-base);
+  }
+  .userEmail {
+    font-size: var(--font-size-sm);
+  }
+  .userDetails {
+    padding: 0.5rem;
+  }
+  .userDetails p {
+    font-size: var(--font-size-xs);
+  }
+  .userActions {
+    gap: 0.5rem;
+  }
+  .userActions button {
+    padding: 0.5rem 0.75rem;
+    font-size: var(--font-size-xs);
+    min-width: 80px;
+  }
+  /* Extra Small (≤320px): fusionado aquí (§24); gana por ir después. */
+  .userActions button {
+    min-width: 70px;
+    font-size: var(--font-size-2xs);
+    padding: 0.4rem 0.6rem;
+  }
+}
+
+/* Anillo de foco: estos controles llevaban `outline: none` sin sustituto. */
+
+.editButton:focus-visible, .roleButton:focus-visible, .passwordButton:focus-visible, .deleteButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}

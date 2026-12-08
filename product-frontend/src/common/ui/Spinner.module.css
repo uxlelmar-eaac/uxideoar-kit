@@ -1,0 +1,50 @@
+.wrapper {
+  display: inline-flex;
+  align-items: center;
+}
+
+.spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: var(--radius-circle);
+  animation: spin var(--duration-slower) linear infinite;
+}
+
+.sm {
+  width: 1em;
+  height: 1em;
+}
+
+.md {
+  width: 1.5em;
+  height: 1.5em;
+}
+
+.lg {
+  width: 2.5em;
+  height: 2.5em;
+  border-width: 3px;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (--motion-reduce) {
+  .spinner {
+    animation-duration: calc(var(--duration-slower) * 3);
+  }
+}

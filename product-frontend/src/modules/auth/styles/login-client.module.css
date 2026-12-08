@@ -1,0 +1,256 @@
+/* Tarjeta login: superficie oscura elevada, texto claro. */
+.container {
+  width: 100%;
+  max-width: 380px;
+  padding: clamp(0.75rem, 3vw, 1rem) clamp(1rem, 4vw, 1.25rem);
+  background: var(--bg-brand-strong);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-default);
+  box-shadow:
+    var(--shadow-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-body);
+  color: var(--text-primary);
+}
+
+.logotype {
+  display: flex;
+  margin: 0 auto clamp(4px, 1vh, 6px) auto;
+  width: clamp(72px, 18vw, 90px);
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  background: var(--action-accent-bg);
+  padding: clamp(4px, 1vw, 5px);
+  box-shadow: var(--shadow-sm);
+}
+
+.logotype:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.logotypeImage {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.title {
+  text-align: center;
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  margin: clamp(4px, 1vh, 8px) 0;
+  line-height: 1.2;
+}
+
+.form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 1.2vh, 8px);
+  margin-top: clamp(8px, 1.5vh, 12px);
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(2px, 0.5vh, 4px);
+  position: relative;
+}
+
+.inputGroup label {
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-family: var(--font-body);
+  cursor: pointer;
+}
+
+.input {
+  width: 100%;
+  padding: clamp(8px, 2vw, 10px) clamp(10px, 2.5vw, 12px);
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  line-height: 1.3;
+  box-shadow: var(--shadow-xs);
+  transition: border var(--duration-fast), box-shadow var(--duration-fast);
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+}
+
+.input:focus {
+  border-color: var(--focus-ring-color);
+  box-shadow: var(--ring-accent);
+}
+
+.input:hover:not(:focus) {
+  border-color: var(--border-inverse);
+}
+
+.button {
+  width: 100%;
+  padding: clamp(10px, 2vh, 12px) 0;
+  background: var(--gradient-brand);
+  color: var(--text-primary);
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  cursor: pointer;
+  font-family: var(--font-heading);
+  line-height: 1.3;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--duration-fast), box-shadow var(--duration-fast);
+}
+
+.button:hover:not(:disabled) {
+  background: linear-gradient(135deg, var(--action-primary-bg) 0%, var(--bg-sunken) 100%);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.button:disabled {
+  background: var(--bg-pressed);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  transform: none;
+}
+
+.buttonShowPassword {
+  width: 22px;
+  height: 22px;
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--bg-pressed);
+  color: var(--text-primary);
+  padding: 0;
+  border-radius: var(--radius-circle);
+  border: none;
+  cursor: pointer;
+  transition: background var(--duration-fast);
+}
+
+.buttonShowPassword:hover {
+  background: var(--bg-pressed);
+}
+
+.buttonShowPassword:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.checkboxGroup {
+  margin: clamp(2px, 0.5vh, 4px) 0;
+}
+
+.checkboxLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+  font-family: var(--font-body);
+}
+
+.checkbox {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  min-height: 20px;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--bg-app);
+  transition: background var(--duration-fast), border-color var(--duration-fast);
+}
+
+.checkbox:hover {
+  border-color: var(--focus-ring-color);
+}
+
+.checkbox:checked {
+  background: var(--action-primary-bg);
+  border-color: var(--border-brand);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+  background-size: 14px 14px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.checkbox:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (--below-sm) {
+  .container {
+    max-width: 100%;
+    padding: 0.75rem 1rem;
+  }
+
+  .logotype {
+    width: clamp(64px, 20vw, 80px);
+  }
+
+  .title {
+    font-size: var(--font-size-lg);
+  }
+
+  .input {
+    min-height: 42px;
+  }
+
+  .button {
+    min-height: 42px;
+  }}
+
+@media (--below-sm) {
+  .container {
+    padding: 0.6rem 0.85rem;
+  }
+
+  .logotype {
+    width: 60px;
+  }}
+
+@media (--motion-reduce) {
+  .container,
+  .input,
+  .button,
+  .buttonShowPassword {
+    transition: none;
+  }
+
+  .button:hover:not(:disabled) {
+    transform: none;
+  }}
+
+.input:focus-visible,
+.button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}

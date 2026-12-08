@@ -79,8 +79,10 @@ export class EnsureKitEnvUseCase {
       ALLOWED_ORIGINS: `http://${bindHost}:${uiPort},http://localhost:${uiPort}`,
       LOCAL_HTTP_MODE: 'true',
       COOKIE_SECURE: 'false',
+      KIT_LOCAL_MODE: 'true',
       AUTH_REGISTRATION_ENABLED: 'false',
       LOG_LEVEL: 'info',
+
       POSTGRES_USER: 'uxideoar',
       POSTGRES_PASSWORD: postgresPassword,
       POSTGRES_DB: 'uxideoar',
@@ -130,6 +132,9 @@ export class EnsureKitEnvUseCase {
       PUBLIC_URL: `http://${bindHost}:${uiPort}`,
       FRONTEND_URL: `http://${bindHost}:${uiPort}`,
       ALLOWED_ORIGINS: `http://${bindHost}:${uiPort},http://localhost:${uiPort}`,
+      LOCAL_HTTP_MODE: existing.LOCAL_HTTP_MODE || 'true',
+      COOKIE_SECURE: existing.COOKIE_SECURE || 'false',
+      KIT_LOCAL_MODE: existing.KIT_LOCAL_MODE || 'true',
     };
 
     // Cero secretos nuevos si ya existen; los vacíos de una generación

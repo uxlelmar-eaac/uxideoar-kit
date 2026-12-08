@@ -1,0 +1,73 @@
+/* Sistema de diseño — punto de entrada.
+ *
+ * La aplicación es oscura de forma permanente. Los tokens viven en tokens/ en tres capas:
+ *   1. primitives.css      20 primitivos (únicos con hex; el usuario los sobrescribe desde su perfil)
+ *   2. semantic-color.css  fondos, textos, bordes y estados derivados de los primitivos
+ *   3. variables locales de cada componente, solo a partir de semánticos
+ * Outside tokens/ there are no hex values, color mixes or --color-* primitives.
+ * Breakpoints: media.css (@custom-media). Familias tipográficas: fonts.ts (next/font). */
+
+@import './tokens/primitives.css';
+@import './tokens/semantic-color.css';
+@import './tokens/typography.css';
+@import './tokens/spacing-layout.css';
+@import './tokens/shape-elevation.css';
+@import './tokens/motion-layers.css';
+
+/* Barras de desplazamiento tipo overlay (GNOME/macOS): finas, sin flechas ni carril, pulgar en
+ * píldora. Casi invisibles en reposo, se aclaran al pasar por el área y toman el color de marca
+ * al tomarlas. Chromium y Safari usan ::-webkit-scrollbar; las propiedades estándar quedan para
+ * Firefox, porque en Chromium anularían el pseudo-elemento. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 2.5rem;
+  border: 2px solid transparent;
+  border-radius: var(--radius-pill);
+  background-color: var(--scrollbar-thumb-rest);
+  background-clip: padding-box;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+*:hover::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  border-width: 1px;
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-thumb:active {
+  border-width: 1px;
+  background-color: var(--scrollbar-thumb-active);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+}
+
+/* Chromium pinta el marcador con -webkit-text-fill-color, no con `color`. */
+::placeholder {
+  color: var(--text-placeholder);
+  -webkit-text-fill-color: var(--text-placeholder);
+  opacity: 1;
+}

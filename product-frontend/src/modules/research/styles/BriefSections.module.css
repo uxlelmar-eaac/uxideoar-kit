@@ -1,0 +1,304 @@
+/* Secciones del brief: elegir el enfoque del video y revisar los hechos clave. */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sectionHeader,
+.sectionHeaderRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0 var(--space-1);
+}
+
+.sectionHeaderRow {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sectionTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.sectionCount {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--bg-raised);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-medium);
+  color: var(--text-muted);
+}
+
+.sectionDescription {
+  max-width: 40rem;
+  margin: 0;
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-normal);
+  color: var(--text-muted);
+}
+
+/* Enfoques */
+
+.angles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.angleCard {
+  display: flex;
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  box-sizing: border-box;
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.angleCard:hover {
+  border-color: var(--border-default);
+  background: var(--bg-overlay);
+}
+
+.angleCard:has(input:checked) {
+  border-color: var(--border-brand);
+  background: var(--bg-brand-subtle);
+}
+
+.angleCard:has(input:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.angleCard > span:last-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.angleNone {
+  border-style: dashed;
+  background: transparent;
+}
+
+.angleHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.angleNumber {
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-caps);
+  color: var(--text-brand);
+  text-transform: uppercase;
+}
+
+.angleHook {
+  flex-basis: 100%;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--line-height-normal);
+  color: var(--text-primary);
+}
+
+.anglePitch {
+  display: block;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
+  color: var(--text-secondary);
+}
+
+.anglePitch strong {
+  color: var(--text-muted);
+  font-weight: var(--font-weight-medium);
+}
+
+.outcome {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--bg-inset);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.outcome[data-chosen='true'] {
+  color: var(--text-secondary);
+}
+
+.outcome svg {
+  flex-shrink: 0;
+  margin-top: 0.2em;
+  color: var(--text-brand);
+}
+
+/* Hechos */
+
+.verdictSummary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+}
+
+.facts > li + li {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.factsEmpty {
+  padding: var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.fact {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
+  border-left: 3px solid transparent;
+}
+
+.fact[data-verdict='supported'] {
+  border-left-color: var(--border-success);
+}
+
+.fact[data-verdict='disputed'] {
+  border-left-color: var(--border-accent);
+}
+
+.fact[data-verdict='unsupported'] {
+  border-left-color: var(--border-error);
+}
+
+.factNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-circle);
+  background: var(--bg-overlay);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-secondary);
+}
+
+.factBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.factText {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-relaxed);
+  color: var(--text-primary);
+}
+
+.factMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.factMetaLabel {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.citeChip {
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+}
+
+.citeNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.1rem;
+  height: 1.1rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--bg-brand-subtle);
+  font-weight: var(--font-weight-bold);
+  color: var(--text-brand);
+}
+
+.factActions {
+  display: flex;
+  gap: var(--space-1);
+  opacity: var(--opacity-muted);
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.fact:hover .factActions,
+.fact:focus-within .factActions {
+  opacity: 1;
+}
+
+.factEdit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.factEditActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.addFact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.addFact > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (hover: none) {
+  .factActions {
+    opacity: 1;
+  }
+}

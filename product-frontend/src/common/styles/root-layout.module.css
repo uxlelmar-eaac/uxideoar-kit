@@ -1,0 +1,41 @@
+/* Los marcadores deben leerse: el gris del navegador queda en 3.3:1 sobre tinta.
+   Se declaran aquí (módulo del shell) porque las variables del tema se inyectan
+   en línea y ganan a :root. */
+.body :global(input::placeholder),
+.body :global(textarea::placeholder) {
+  color: var(--text-muted);
+  -webkit-text-fill-color: var(--text-muted);
+  opacity: 1;
+}
+
+/* Shell oscuro global. Todos los valores salen de los tokens de globals.css.
+   `overflow-x: hidden` es guarda de diseño (100vw incluye la barra de scroll
+   clásica en Windows): el layout interno ya evita desbordes con min-width: 0
+   (AUD-20260920 §15). */
+.body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  max-width: 100vw;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  box-sizing: border-box;
+  scroll-behavior: smooth;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  /* Without a family here every text that only inherits (buttons, cards) falls back to serif. */
+  font-family: var(--font-body);
+  accent-color: var(--action-accent-hover);
+}
+
+.body :global(::selection) {
+  background: var(--bg-brand-strong);
+  color: var(--text-primary);
+}
+
+.body :global(:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}

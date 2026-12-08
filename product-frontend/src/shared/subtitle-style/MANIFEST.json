@@ -1,0 +1,19 @@
+{
+  "note": "sha256 of the shared files; edit both copies with sync.mjs",
+  "files": {
+    ".prettierrc.json": "6fe9fbe9a074cd1ed486c83be5071b09aeebb9516c8b1b2ffad682092602cb9e",
+    "ass-box.ts": "0110b72d44c0f0ea3ce126dae0fe0a1f4e6ec9dcb6b1fc18e9322a48c16b0344",
+    "ass-format.ts": "5e7680bc780c8e91947a0becec2aeebd9ab4c61bd33ea90a929057ab1ffc4a1c",
+    "ass-layout.ts": "275b43ceed38a2ec60dda233cfcebf120f368b70c13f864851fb938b42e1cca1",
+    "ass-motion.ts": "d4ca0d368cffc2bf5182dbbac1ba3691c3d662355b4cc3e86434f39b470bfd63",
+    "ass-text.ts": "50e72cad37f2b461b37375b5f071f4959da868e76a098a5fee308a473457a7e7",
+    "ass.ts": "8682c512259d4ccc8c6dfe168d385f76a3e1664c30c768cbf65eb6751549b7de",
+    "cues.ts": "15803ca83898941b463fe26aa5616578b1293c30d071b482467017fbad939f84",
+    "font-metrics.ts": "17e4f24f648853433978f103d4cc76c5114e9ece4e24afe6f5a4fa61913c3b74",
+    "fonts.ts": "8616bee7edf5f7bd67bcd2b6ec1937f907ff2b54731e54f81c8073d7ec735eda",
+    "index.ts": "ab17ab845a229f1436593eda4902914296f2a4d8e9c9dc20c96ffeabe1cf232b",
+    "schema.ts": "149241280be227f2f03caa3330cfef49de95f07c4eff155ae6cf8dcddd3fcc83",
+    "sync.mjs": "5e03f979dd0bdadb27682bea4a23d194a484f3f2c37066adeaefcb509a374cb7",
+    "system-styles.ts": "a2cb38c8c9d71c7ff8623bfd941d49f9ad784581039b98cfe3c1f07c7e3d8df8"
+  }
+}

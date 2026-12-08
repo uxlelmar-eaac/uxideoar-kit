@@ -1,0 +1,124 @@
+/* Secciones colapsables de la navegación (port fiel de uxideoar). */
+
+.navGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.navGroup + .navGroup {
+  margin-top: 0.5rem;
+}
+
+.groupHeader {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 1.5rem;
+  padding: 0.15rem 0.5rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: var(--font-size-2xs);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: color var(--duration-fast) ease, background var(--duration-fast) ease;
+}
+
+.groupHeader:hover,
+.groupHeader:focus-visible {
+  color: var(--sidebar-text-strong);
+  background: var(--bg-hover);
+}
+
+.groupHeader:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Regla que cierra la fila del grupo: estructura, no decoración. */
+.groupHeader::after {
+  content: '';
+  flex: 1 1 auto;
+  height: 1px;
+  min-width: 0.75rem;
+  background: var(--sidebar-hairline);
+}
+
+.groupLabel {
+  flex-shrink: 0;
+}
+
+.groupCount {
+  flex-shrink: 0;
+  padding: 0 0.35rem;
+  border-radius: var(--radius-pill);
+  background: var(--sidebar-surface-1);
+  color: var(--text-muted);
+  font-size: var(--font-size-2xs);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.groupChevron {
+  flex-shrink: 0;
+  order: 1;
+  color: var(--text-secondary);
+  transition: transform var(--duration-fast) ease;
+}
+
+.groupChevronCollapsed {
+  transform: rotate(-90deg);
+}
+
+/* Etiqueta de grupo en modo edición (no es botón). */
+.resultsLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.15rem 0.5rem;
+  color: var(--text-muted);
+  font-size: var(--font-size-2xs);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+/* En el riel no hay cabeceras de grupo (los iconos bastan). */
+:global(aside[data-sidebar-rail='true']) .groupHeader {
+  display: none;
+}
+
+/* En franja horizontal los grupos van en fila sin cabecera. */
+:global(aside[data-sidebar-position='top']) .navGroup,
+:global(aside[data-sidebar-position='bottom']) .navGroup {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.2rem;
+  margin: 0;
+}
+
+:global(aside[data-sidebar-position='top']) .groupHeader,
+:global(aside[data-sidebar-position='bottom']) .groupHeader,
+:global(aside[data-sidebar-position='top']) .resultsLabel,
+:global(aside[data-sidebar-position='bottom']) .resultsLabel {
+  display: none;
+}
+
+@media (--touch) {
+  .groupHeader {
+    min-height: var(--touch-min);
+  }
+}
+
+@media (--motion-reduce) {
+  .groupChevron {
+    transition: none;
+    animation: none;
+  }
+}

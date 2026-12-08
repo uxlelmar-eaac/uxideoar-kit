@@ -1,0 +1,261 @@
+/* Conexiones IA: página, resumen por rol, grupos y tarjetas de proveedor.
+   Las suscripciones viven en AiSubscription.module.css (compone las clases compartidas). */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: var(--layout-content-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--layout-gutter);
+  box-sizing: border-box;
+  color: var(--text-primary);
+}
+
+.alert {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--status-error-border);
+  border-radius: var(--radius-md);
+  background: var(--status-error-surface);
+  color: var(--status-error-on-solid);
+  font-size: var(--font-size-sm);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+/* Estado por rol: quién redacta y quién pinta, en una fila. */
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.summaryItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--status-warning-border);
+  border-radius: var(--radius-pill);
+  background: var(--status-warning-surface);
+  font-size: var(--font-size-sm);
+}
+
+.summaryItem[data-ready='true'] {
+  border-color: var(--status-success-border);
+  background: var(--status-success-surface);
+}
+
+.summaryIcon {
+  flex: 0 0 auto;
+  color: var(--text-warning);
+}
+
+.summaryItem[data-ready='true'] .summaryIcon {
+  color: var(--text-success);
+}
+
+.summaryRole {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+
+.summaryAction {
+  margin-left: auto;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+
+.groupHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 72ch;
+}
+
+.groupTitle {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.subgroupHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.subgroupTitle {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.builtInCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 52ch;
+}
+
+.name {
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+.description {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.planNote {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
+/* El campo vive en su propio contenedor: Field apila en columna y no debe heredar la base flexible. */
+.keyField {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.input {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+}
+
+.howTo summary {
+  width: fit-content;
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  cursor: pointer;
+}
+
+.howTo summary:hover {
+  color: var(--text-accent);
+}
+
+.howTo[open] summary {
+  margin-bottom: var(--space-2);
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.docs {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--font-size-xs);
+  text-decoration: none;
+}
+
+.docs:hover,
+.docs:focus-visible {
+  color: var(--text-accent);
+}
+
+@media (--touch) {
+  .docs {
+    min-height: var(--tap-target-min);
+  }
+}
+
+.feedback {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+@media (--below-md) {
+  .container {
+    padding-top: var(--space-4);
+  }
+
+  .summaryAction {
+    margin-left: 0;
+  }
+}

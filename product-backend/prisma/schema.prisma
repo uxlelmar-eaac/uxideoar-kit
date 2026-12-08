@@ -1,0 +1,1357 @@
+generator client {
+  provider      = "prisma-client-js"
+  // 3.0.x para imágenes Debian "bookworm" (Docker); se mantiene 1.1.x por compatibilidad.
+  binaryTargets = ["native", "debian-openssl-1.1.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  uuid      String   @unique @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // --- Borrado lógico: ciclo de vida en 2 etapas ---
+  // isDeleted = flag maestro (true en cualquier etapa de borrado; los filtros lo usan).
+  // deletionStage = etapa actual: NONE (activo) -> TRASHED (papelera, recuperable)
+  //                 -> PENDING_PURGE (marcado para purga física definitiva).
+  //
+  // `deletedBy` / `purgeRequestedBy` son huellas de auditoría, NO relaciones.
+  // Decisión deliberada de no añadir la FK a `User`:
+  //   - `onDelete: SetNull` borraría el rastro de quién eliminó a quién en
+  //     cuanto se purgara al propio actor: justo el dato que hay que conservar.
+  //   - `onDelete: Restrict` haría fallar `purgeUser` para cualquier ROOT que
+  //     hubiera borrado a alguien, bloqueando el ciclo de purga en 2 etapas.
+  //   - `onDelete: Cascade` propagaría el borrado a usuarios ajenos.
+  // El vínculo consultable vive en `AuditLog` (acciones `root.users.*`), que es
+  // append-only y sí sobrevive a la purga del actor.
+  isDeleted        Boolean       @default(false)
+  deletionStage    DeletionStage @default(NONE)
+  deletedAt        DateTime?
+  deletedBy        Int?
+  deleteReason     String?
+  purgeRequestedAt DateTime?
+  purgeRequestedBy Int?
+
+  username        String?
+  name            String?
+  email           String    @unique
+  passwordHash    String?
+  lastLoginAt     DateTime?
+  isEmailVerified Boolean   @default(false)
+  role            UserRole  @default(CLIENT)
+  /// Enum de Prisma (antes `String?`): la unión ya estaba tipada en TypeScript
+  /// (`UserPlan`) pero la BD aceptaba cualquier cadena.
+  plan            UserPlan?
+  /// Nicho del usuario (general, educacion, capacitacion, marketing): defaults del guion.
+  vertical        String    @default("general")
+
+  // --- Hardening: bloqueo de cuenta por intentos fallidos ---
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+
+  emailVerifications EmailVerificationCode[]
+  refreshTokens      RefreshToken[]
+  /// Módulos concedidos a este usuario; ROOT no los necesita (los tiene todos).
+  renderJobs         RenderJob[]
+  aiConnections      UserAiConnection[]
+  assets             UserAsset[]
+  moduleGrants       UserModuleGrant[]
+  themeConfig        UserThemeConfig?
+  sidebarConfig      UserSidebarConfig?
+  userStyles         UserStyle[]
+  studioProjects     StudioProject[]
+  research           Research[]
+  scripts            Script[]
+  audioTracks        AudioTrack[]
+  videos             Video[]
+  storyboards        Storyboard[]
+  brandKits          BrandKit[]
+  sceneClips         SceneClip[]
+  assetFolders       AssetFolder[]
+  presenters         Presenter[]
+  voiceProfiles      VoiceProfile[]
+  libraryFolders     LibraryFolder[]
+  subtitleStyles     SubtitleStyle[]
+  subtitleFonts      SubtitleFont[]
+
+  // --- Índices del panel ROOT ---
+  // Consultas reales en `root.repository.ts`:
+  //   findAllUsers  -> where { isDeleted, role? , OR[email|username|name contains] }
+  //                    orderBy createdAt desc
+  //   countUsers    -> mismo where
+  //   getPlatformStats -> count por deletionStage
+  avatars Avatar[]
+
+  @@index([isDeleted, deletionStage])
+  @@index([deletedAt])
+  /// Listado por defecto del panel: filtro de borrado lógico + orden por fecha.
+  @@index([isDeleted, createdAt(sort: Desc)])
+  /// Filtro por rol combinado con el listado paginado.
+  @@index([role, isDeleted, createdAt(sort: Desc)])
+  /// Filtro por plan (segmentación de suscripciones en el panel).
+  @@index([plan, isDeleted])
+  /// Búsqueda `contains` + `mode: insensitive` => `ILIKE '%texto%'`, que un
+  /// índice B-tree NO puede usar. Se necesitan índices GIN de trigramas
+  /// (extensión `pg_trgm`, creada en la migración correspondiente).
+  @@index([email(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([username(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin)
+  @@map("users")
+}
+
+/// Configuración de tema (colores) por usuario. Guarda solo los primitivos que el usuario
+/// sobrescribe respecto al default del sistema de diseño (globals.css). Estructura:
+/// { "--color-ink": "#1a1a1a", "--color-brand": "#1e3a5f", ... }
+model UserThemeConfig {
+  id        Int      @id @default(autoincrement())
+  uuid      String   @unique @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  /// Overrides de primitivos de color (jsonb). Solo se persisten los que difieren del default.
+  overrides Json @default("{}")
+}
+
+/// Preferencias de la barra lateral por usuario (posición, orden de enlaces,
+/// ocultado y grupos colapsados). Estructura:
+/// { position: "left", linkOrder: ["/manager", ...], hidden: false, collapsedGroups: ["plataforma"] }
+/// Todo se sanea en `sidebar-preferences.policy.ts`: lo no reconocido se descarta.
+model UserSidebarConfig {
+  id        Int      @id @default(autoincrement())
+  uuid      String   @unique @default(uuid())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId Int  @unique
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  position        String  @default("left")
+  linkOrder       Json    @default("[]")
+  hidden          Boolean @default(false)
+  collapsedGroups Json    @default("[]")
+}
+
+/// Etapas del borrado lógico en 2 fases.
+enum DeletionStage {
+  NONE
+  TRASHED
+  PENDING_PURGE
+}
+
+/// Plan de suscripción. Refleja `src/modules/users/contracts/user-plan.type.ts`.
+/// Los valores se escriben en minúscula para no cambiar los datos ya persistidos
+/// ni el contrato con el frontend.
+enum UserPlan {
+  free
+  pro_monthly
+  pro_semestral
+  pro_anual
+}
+
+enum UserRole {
+  ROOT
+  ADMIN
+  MODERATOR
+  CLIENT
+  GUEST
+  MANAGER
+  EDITOR
+  VIEWER
+  AUDITOR
+  DEVELOPER
+  LOG_MANAGER
+}
+
+enum AuditLogLevel {
+  INFO
+  WARNING
+  ERROR
+  CRITICAL
+}
+
+enum AuditLogResult {
+  SUCCESS
+  FAILURE
+  PARTIAL
+}
+
+/// Registro de auditoría append-only (integridad vía políticas de aplicación: solo ROOT purga).
+///
+/// NOTA sobre `actorUserId`: NO tiene relación con `User` a propósito. El log es
+/// append-only y debe sobrevivir a la purga física del actor; una FK obligaría a
+/// `SET NULL` (pierde el rastro) o a `RESTRICT` (impide purgar), y ambas cosas
+/// contradicen el propósito del registro.
+model AuditLog {
+  id            String         @id @default(uuid())
+  createdAt     DateTime       @default(now())
+  level         AuditLogLevel
+  action        String
+  message       String?
+  result        AuditLogResult
+  actorUserId   Int?
+  actorEmail    String?
+  correlationId String?
+  ip            String?
+  userAgent     String?
+  module        String?
+  context       Json?
+  errorCode     String?
+  errorStack    String?
+  durationMs    Int?
+
+  // Índices consolidados según las consultas reales de `list-audit-logs.use-case.ts`:
+  // SIEMPRE se ordena por `createdAt desc` y casi siempre se filtra además por
+  // un rango de fechas. Seis índices de columna única en una tabla append-only de
+  // alto volumen encarecían cada INSERT sin poder servir el ORDER BY, así que se
+  // sustituyen por compuestos `(filtro, createdAt desc)`, que resuelven filtro +
+  // orden + paginación en un solo recorrido.
+  @@index([createdAt(sort: Desc)])
+  @@index([level, createdAt(sort: Desc)])
+  @@index([action, createdAt(sort: Desc)])
+  @@index([actorUserId, createdAt(sort: Desc)])
+  @@index([correlationId, createdAt(sort: Desc)])
+  // `result` tiene solo 3 valores: un índice propio nunca sería más barato que
+  // el filtro sobre el índice de fecha. Se elimina.
+  @@map("audit_logs")
+}
+
+model EmailVerificationCode {
+  id        Int      @id @default(autoincrement())
+  code      String
+  expiresAt DateTime
+  used      Boolean  @default(false)
+  attempts  Int      @default(0)
+  createdAt DateTime @default(now())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model RefreshToken {
+  id        Int      @id @default(autoincrement())
+  // Se almacena SOLO el hash (SHA-256) del refresh token, nunca el token en claro.
+  tokenHash String   @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  revoked   Boolean  @default(false)
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ── Render ───────────────────────────────────────────────────────────────────
+// A render job and the files it produces. The domain layer
+// (src/modules/render/domain) knows nothing about these tables.
+
+enum RenderJobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+
+enum RenderArtifactKind {
+  VIDEO
+  THUMBNAIL
+  MANIFEST
+  SUBTITLES
+  /// MP4 limpio, sin subtítulos ni capas: base del pase final de subtítulos.
+  VIDEO_BASE
+}
+
+model RenderJob {
+  id               String          @id @default(uuid())
+  organizationId   String?
+  // Dueño del trabajo: sin esto cualquier usuario autenticado veía y descargaba
+  // los videos de todos. Nulo solo en filas históricas ya migradas.
+  ownerId          Int?
+  status           RenderJobStatus @default(QUEUED)
+  templateId       String
+  /// Card temática (skill); opcional en jobs legacy.
+  styleId          String?
+  /// Proyecto de estudio que encoló este render, si aplica.
+  studioProjectId  String?
+  scriptText       String
+  /// Escenas aprobadas por el cliente; `null` = se derivan del guion.
+  scenes           Json?
+  /// Avance de 0 a 100 y etapa legible (`queued`, `voice`, `frames`, `muxing`).
+  progress         Int             @default(0)
+  stage            String          @default("queued")
+  voiceEnabled     Boolean         @default(false)
+  /// Voz de edge-tts elegida por el cliente. Nula = la voz de despliegue.
+  voiceId          String?
+  /// Biblioteca: música de fondo del video.
+  musicAssetId     Int?
+  /// Audio de la biblioteca usado como narración. Nulo = sintetizar o callar.
+  narrationAssetId Int?
+  /// Pista del taller de voz y música que dio la narración y el fondo.
+  audioTrackId     String?
+  /// Volumen del fondo; nulo = el de siempre. Una pista del taller ya trae su mezcla.
+  musicVolume      Float?
+  /// Bajar el fondo cuando habla la voz; nulo = sí.
+  ducking          Boolean?
+  /// Palabras con tiempos para los subtítulos; nulo = se estiman por escena.
+  captions         Json?
+  /// Picture treatment. Null keeps the plain look.
+  lookId           String?
+  /// Visual style (holograma, acuarela…). Null keeps the look's own colour.
+  visualStyleId    String?
+  /// Video del taller que encoló este render, si aplica.
+  videoId          String?
+  /// Corte (short) del video que se renderizó; nulo = el video entero.
+  cutId            String?
+  /// Calidad de exportación: alto, fps y crf. Nulo = la de la plantilla.
+  quality          Json?
+  /// Estilo de los subtítulos quemados. Nulo = el del look o del estilo visual.
+  captionStyle     Json?
+  /// Marca: logo, posición, opacidad, intro y cierre.
+  brand            Json?
+  /// Portada: fotograma, imagen de la biblioteca y título encima.
+  cover            Json?
+  /// Tramo del video que se entrega (cortes), en milisegundos.
+  clipRange        Json?
+  /// Animación de escenas: { mode: none|local|ai, providerId?, intensity? }. Nulo = imagen fija como siempre.
+  animation        Json?
+  failureReason    String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  artifacts RenderArtifact[]
+  owner     User?            @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  video     Video?           @relation(fields: [videoId], references: [id], onDelete: SetNull)
+
+  avatarOverlay    AvatarOverlay?
+  subtitleEmphasis SubtitleEmphasis?
+
+  @@index([ownerId, createdAt(sort: Desc)])
+  // The queue reads by status and arrival order; the panel filters by organization.
+  @@index([status, createdAt])
+  @@index([organizationId])
+  @@index([styleId])
+  @@index([studioProjectId])
+  @@index([videoId, createdAt(sort: Desc)])
+  @@map("render_jobs")
+}
+
+model RenderArtifact {
+  id             String             @id @default(uuid())
+  renderJobId    String
+  renderJob      RenderJob          @relation(fields: [renderJobId], references: [id], onDelete: Cascade)
+  kind           RenderArtifactKind
+  relativePath   String
+  byteSize       Int
+  checksumSha256 String
+  createdAt      DateTime           @default(now())
+
+  @@index([renderJobId])
+  @@map("render_artifacts")
+}
+
+/// Nivel de acceso a un módulo del producto (`NONE` no lo ve, `USER` lo usa,
+/// `ADMIN` además lo reparte). Los módulos en sí viven en el código.
+enum ModuleAccessLevel {
+  NONE
+  USER
+  ADMIN
+}
+
+/// Concesión explícita de un módulo a un usuario. Sin fila, manda el nivel por
+/// omisión del módulo; ROOT nunca necesita fila.
+model UserModuleGrant {
+  id              Int               @id @default(autoincrement())
+  userId          Int
+  moduleId        String
+  level           ModuleAccessLevel
+  grantedByUserId Int?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, moduleId])
+  @@index([moduleId])
+  @@map("user_module_grants")
+}
+
+/// Una conexión de IA por usuario y proveedor. La llave viaja cifrada
+/// (`secretCipher`) y nunca se devuelve al cliente.
+model UserAiConnection {
+  id              Int       @id @default(autoincrement())
+  userId          Int
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  providerId      String
+  mode            String    @default("api_key")
+  /// At most one row per user is the script slot. The studio reads it before any other key.
+  scriptSlot      Boolean   @default(false)
+  secretCipher    String?
+  /// OAuth only: short-lived access token, encrypted. `secretCipher` holds the refresh token.
+  accessCipher    String?
+  accessExpiresAt DateTime?
+  /// OAuth only: the signed-in account email, shown on the card.
+  oauthSubject    String?
+  baseUrl         String
+  model           String
+  status          String    @default("UNVERIFIED")
+  lastVerifiedAt  DateTime?
+  lastError       String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@unique([userId, providerId])
+  @@index([providerId])
+  @@map("user_ai_connections")
+}
+
+/// Material del usuario: imágenes reutilizables como fondo de escena.
+model UserAsset {
+  id         Int          @id @default(autoincrement())
+  userId     Int
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind       String       @default("IMAGE")
+  name       String
+  mimeType   String
+  byteSize   Int
+  storedPath String
+  /// upload | ai_image | ai_clip | voice | music | sfx | mix: quién lo creó.
+  origin     String       @default("upload")
+  /// Prompt con que se generó; alimenta el nombre corto y las etiquetas automáticas.
+  prompt     String?      @db.Text
+  /// Nombre que el usuario le puso; gana al nombre automático.
+  title      String?
+  favorite   Boolean      @default(false)
+  tags       String[]     @default([])
+  folderId   String?
+  folder     AssetFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  /// sha256 del contenido, para señalar repetidos.
+  checksum   String?
+  createdAt  DateTime     @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([folderId])
+  @@index([userId, checksum])
+  @@map("user_assets")
+}
+
+/// Carpeta propia de la biblioteca. Plana: una carpeta no contiene otras.
+model AssetFolder {
+  id        String      @id @default(uuid())
+  ownerId   Int
+  owner     User        @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name      String
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  assets    UserAsset[]
+
+  @@unique([ownerId, name])
+  @@map("asset_folders")
+}
+
+/// Estilo temático del usuario (Sloth tus-cards). Los built-ins viven en código.
+model UserStyle {
+  id            String    @id @default(uuid())
+  ownerId       Int
+  owner         User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  /// Id de card kebab-case; único por dueño.
+  styleId       String
+  /// Snapshot JSON de StyleCard (sin tuya; el API lo marca).
+  cardJson      Json
+  /// Playbook SKILL.md del estilo.
+  skillMarkdown String    @db.Text
+  /// Soft-delete: se archiva el playbook y se oculta del strip.
+  archivedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([ownerId, styleId])
+  @@index([ownerId, createdAt(sort: Desc)])
+  @@map("user_styles")
+}
+
+enum StudioProjectStatus {
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+/// Un video en curso: card + avance por artefactos (análogo a carpeta Sloth).
+model StudioProject {
+  id            String              @id @default(uuid())
+  ownerId       Int
+  owner         User                @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  styleId       String
+  title         String
+  slug          String
+  formatId      String
+  status        StudioProjectStatus @default(ACTIVE)
+  workspacePath String
+  /// Contexto libre (tema, URL, notas).
+  brief         String?             @db.Text
+  /// Investigación del taller que alimenta el guion de este proyecto.
+  researchId    String?
+  research      Research?           @relation(fields: [researchId], references: [id], onDelete: SetNull)
+  /// Guion del taller que narra este proyecto.
+  scriptId      String?
+  script        Script?             @relation(fields: [scriptId], references: [id], onDelete: SetNull)
+  /// Pista del taller de voz y música que pone voz y fondo a este proyecto.
+  audioTrackId  String?
+  audioTrack    AudioTrack?         @relation(fields: [audioTrackId], references: [id], onDelete: SetNull)
+  /// Guion gráfico del taller de escenas; al guardarse escribe el `scenes.json` del proyecto.
+  storyboardId  String?
+  storyboard    Storyboard?         @relation(fields: [storyboardId], references: [id], onDelete: SetNull)
+  /// Nicho del proyecto; null usa el del usuario.
+  vertical      String?
+  /// Plantilla por formato (reel-30-60, clase-5-min…): duración, ritmo, estilo y CTA.
+  templateId    String?
+  /// Presentador digital (voz + retrato) que narra el proyecto.
+  presenterId   String?
+  presenter     Presenter?          @relation(fields: [presenterId], references: [id], onDelete: SetNull)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+
+  artifacts ProjectArtifact[]
+  sessions  StudioSession[]
+  videos    Video[]
+
+  avatars Avatar[]
+
+  @@unique([ownerId, slug])
+  @@index([ownerId, createdAt(sort: Desc)])
+  @@index([styleId])
+  @@index([researchId])
+  @@index([scriptId])
+  @@index([audioTrackId])
+  @@index([storyboardId])
+  @@index([presenterId])
+  @@map("studio_projects")
+}
+
+enum ResearchStatus {
+  DRAFT
+  RUNNING
+  READY
+  FAILED
+}
+
+enum ResearchSourceKind {
+  URL
+  YOUTUBE
+  FILE
+  NOTE
+  SEARCH
+}
+
+enum ResearchSourceStatus {
+  PENDING
+  READY
+  FAILED
+}
+
+/// Investigación del taller: existe sin proyecto y puede alimentar varios.
+model Research {
+  id            String         @id @default(uuid())
+  ownerId       Int
+  owner         User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title         String
+  question      String         @db.Text
+  status        ResearchStatus @default(DRAFT)
+  /// Brief estructurado (resumen, hechos citados, ángulos, riesgos, motor).
+  brief         Json?
+  chosenAngleId String?
+  lastError     String?
+  /// Pasos de la última corrida (buscar, leer, escribir el brief) para mostrarlos en vivo.
+  progress      Json?
+  /// Carpeta de la biblioteca de su sección; null = «Sin carpeta».
+  folderId      String?
+  folder        LibraryFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  sources  ResearchSource[]
+  messages ResearchMessage[]
+  projects StudioProject[]
+  scripts  Script[]
+
+  @@index([ownerId, updatedAt(sort: Desc)])
+  @@index([folderId])
+  @@map("research")
+}
+
+enum ScriptStatus {
+  DRAFT
+  WRITING
+  READY
+  FAILED
+}
+
+/// Guion del taller: bloques (gancho, desarrollo, cierre) que pueden nacer de una investigación y narrar varios videos.
+model Script {
+  id              String         @id @default(uuid())
+  ownerId         Int
+  owner           User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title           String
+  researchId      String?
+  research        Research?      @relation(fields: [researchId], references: [id], onDelete: SetNull)
+  angleId         String?
+  /// Ids de los hechos del brief elegidos para el guion.
+  factIds         Json           @default("[]")
+  tone            String         @default("didactico")
+  durationSeconds Int            @default(45)
+  styleId         String?
+  status          ScriptStatus   @default(DRAFT)
+  /// Bloques: { id, kind, text, factIds, targetSeconds? }.
+  blocks          Json           @default("[]")
+  /// Título, descripción y hashtags para publicar el video.
+  publish         Json?
+  /// Última revisión con IA (notas además de la revisión local).
+  review          Json?
+  lastError       String?
+  /// Registro en vivo de la última escritura con IA (`ProgressStep[]`); el taller lo consulta.
+  progress        Json?
+  /// Carpeta de la biblioteca de su sección; null = «Sin carpeta».
+  folderId        String?
+  folder          LibraryFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  versions    ScriptVersion[]
+  messages    ScriptMessage[]
+  projects    StudioProject[]
+  audioTracks AudioTrack[]
+  videos      Video[]
+  storyboards Storyboard[]
+
+  @@index([ownerId, updatedAt(sort: Desc)])
+  @@index([researchId])
+  @@index([folderId])
+  @@map("scripts")
+}
+
+model ScriptVersion {
+  id        String   @id @default(uuid())
+  scriptId  String
+  script    Script   @relation(fields: [scriptId], references: [id], onDelete: Cascade)
+  label     String
+  /// manual, draft, rewrite, chat, restore.
+  origin    String
+  blocks    Json
+  createdAt DateTime @default(now())
+
+  @@index([scriptId, createdAt(sort: Desc)])
+  @@map("script_versions")
+}
+
+model ScriptMessage {
+  id        String   @id @default(uuid())
+  scriptId  String
+  script    Script   @relation(fields: [scriptId], references: [id], onDelete: Cascade)
+  role      String
+  content   String   @db.Text
+  /// Cambios propuestos por bloque: [{ blockId, text }].
+  proposal  Json?
+  createdAt DateTime @default(now())
+
+  @@index([scriptId, createdAt])
+  @@map("script_messages")
+}
+
+enum AudioTrackStatus {
+  DRAFT
+  GENERATING
+  READY
+  FAILED
+}
+
+/// Pista del taller de voz y música: narración por bloque, música, efectos y mezcla de un guion.
+model AudioTrack {
+  id             String           @id @default(uuid())
+  ownerId        Int
+  owner          User             @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title          String
+  scriptId       String?
+  script         Script?          @relation(fields: [scriptId], references: [id], onDelete: SetNull)
+  /// Copia narrable de los bloques: { id, kind, text (con marcas de pausa), sourceText }.
+  blocks         Json             @default("[]")
+  /// edge o elevenlabs.
+  engine         String           @default("edge")
+  voiceId        String?
+  /// Velocidad, estabilidad, similitud, estilo y tono.
+  voiceSettings  Json?
+  /// Ganancias, ducking, fundidos y silencio entre bloques.
+  mix            Json?
+  /// Estilo global y secciones de la música.
+  musicPlan      Json?
+  /// Música elegida de la biblioteca o compuesta para la pista.
+  musicAssetId   Int?
+  status         AudioTrackStatus @default(DRAFT)
+  progress       Json?
+  lastError      String?
+  /// Pistas listas para el render: voz sola y fondo (música y efectos).
+  voiceAssetId   Int?
+  bedAssetId     Int?
+  /// Vista previa con todo mezclado.
+  previewAssetId Int?
+  /// Palabras con inicio y fin en milisegundos sobre la pista de voz.
+  captions       Json?
+  /// Carpeta de la biblioteca de su sección; null = «Sin carpeta».
+  folderId       String?
+  folder         LibraryFolder?   @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  takes       AudioTake[]
+  cues        AudioCue[]
+  versions    AudioTrackVersion[]
+  projects    StudioProject[]
+  videos      Video[]
+  storyboards Storyboard[]
+
+  @@index([ownerId, updatedAt(sort: Desc)])
+  @@index([scriptId])
+  @@index([folderId])
+  @@map("audio_tracks")
+}
+
+/// Guion gráfico del taller de escenas: escenas con texto, imagen, historial y ajustes, a partir de un guion.
+model Storyboard {
+  id            String         @id @default(uuid())
+  ownerId       Int
+  owner         User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title         String
+  scriptId      String?
+  script        Script?        @relation(fields: [scriptId], references: [id], onDelete: SetNull)
+  /// Pista cuya narración marca los tiempos de la vista previa.
+  audioTrackId  String?
+  audioTrack    AudioTrack?    @relation(fields: [audioTrackId], references: [id], onDelete: SetNull)
+  /// Formato del video (orientación de las imágenes).
+  formatId      String         @default("youtube")
+  visualStyleId String?
+  lookId        String?
+  /// Escenas v2: { id, text, imagePrompt?, backgroundId, history?, durationSeconds?, motion?, transition?, textPosition? }.
+  scenes        Json           @default("[]")
+  /// Carpeta de la biblioteca de su sección; null = «Sin carpeta».
+  folderId      String?
+  folder        LibraryFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  versions StoryboardVersion[]
+  projects StudioProject[]
+  videos   Video[]
+
+  @@index([ownerId, updatedAt(sort: Desc)])
+  @@index([scriptId])
+  @@index([folderId])
+  @@map("storyboards")
+}
+
+model StoryboardVersion {
+  id           String     @id @default(uuid())
+  storyboardId String
+  storyboard   Storyboard @relation(fields: [storyboardId], references: [id], onDelete: Cascade)
+  label        String
+  /// manual, illustrate, sync, restore.
+  origin       String
+  scenes       Json
+  createdAt    DateTime   @default(now())
+
+  @@index([storyboardId, createdAt(sort: Desc)])
+  @@map("storyboard_versions")
+}
+
+/// Una toma de voz de un bloque; la elegida entra en la mezcla.
+model AudioTake {
+  id         String     @id @default(uuid())
+  trackId    String
+  track      AudioTrack @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  blockId    String
+  text       String     @db.Text
+  engine     String
+  voiceId    String
+  settings   Json?
+  assetId    Int
+  durationMs Int
+  /// Palabras con inicio y fin relativos a la toma.
+  alignment  Json?
+  chosen     Boolean    @default(false)
+  createdAt  DateTime   @default(now())
+
+  @@index([trackId, blockId, createdAt(sort: Desc)])
+  @@map("audio_takes")
+}
+
+/// Efecto de sonido colocado sobre un bloque de la pista.
+model AudioCue {
+  id         String     @id @default(uuid())
+  trackId    String
+  track      AudioTrack @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  /// sfx por ahora; la música vive en `musicPlan`.
+  kind       String     @default("sfx")
+  blockId    String?
+  offsetMs   Int        @default(0)
+  durationMs Int?
+  prompt     String
+  assetId    Int?
+  gain       Float      @default(1)
+  createdAt  DateTime   @default(now())
+
+  @@index([trackId, createdAt])
+  @@map("audio_cues")
+}
+
+model AudioTrackVersion {
+  id        String     @id @default(uuid())
+  trackId   String
+  track     AudioTrack @relation(fields: [trackId], references: [id], onDelete: Cascade)
+  label     String
+  /// manual, generate, restore.
+  origin    String
+  /// Bloques, tomas elegidas, efectos, música, mezcla y voz.
+  snapshot  Json
+  createdAt DateTime   @default(now())
+
+  @@index([trackId, createdAt(sort: Desc)])
+  @@map("audio_track_versions")
+}
+
+/// Taller de videos: monta escenas de un proyecto, un guion y una pista en un video por formato.
+model Video {
+  id              String         @id @default(uuid())
+  ownerId         Int
+  owner           User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  title           String
+  /// Proyecto del que salen las escenas (`scenes.json`).
+  projectId       String?
+  project         StudioProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  scriptId        String?
+  script          Script?        @relation(fields: [scriptId], references: [id], onDelete: SetNull)
+  audioTrackId    String?
+  audioTrack      AudioTrack?    @relation(fields: [audioTrackId], references: [id], onDelete: SetNull)
+  brandKitId      String?
+  brandKit        BrandKit?      @relation(fields: [brandKitId], references: [id], onDelete: SetNull)
+  /// Plantillas de render elegidas: un render por cada una.
+  formats         String[]       @default([])
+  lookId          String?
+  visualStyleId   String?
+  /// Voz de edge-tts cuando no hay pista del taller.
+  voiceId         String?
+  /// Alto, fps y crf.
+  quality         Json?
+  /// Fuente, tamaño, posición, colores y resaltado por palabra.
+  captionStyle    Json?
+  /// Fotograma, imagen de la biblioteca y título encima.
+  cover           Json?
+  /// Textos por plataforma: título, descripción, hashtags y capítulos.
+  publish         Json?
+  /// Cómo se animan las imágenes de las escenas al renderizar: { mode, providerId?, intensity? }.
+  animation       Json?
+  /// Carpeta de la biblioteca de su sección; null = «Sin carpeta».
+  folderId        String?
+  folder          LibraryFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  /// Estilo principal de subtítulos; null = el del kit de marca o Clásico.
+  /// Solo se lee y escribe por SQL (SubtitleLinkRepository) hasta que todos migren.
+  subtitleStyleId String?
+  subtitleStyle   SubtitleStyle? @relation(fields: [subtitleStyleId], references: [id], onDelete: SetNull)
+  /// Tramos con otro estilo: [{ fromCue, toCue, styleId }] (cues desde 0, inclusivos).
+  subtitleRanges  Json?
+  /// Interruptor de quemado del video: null sigue al estilo.
+  subtitleBurn    Boolean?
+  /// Presentador elegido al crear el video: su voz y retrato se usan en el render.
+  presenterId     String?
+  presenter       Presenter?     @relation(fields: [presenterId], references: [id], onDelete: SetNull)
+  /// Avatar que se aplica solo sobre cada render terminado.
+  avatarId        String?
+  avatar          Avatar?        @relation(fields: [avatarId], references: [id], onDelete: SetNull)
+  /// Escenas hechas en la sección Escenas; ganan sobre el `scenes.json` del proyecto.
+  storyboardId    String?
+  storyboard      Storyboard?    @relation(fields: [storyboardId], references: [id], onDelete: SetNull)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  cuts            VideoCut[]
+  renders         RenderJob[]
+  subtitleReapply SubtitleReapply?
+
+  @@index([ownerId, updatedAt(sort: Desc)])
+  @@index([projectId])
+  @@index([scriptId])
+  @@index([audioTrackId])
+  @@index([folderId])
+  @@index([presenterId])
+  @@index([avatarId])
+  @@index([storyboardId])
+  @@map("videos")
+}
+
+/// Un corte (short) de un video: un tramo con su formato.
+model VideoCut {
+  id        String   @id @default(uuid())
+  videoId   String
+  video     Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  title     String
+  startMs   Int
+  endMs     Int
+  formatId  String
+  /// Por qué el modelo eligió este tramo.
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([videoId, startMs])
+  @@map("video_cuts")
+}
+
+/// Kit de marca reutilizable: logo como marca de agua, intro y cierre.
+model BrandKit {
+  id              String         @id @default(uuid())
+  ownerId         Int
+  owner           User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name            String
+  logoAssetId     Int?
+  /// top-left, top-right, bottom-left, bottom-right.
+  logoPosition    String         @default("top-right")
+  logoOpacity     Float          @default(0.85)
+  /// Ancho del logo como fracción del ancho del video.
+  logoScale       Float          @default(0.14)
+  introAssetId    Int?
+  outroAssetId    Int?
+  /// Colores de marca `#rrggbb`: el principal tiñe subtítulos y portada, el de acento resalta.
+  primaryColor    String?
+  accentColor     String?
+  /// Fuente de subtítulos y portada: sans, serif o mono.
+  fontFamily      String?
+  /// Voz de edge-tts por defecto cuando el render no trae otra.
+  defaultVoiceId  String?
+  /// El kit que se aplica solo a los renders y portadas del estudio.
+  isDefault       Boolean        @default(false)
+  /// Carpeta de la biblioteca de su sección; null = «Sin carpeta».
+  folderId        String?
+  folder          LibraryFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  /// Estilo de subtítulos por defecto de los videos con este kit.
+  subtitleStyleId String?
+  subtitleStyle   SubtitleStyle? @relation(fields: [subtitleStyleId], references: [id], onDelete: SetNull)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  videos Video[]
+
+  @@index([ownerId, updatedAt(sort: Desc)])
+  @@index([folderId])
+  @@map("brand_kits")
+}
+
+/// Clip animado de una imagen de escena (imagen a video con IA). Caché: el mismo
+/// fondo, proveedor, prompt y formato no se vuelve a cobrar.
+model SceneClip {
+  id            String   @id @default(uuid())
+  ownerId       Int
+  owner         User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  /// Imagen de la biblioteca que se animó.
+  sourceAssetId Int
+  providerId    String
+  model         String
+  /// sha256 del prompt de movimiento.
+  promptHash    String
+  /// landscape, portrait o square.
+  aspect        String
+  /// Duración real del clip, en segundos.
+  seconds       Float?
+  /// Clip MP4 guardado en la biblioteca.
+  clipAssetId   Int?
+  /// pending, ready o failed.
+  status        String   @default("pending")
+  error         String?
+  /// Id del trabajo en el proveedor, para retomar la consulta.
+  externalId    String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([sourceAssetId, providerId, promptHash, aspect])
+  @@index([ownerId, updatedAt(sort: Desc)])
+  @@map("scene_clips")
+}
+
+model ResearchSource {
+  id         String               @id @default(uuid())
+  researchId String
+  research   Research             @relation(fields: [researchId], references: [id], onDelete: Cascade)
+  kind       ResearchSourceKind
+  url        String?
+  title      String
+  text       String               @db.Text
+  status     ResearchSourceStatus @default(PENDING)
+  error      String?
+  included   Boolean              @default(true)
+  /// Motor de búsqueda, idioma de subtítulos, tamaño del archivo…
+  meta       Json?
+  createdAt  DateTime             @default(now())
+  updatedAt  DateTime             @updatedAt
+
+  @@index([researchId, createdAt])
+  @@map("research_sources")
+}
+
+model ResearchMessage {
+  id         String   @id @default(uuid())
+  researchId String
+  research   Research @relation(fields: [researchId], references: [id], onDelete: Cascade)
+  role       String
+  content    String   @db.Text
+  /// Ids de las fuentes citadas en la respuesta.
+  citations  Json?
+  createdAt  DateTime @default(now())
+
+  @@index([researchId, createdAt])
+  @@map("research_messages")
+}
+
+/// Artefacto que marca una etapa lista (`readyKey` = etapa.readyKey).
+model ProjectArtifact {
+  id          String        @id @default(uuid())
+  projectId   String
+  project     StudioProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  readyKey    String
+  kind        String
+  /// Texto inline (research, script, scenes JSON).
+  textContent String?       @db.Text
+  storedPath  String?
+  assetId     Int?
+  renderJobId String?
+  byteSize    Int           @default(0)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([projectId, readyKey])
+  @@index([projectId])
+  @@map("project_artifacts")
+}
+
+enum StudioSessionStatus {
+  IDLE
+  RUNNING
+  WAITING
+  FAILED
+}
+
+/// Hilo del agente sobre un proyecto.
+model StudioSession {
+  id        String              @id @default(uuid())
+  projectId String
+  project   StudioProject       @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  status    StudioSessionStatus @default(IDLE)
+  running   Boolean             @default(false)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  messages StudioMessage[]
+
+  @@index([projectId, createdAt(sort: Desc)])
+  @@map("studio_sessions")
+}
+
+model StudioMessage {
+  id        String        @id @default(uuid())
+  sessionId String
+  session   StudioSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  role      String
+  content   String        @db.Text
+  toolCalls Json?
+  createdAt DateTime      @default(now())
+
+  @@index([sessionId, createdAt])
+  @@map("studio_messages")
+}
+
+/// Presentador digital: una voz (de edge-tts o clonada con permiso) y un retrato para el avatar.
+model Presenter {
+  id              String         @id @default(uuid())
+  ownerId         Int
+  owner           User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name            String
+  /// edge o elevenlabs.
+  voiceProvider   String         @default("edge")
+  voiceId         String
+  /// Retrato de la biblioteca para la cabeza parlante (GPU) o la foto fija.
+  portraitAssetId Int?
+  /// Cuándo el usuario confirmó el permiso de la voz clonada.
+  consentAt       DateTime?
+  /// Carpeta de la biblioteca de su sección; null = «Sin carpeta».
+  folderId        String?
+  folder          LibraryFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  projects StudioProject[]
+  videos   Video[]
+
+  @@index([ownerId, updatedAt(sort: Desc)])
+  @@index([folderId])
+  @@map("presenters")
+}
+
+/// Voz guardada en la biblioteca del usuario: una voz del catálogo o una
+/// clonada en local, con sus ajustes de tono, velocidad y timbre. Se elige
+/// como `lib:<id>` en cualquier selector de voz.
+model VoiceProfile {
+  id               String    @id @default(uuid())
+  ownerId          Int
+  owner            User      @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name             String
+  /// edge (voz del catálogo) o clone (clonado local).
+  engine           String    @default("edge")
+  /// Voz del catálogo de la que parte, si engine = edge.
+  baseVoiceId      String?
+  /// Muestra normalizada (WAV) relativa a la carpeta de voces, si engine = clone.
+  referencePath    String?
+  referenceSeconds Float?
+  /// Audio de la biblioteca del que salió la muestra (informativo).
+  sampleAssetId    Int?
+  /// Semitonos: negativo = más grave, positivo = más aguda.
+  pitchSemitones   Float     @default(0)
+  /// Velocidad: 1 = normal.
+  speed            Float     @default(1)
+  /// Semitonos de formantes: negativo = timbre más oscuro, positivo = más brillante.
+  timbreSemitones  Float     @default(0)
+  /// Cuándo el usuario confirmó el permiso de la persona clonada.
+  consentAt        DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  @@index([ownerId, updatedAt(sort: Desc)])
+  @@map("voice_profiles")
+}
+
+/// Sección del estudio a la que pertenece una carpeta de la biblioteca.
+enum LibrarySection {
+  RESEARCH
+  SCRIPT
+  AUDIO_TRACK
+  STORYBOARD
+  VIDEO
+  BRAND_KIT
+  PRESENTER
+  AVATAR
+  SUBTITLE_STYLE
+}
+
+/// Carpeta (anidable) de una sección del estudio: investigaciones, guiones, pistas, escenas,
+/// videos, kits de marca o presentadores. Borrarla deja sus elementos en «Sin carpeta».
+model LibraryFolder {
+  id        String          @id @default(uuid())
+  ownerId   Int
+  owner     User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  section   LibrarySection
+  name      String
+  parentId  String?
+  parent    LibraryFolder?  @relation("LibraryFolderTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children  LibraryFolder[] @relation("LibraryFolderTree")
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  research       Research[]
+  scripts        Script[]
+  audioTracks    AudioTrack[]
+  storyboards    Storyboard[]
+  videos         Video[]
+  brandKits      BrandKit[]
+  presenters     Presenter[]
+  avatars        Avatar[]
+  subtitleStyles SubtitleStyle[]
+
+  @@index([ownerId, section])
+  @@index([parentId])
+  @@map("library_folders")
+}
+
+/// Personaje solo visual hecho de tomas con fondo transparente (PLAN-AVATARS, ADR-004).
+/// Las tomas viven en `storage/avatars/<id>/` y no aparecen en la Biblioteca.
+model Avatar {
+  id             String          @id @default(uuid())
+  ownerId        Int
+  owner          User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name           String
+  /// realistic | illustrated | 3d | mascot | object
+  kind           String
+  /// bust | half | full
+  framing        String
+  description    String          @db.Text
+  stylePreset    String?
+  /// Imagen de referencia de estilo, dentro de la carpeta del avatar.
+  styleRefPath   String?
+  /// Descripción del estilo de la referencia (visión), que entra en cada prompt.
+  stylePrompt    String?         @db.Text
+  styleFromBrand Boolean         @default(false)
+  seed           Int?
+  /// Toma inicial elegida para las candidatas (frontal por defecto).
+  anchorSlot     String          @default("frontal")
+  anchorShotId   String?
+  /// Plantilla del set: default | news | influencer | teacher | mascot | custom.
+  templateId     String          @default("default")
+  /// Fotos subidas como origen (rutas dentro de la carpeta del avatar).
+  sourcePaths    Json            @default("[]")
+  /// Fijado a un proyecto (opcional); null = global.
+  projectId      String?
+  project        StudioProject?  @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  /// Permiso de la persona real cuando se parte de sus fotos.
+  consentAt      DateTime?
+  /// draft | generating | ready
+  status         String          @default("draft")
+  archivedAt     DateTime?
+  /// Carpeta de la biblioteca de su sección; null = «Sin carpeta».
+  folderId       String?
+  folder         LibraryFolder?  @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  shots          AvatarShot[]
+  overlays       AvatarOverlay[]
+  videos         Video[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([ownerId, updatedAt(sort: Desc)])
+  @@index([folderId])
+  @@map("avatars")
+}
+
+/// Una toma del set (o una candidata a ancla) en PNG RGBA.
+model AvatarShot {
+  id            String    @id @default(uuid())
+  avatarId      String
+  avatar        Avatar    @relation(fields: [avatarId], references: [id], onDelete: Cascade)
+  /// candidate | angle | mouth | expression | pose | sheet | custom
+  group         String
+  /// frontal, mouth_A, smile, waving, candidate-1, custom-<n>...
+  slot          String
+  prompt        String    @db.Text
+  /// Corrección para regenerar.
+  note          String?
+  /// Ruta que la generó (gpu, gemini-free, gemini, grok, openai, upload, fake).
+  provider      String?
+  costUsd       Decimal?  @db.Decimal(10, 4)
+  seed          Int?
+  /// PNG RGBA dentro de storage/avatars/<avatarId>/.
+  path          String?
+  /// Parecido con el ancla, 0 a 1.
+  similarity    Float?
+  /// queued | generating | review | approved | failed | rejected
+  status        String    @default("queued")
+  attempts      Int       @default(0)
+  failureReason String?
+  /// Motivos del validador de transparencia de la última pasada.
+  validation    Json?
+  approvedAt    DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([avatarId, slot])
+  @@index([status, updatedAt])
+  @@map("avatar_shots")
+}
+
+/// Capa de avatar en stop motion sobre un render terminado (post-proceso).
+model AvatarOverlay {
+  id            String    @id @default(uuid())
+  ownerId       Int
+  renderJobId   String    @unique
+  renderJob     RenderJob @relation(fields: [renderJobId], references: [id], onDelete: Cascade)
+  /// Null cuando el avatar se borró: la capa conserva su copia de las tomas.
+  avatarId      String?
+  avatar        Avatar?   @relation(fields: [avatarId], references: [id], onDelete: SetNull)
+  /// corner-br | corner-bl | pip | lower-third | full
+  placement     String
+  scale         Float     @default(1)
+  jitter        Boolean   @default(true)
+  /// Tramos: [{start, end, mode: talk|shot, shotSlots?, secondsPerShot?}]
+  segments      Json
+  outputPath    String?
+  /// pending | applying | applied | failed | removed
+  status        String    @default("pending")
+  failureReason String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([ownerId])
+  @@map("avatar_overlays")
+}
+
+/// Estilo de subtítulos (PLAN-SUBTITULOS). Los de sistema tienen ownerId null; la versión
+/// editada por un usuario de uno de sistema tiene ownerId y baseSystemKey.
+model SubtitleStyle {
+  id            String         @id @default(uuid())
+  ownerId       Int?
+  owner         User?          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  name          String
+  /// JSON v2 validado por subtitle-style.
+  style         Json
+  /// Clave de los estilos de sistema (clasico, redes…).
+  systemKey     String?        @unique
+  /// En la copia de un usuario: el estilo de sistema del que sale.
+  baseSystemKey String?
+  folderId      String?
+  folder        LibraryFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  archivedAt    DateTime?
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  videos    Video[]
+  brandKits BrandKit[]
+
+  @@unique([ownerId, baseSystemKey])
+  @@index([ownerId, updatedAt(sort: Desc)])
+  @@index([folderId])
+  @@map("subtitle_styles")
+}
+
+/// Fuente subida por el usuario para sus subtítulos.
+model SubtitleFont {
+  id        String   @id @default(uuid())
+  ownerId   Int
+  owner     User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  /// Familia leída del archivo (tabla name); es lo que usa el .ass.
+  family    String
+  weight    Int
+  italic    Boolean
+  /// Ruta en storage del .ttf/.otf.
+  fileKey   String
+  sizeBytes Int
+  /// El usuario confirma que tiene derecho a usarla.
+  rightsAck Boolean
+  createdAt DateTime @default(now())
+
+  @@unique([ownerId, family, weight, italic])
+  @@map("subtitle_fonts")
+}
+
+/// Palabras clave marcadas en los subtítulos de un render (IA o a mano).
+model SubtitleEmphasis {
+  renderJobId String    @id
+  renderJob   RenderJob @relation(fields: [renderJobId], references: [id], onDelete: Cascade)
+  ownerId     Int
+  /// { "<índice de cue>": [índices de palabra] } que se dibujan con el énfasis del estilo.
+  marks       Json
+  /// sha256 del texto de los cues que leyó la IA: con el mismo texto no se vuelve a cobrar.
+  aiTextHash  String?
+  aiMarks     Json?
+  updatedAt   DateTime  @updatedAt
+
+  @@map("subtitle_emphasis")
+}
+
+/// «Reaplicar» pendiente de un video: sobrevive a reinicios y se borra al terminar.
+model SubtitleReapply {
+  videoId     String   @id
+  video       Video    @relation(fields: [videoId], references: [id], onDelete: Cascade)
+  ownerId     Int
+  /// Una petición nueva mientras se aplica la anterior cambia la fecha y repite el video.
+  requestedAt DateTime @default(now())
+
+  @@index([requestedAt])
+  @@map("subtitle_reapply_requests")
+}

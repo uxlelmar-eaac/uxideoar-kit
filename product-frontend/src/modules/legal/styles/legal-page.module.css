@@ -1,0 +1,32 @@
+/* Páginas legales: ancho de lectura de 68 caracteres. */
+.page {
+  max-width: 68ch;
+  margin: 0 auto;
+  padding: clamp(1.5rem, 5vw, 3rem) var(--layout-gutter);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  line-height: 1.65;
+}
+
+.page h1 {
+  margin: var(--space-6) 0 var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-3xl);
+  line-height: 1.15;
+}
+
+.page a {
+  color: var(--text-accent);
+  font-size: var(--font-size-sm);
+}
+
+.updated {
+  color: var(--text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.section h2 {
+  margin: var(--space-6) 0 var(--space-2);
+  font-family: var(--font-heading);
+  font-size: var(--font-size-lg);
+}

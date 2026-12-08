@@ -1,0 +1,43 @@
+/* Login en pantalla dividida: pitch a la izquierda, formulario a la derecha.
+   En móvil el formulario va primero y el pitch debajo. */
+.mainPage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+  width: 100%;
+  background: var(--bg-app);
+}
+
+.pitchPane,
+.formPane {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1.5rem, 5vw, 4rem) var(--layout-gutter);
+  box-sizing: border-box;
+}
+
+.pitchPane {
+  order: 2;
+  background: linear-gradient(160deg, var(--bg-brand-strong), var(--bg-app));
+  color: var(--text-on-brand);
+}
+
+.formPane {
+  order: 1;
+}
+
+@media (--md) {
+  .mainPage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .pitchPane {
+    order: 1;
+    min-height: 100dvh;
+  }
+
+  .formPane {
+    order: 2;
+  }
+}

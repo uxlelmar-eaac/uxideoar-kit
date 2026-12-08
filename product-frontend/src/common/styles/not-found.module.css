@@ -1,0 +1,21 @@
+/* 404: número grande decorativo sobre un EmptyState con la acción de volver. */
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  padding: var(--space-8) var(--layout-gutter);
+  box-sizing: border-box;
+  background: var(--bg-app);
+  color: var(--text-primary);
+}
+
+.code {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--font-size-display);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--text-accent);
+}

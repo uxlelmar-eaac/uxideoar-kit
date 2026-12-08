@@ -1,0 +1,97 @@
+/* Riel compacto, ocultado total y overlay móvil (port uxideoar).
+   REGLA DE MÓDULOS: este archivo solo usa selectores de elemento/atributo
+   globales y clases PROPIAS (.rail, .hiddenSidebar, .overlay). Las reglas que
+   afectan a clases de otros módulos viven en esos módulos con hooks
+   `:global(aside[data-...])`, porque los hashes no cruzan módulos. */
+
+/* ── Riel: franja persistente de 56px en escritorio. */
+.rail {
+  width: var(--sidebar-rail-width);
+  box-shadow: var(--shadow-cast-right);
+}
+
+:global(body[data-sidebar-position='right']) .rail {
+  box-shadow: var(--shadow-cast-left);
+}
+
+/* Tercer estado: oculta por completo, sin reservar espacio.
+   Lee el atributo del body (lo publica useSidebarPosition), como el origen,
+   para no depender de la hidratación del aside. */
+.hiddenSidebar {
+  visibility: hidden;
+  pointer-events: none;
+  box-shadow: none;
+  transform: translateX(-100%);
+  transition:
+    transform var(--duration-normal) var(--ease-standard),
+    visibility 0s linear var(--duration-normal);
+}
+
+:global(body[data-sidebar-position='right']) .hiddenSidebar {
+  transform: translateX(100%);
+}
+
+:global(body[data-sidebar-position='top']) .hiddenSidebar {
+  transform: translateY(-100%);
+}
+
+:global(body[data-sidebar-position='bottom']) .hiddenSidebar {
+  transform: translateY(100%);
+}
+
+/* ── Overlay móvil ─────────────────────────────────────────────────────────
+   Por DEBAJO de la sidebar (origen: 1100 < 1200): el drawer debe quedar
+   clicable por encima del velo. Con `--z-overlay` (300) lo tapaba. */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-nav-backdrop);
+  background: var(--overlay-scrim);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  backdrop-filter: blur(2px);
+  animation: overlayIn var(--duration-fast) ease-out;
+}
+
+@keyframes overlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* En móvil el riel se comporta como drawer: fuera salvo .open, con la
+   dirección de salida de cada posición (la franja inferior sale hacia abajo,
+   no hacia un lado). */
+@media (--below-md) {
+  .rail {
+    width: min(var(--sidebar-width), calc(100vw - 44px));
+    transform: translateX(-110%);
+    box-shadow: none;
+  }
+
+  .rail[data-sidebar-position='right'] {
+    transform: translateX(110%);
+  }
+
+  .rail[data-sidebar-position='top'] {
+    transform: translateY(-110%);
+  }
+
+  .rail[data-sidebar-position='bottom'] {
+    transform: translateY(110%);
+  }
+}
+
+@media (--motion-reduce) {
+  .hiddenSidebar,
+  .rail,
+  .overlay {
+    transition: none;
+    animation: none;
+  }
+}

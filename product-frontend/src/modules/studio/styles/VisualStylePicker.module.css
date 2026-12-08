@@ -1,0 +1,79 @@
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  color: var(--text-secondary);
+  padding: 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  gap: var(--space-2);
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-inset);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out);
+}
+
+.option:hover {
+  border-color: var(--border-accent);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--focus-ring-color);
+  outline-offset: 2px;
+}
+
+.option[aria-checked='true'] {
+  border-color: var(--border-accent);
+  box-shadow: var(--ring-accent-inset-thin);
+}
+
+.option:disabled {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+
+.swatch {
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  /* `--swatch` comes from each option; without one the inset surface shows. */
+  background: var(--swatch, var(--bg-inset));
+}
+
+.name {
+  font-weight: 600;
+}
+
+.needsImages {
+  color: var(--text-muted);
+  font-size: var(--font-size-2xs);
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}

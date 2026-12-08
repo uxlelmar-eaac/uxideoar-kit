@@ -1,0 +1,93 @@
+# ── Secretos (CRÍTICO) ────────────────────────────────────────
+# El Dockerfile hace `COPY . .`: cualquier .env que entre en el contexto queda
+# grabado en una capa de la imagen y es recuperable con `docker history`.
+# Se excluyen TODOS los .env y se reintroduce solo la plantilla sin secretos.
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Build outputs
+dist
+build
+
+# IDE files
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Git / CI
+.git
+.gitignore
+.github
+
+# Docker
+Dockerfile*
+docker-compose*.yml
+gotenberg.yml
+.dockerignore
+
+# Logs
+logs
+*.log
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Coverage
+coverage
+*.lcov
+.nyc_output
+
+# Caches
+.npm
+.eslintcache
+.cache
+.parcel-cache
+
+# Output of 'npm pack'
+*.tgz
+
+# Temporary folders
+tmp/
+temp/
+
+# Datos locales del render y del estudio (en producción viven en volúmenes)
+var/
+storage/
+.venv-voz/
+
+# Documentación de gobierno (no se ejecuta)
+uxyngraphar/
+
+# Documentation
+README.md
+*.md
+docs/
+
+# Test files
+test/
+tests/
+__tests__/
+*.test.js
+*.test.ts
+*.spec.js
+*.spec.ts
+
+# Sidecars: cada uno se construye con su propio contexto
+sidecars/
+ops/

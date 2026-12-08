@@ -1,0 +1,28 @@
+/* Escenas: generator for text cards, colour backgrounds and short clips. */
+.panel {
+  composes: panel from './StudioAudio.module.css';
+}
+
+.legend {
+  composes: legend from './StudioAudio.module.css';
+}
+
+.row {
+  composes: row from './StudioAudio.module.css';
+}
+
+.hint {
+  composes: hint from './StudioAudio.module.css';
+}
+
+.status {
+  composes: status from './StudioAudio.module.css';
+}
+
+.file {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+}

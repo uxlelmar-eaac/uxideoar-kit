@@ -24,3 +24,11 @@ backups/
 *.log
 .DS_Store
 Thumbs.db
+
+# Metadatos de IDE/agentes en las copias del producto (no van al build Docker)
+product-*/.cursor/
+product-*/.claude/
+product-*/.aiexclude
+product-*/.cursorignore
+product-*/.geminiignore
+product-*/.vscode/

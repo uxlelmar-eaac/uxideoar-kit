@@ -1,4 +1,5 @@
 import { isKitError } from '../common/domain/kit-errors';
+import { productAppUrl } from '../common/domain/product-app-url';
 import { RunDoctorUseCase } from '../modules/doctor/application/run-doctor.use-case';
 import type { DoctorReportDto, StackStatusDto } from './types';
 
@@ -26,7 +27,8 @@ export const printDoctor = (report: DoctorReportDto): void => {
 
 export const printStatus = (status: StackStatusDto): void => {
   console.log(`\nEstado del stack: ${status.running ? 'ACTIVO' : 'DETENIDO'}`);
-  console.log(`UI del producto : ${status.uiUrl}`);
+  console.log(`App (entrada)   : ${productAppUrl(status.uiUrl)}`);
+  console.log(`UI base         : ${status.uiUrl}`);
   for (const container of status.containers) {
     const health = container.health ? ` (${container.health})` : '';
     console.log(`  - ${container.name}: ${container.state}${health}`);

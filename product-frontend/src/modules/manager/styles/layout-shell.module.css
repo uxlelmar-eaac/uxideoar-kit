@@ -1,0 +1,147 @@
+/* Shell de los paneles con menú lateral (port uxideoar, mobile-first).
+   En móvil (<768px) la sidebar es drawer superpuesto: el contenido ocupa todo
+   el ancho. Desde --md el riel persistente (56px) desplaza el contenido, y en
+   escritorio la expandida (264px) lo amplía. Señal única: `body[data-sidebar-*]`
+   (la publica useSidebarPosition; el `data-open` del aside queda como espejo). */
+
+/* `overflow-x: hidden` es guarda del shell con sidebar fija: el contenido ya
+   controla su ancho con `calc()` + `min-width: 0` (AUD-20260920 §15). */
+.shell {
+  display: flex;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  /* `clip` keeps descendants' `position: sticky` working; `hidden` makes the shell a scroll container. */
+  overflow-x: clip;
+  background:
+    radial-gradient(circle at top right, var(--bg-brand-strong), transparent 50%),
+    radial-gradient(circle at bottom left, var(--bg-accent-subtle), transparent 45%),
+    var(--bg-app);
+  box-sizing: border-box;
+}
+
+.content {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: var(--space-4) var(--layout-gutter);
+  padding-top: calc(var(--layout-gutter) + var(--safe-top, env(safe-area-inset-top, 0px)));
+  padding-bottom: calc(var(--layout-gutter) + env(safe-area-inset-bottom));
+  padding-left: max(var(--layout-gutter), env(safe-area-inset-left));
+  padding-right: max(var(--layout-gutter), env(safe-area-inset-right));
+  box-sizing: border-box;
+  transition:
+    margin-left var(--transition-normal),
+    margin-right var(--transition-normal),
+    margin-top var(--transition-normal),
+    margin-bottom var(--transition-normal),
+    width var(--transition-normal),
+    max-width var(--transition-normal);
+  color: var(--text-primary);
+}
+
+/* NOTA: aquí vivía `.contentFull` (variante sin sidebar): muerto, ningún shell
+   lo usa. Eliminado (AUD-20260920 §24). */
+
+/* El espacio interno crece fluidamente, pero la lectura queda contenida. */
+.content > * {
+  min-width: 0;
+  max-width: var(--container-3xl);
+  margin-inline: auto;
+}
+
+@media (--bp-md-down) {
+  .content {
+    padding-top: max(var(--space-3), var(--safe-top, env(safe-area-inset-top, 0px)));
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+  }
+}
+
+/* ── Desplazamiento del contenido según el estado de la barra ───────────────
+   Las variantes son EXCLUYENTES entre sí gracias a las guardas `:not()`: solo
+   una aplica cada vez, así el resultado no depende del orden del bundle ni de
+   la especificidad. (Antes, `#sidebar-client[data-open]` — con id — ganaba a
+   los reseteos de franja y dejaba un hueco vacío de 264px a la izquierda en
+   cuanto la barra estaba arriba/abajo y abierta.) */
+
+/* Barra lateral IZQUIERDA visible: riel (56px) o expandida (264px). */
+@media (--md) {
+  :global(body:not([data-sidebar-position='top']):not([data-sidebar-position='bottom']):not([data-sidebar-position='right']):not([data-sidebar-hidden='true'])) .content {
+    margin-left: var(--sidebar-rail-width);
+    width: calc(100% - var(--sidebar-rail-width));
+    max-width: calc(100% - var(--sidebar-rail-width));
+  }
+
+  :global(body[data-sidebar-open='true']:not([data-sidebar-position='top']):not([data-sidebar-position='bottom']):not([data-sidebar-position='right']):not([data-sidebar-hidden='true'])) .content {
+    margin-left: var(--sidebar-offset-desktop);
+    width: calc(100% - var(--sidebar-offset-desktop));
+    max-width: calc(100% - var(--sidebar-offset-desktop));
+  }
+}
+
+/* Barra lateral DERECHA visible: espejo del lado izquierdo (solo tablet+). */
+@media (--md) {
+  :global(body[data-sidebar-position='right']:not([data-sidebar-hidden='true'])) .content {
+    margin-left: 0;
+    margin-right: var(--sidebar-rail-width);
+    width: calc(100% - var(--sidebar-rail-width));
+    max-width: calc(100% - var(--sidebar-rail-width));
+  }
+
+  :global(body[data-sidebar-position='right'][data-sidebar-open='true']:not([data-sidebar-hidden='true'])) .content {
+    margin-left: 0;
+    margin-right: var(--sidebar-offset-desktop);
+    width: calc(100% - var(--sidebar-offset-desktop));
+    max-width: calc(100% - var(--sidebar-offset-desktop));
+  }
+}
+
+/* Franja SUPERIOR / INFERIOR: ocupa altura en cualquier viewport, nunca ancho. */
+:global(body[data-sidebar-position='top']) .content,
+:global(body[data-sidebar-position='bottom']) .content {
+  margin-left: 0;
+  margin-right: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+:global(body[data-sidebar-position='top']) .content {
+  margin-top: calc(var(--sidebar-rail-h) + var(--safe-top, env(safe-area-inset-top, 0px)));
+  padding-top: var(--layout-gutter);
+}
+
+:global(body[data-sidebar-position='bottom']) .content {
+  margin-bottom: calc(var(--sidebar-rail-h) + var(--safe-bottom, env(safe-area-inset-bottom, 0px)));
+  padding-bottom: var(--layout-gutter);
+}
+
+/* Barra OCULTA del todo: el contenido recupera todo el espacio, esté donde esté. */
+:global(body[data-sidebar-hidden='true']) .content {
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+.column {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Phones in the end-user panel: no sidebar, so no offsets; room for the bottom tabs. */
+@media (--below-md) {
+  .shell[data-bottom-nav='true'] {
+    --app-bottom-inset: calc(var(--tap-target-min) + var(--space-3) + var(--safe-bottom));
+  }
+
+  .shell[data-bottom-nav='true'] .content {
+    margin: 0;
+    width: 100%;
+    max-width: 100%;
+    padding-bottom: calc(var(--app-bottom-inset) + var(--space-5));
+  }
+}

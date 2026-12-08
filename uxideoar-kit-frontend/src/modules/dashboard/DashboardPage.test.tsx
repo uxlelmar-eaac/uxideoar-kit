@@ -29,8 +29,8 @@ const STATUS_RESPONSE = {
   version: '0.1.0',
 };
 
-describe('DashboardView (Inicio)', () => {
-  it('muestra el stack activo, el botón Abrir Uxideoar y la salud del motor', async () => {
+describe('DashboardView (Stack)', () => {
+  it('enlaza Abrir Uxideoar a la app del producto (/app)', async () => {
     const fetchMock = vi.fn().mockImplementation((input: RequestInfo | URL) => {
       const url = String(input);
       if (url.includes('/status')) {
@@ -41,13 +41,20 @@ describe('DashboardView (Inicio)', () => {
       return Promise.resolve(new Response('{}', { status: 200 }));
     });
     vi.stubGlobal('fetch', fetchMock);
+    // Evita el redirect automático a /app en el test.
+    vi.stubGlobal('location', {
+      ...window.location,
+      search: '?stay=1',
+      replace: vi.fn(),
+      assign: vi.fn(),
+    });
 
     renderWithClient(<DashboardView />);
 
     await waitFor(() => {
       expect(
         screen.getByRole('link', { name: /abrir uxideoar/i }),
-      ).toHaveAttribute('href', 'http://127.0.0.1:3080');
+      ).toHaveAttribute('href', 'http://127.0.0.1:3080/app');
     });
     expect(screen.getByText('uxideoar-kit-db')).toBeInTheDocument();
     expect(screen.getByText('Base de datos')).toBeInTheDocument();
@@ -104,14 +111,11 @@ describe('DashboardView (Inicio)', () => {
     });
     vi.stubGlobal('fetch', fetchMock);
 
+    const { userEvent } = await import('@testing-library/user-event');
+    const user = userEvent.setup();
     renderWithClient(<DashboardView />);
-    const startButton = await screen.findByRole('button', {
-      name: /iniciar uxideoar/i,
-    });
-    startButton.click();
-
-    await waitFor(() => {
-      expect(screen.getByText(/Docker no responde/i)).toBeInTheDocument();
-    });
+    await screen.findByText('Detenido');
+    await user.click(screen.getByRole('button', { name: /iniciar uxideoar/i }));
+    expect(await screen.findByText(/docker no responde/i)).toBeInTheDocument();
   });
 });

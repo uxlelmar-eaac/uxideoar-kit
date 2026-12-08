@@ -1,0 +1,24 @@
+# pnpm v12: ajustes del gestor (antes en package.json: `pnpm.*` y `overrides`).
+# Ver https://pnpm.io/settings — pnpm 12 ya no lee el campo `pnpm` del manifiesto.
+
+# Sustituye a npm `overrides` (misma sintaxis). Fijados de seguridad.
+overrides:
+  form-data: ^4.0.6
+  validator: ^13.15.35
+  tmp: ^0.2.7
+  serialize-javascript: ^7.0.6
+  yauzl: ^3.4.0
+  js-yaml: ^4.2.0
+  flatted: ^3.4.2
+  multer: ^2.2.0
+
+# Scripts de build permitidos/denegados por paquete.
+# Solo lo estrictamente necesario (Prisma, SWC, bcrypt nativo).
+# `@scarf/scarf` es telemetría: denegado a propósito.
+allowBuilds:
+  '@prisma/client': true
+  '@prisma/engines': true
+  '@scarf/scarf': false
+  '@swc/core': true
+  bcrypt: true
+  prisma: true

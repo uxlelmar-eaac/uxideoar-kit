@@ -1,0 +1,12 @@
+node_modules
+.next
+out
+build
+coverage
+public/sw.js
+public/sw.js.map
+public/workbox-*.js
+public/worker-*.js
+package-lock.json
+*.tsbuildinfo
+next-env.d.ts

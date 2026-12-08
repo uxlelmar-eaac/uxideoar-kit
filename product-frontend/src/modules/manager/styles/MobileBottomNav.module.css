@@ -1,0 +1,92 @@
+/* Phone navigation of the end-user panel (D4): hidden from the md breakpoint up. */
+
+.topBar,
+.bottomNav {
+  display: none;
+}
+
+@media (--below-md) {
+  .topBar {
+    position: sticky;
+    top: 0;
+    z-index: var(--z-nav);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: calc(var(--space-2) + var(--safe-top, env(safe-area-inset-top, 0px))) var(--layout-gutter) var(--space-2);
+    border-bottom: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-target-min);
+  }
+
+  .profileLink {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: var(--tap-target-min);
+    padding-inline: var(--space-2);
+    border-radius: var(--radius-sm);
+    color: var(--text-secondary);
+    font-size: var(--font-size-sm);
+    text-decoration: none;
+  }
+
+  .profileLink[aria-current='page'] {
+    color: var(--text-brand);
+  }
+
+  .bottomNav {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: var(--z-nav);
+    display: block;
+    padding-bottom: var(--safe-bottom);
+    border-top: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-cast-up);
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: calc(var(--tap-target-min) + var(--space-3));
+    color: var(--text-muted);
+    font-size: var(--font-size-2xs);
+    text-decoration: none;
+  }
+
+  .item[aria-current='page'] {
+    color: var(--text-brand);
+  }
+
+  .item:focus-visible,
+  .profileLink:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: calc(var(--focus-ring-offset) * -1);
+  }
+
+  .label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

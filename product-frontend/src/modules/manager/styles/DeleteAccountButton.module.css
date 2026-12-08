@@ -1,0 +1,46 @@
+/* La caja del modal la aporta common/ui/Modal; aquí solo queda el bloque de
+   advertencia con las consecuencias de desactivar la cuenta. */
+.warningSection {
+  background: var(--bg-accent-subtle);
+  border: 2px solid var(--border-focus);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+}
+
+.warningTitle {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--text-accent);
+  margin: 0 0 1rem 0;
+  text-align: center;
+  font-family: var(--font-heading);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.consequencesList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  list-style: disc;
+  padding-left: var(--space-5);
+}
+
+.consequenceItem {
+  font-size: var(--font-size-base);
+  color: var(--text-secondary);
+  margin: 0;
+  line-height: 1.4;
+  font-weight: 500;
+}
+
+/* Media queries para responsive design */
+@media (--below-md) {
+
+  .warningTitle {
+    font-size: var(--font-size-base);
+  }
+}
+

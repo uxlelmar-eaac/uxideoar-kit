@@ -1,0 +1,245 @@
+/* Sección de acciones */
+
+.actionsSection {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2.5rem;
+  background: var(--bg-selected);
+  padding: 2rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lift);
+  border: 1px solid var(--border-subtle);
+}
+
+.searchSection {
+  flex: 1;
+  min-width: 350px;
+}
+
+.searchForm {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+.searchInput {
+  flex: 1;
+  padding: 1rem 1.5rem;
+  border: 2px solid var(--border-default);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  transition:
+    border-color var(--duration-normal) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-standard),
+    transform var(--duration-normal) var(--ease-standard);
+  background: var(--bg-app);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.searchInput:focus {
+  border-color: var(--border-brand);
+  box-shadow: var(--ring-brand);
+  transform: translateY(-2px);
+}
+
+.searchButton {
+  background: var(--action-primary-bg);
+  color: var(--text-primary);
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  transition:
+    background var(--duration-normal) var(--ease-standard),
+    transform var(--duration-normal) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-standard);
+  box-shadow: var(--shadow-xs);
+}
+
+.searchButton:hover {
+  background: var(--bg-brand-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+.filtersSection {
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.roleFilter {
+  padding: 1rem 1.5rem;
+  border: 2px solid var(--border-default);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-base);
+  background: var(--bg-app);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition:
+    border-color var(--duration-normal) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-standard);
+  min-width: 180px;
+  box-shadow: var(--shadow-xs);
+}
+
+.roleFilter:focus {
+  border-color: var(--border-brand);
+  box-shadow: var(--ring-brand);
+}
+
+.includeDeletedLabel {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: var(--font-size-base);
+  color: var(--text-info);
+  cursor: pointer;
+  padding: 0.5rem;
+  border-radius: var(--radius-sm);
+  transition: background var(--duration-normal) var(--ease-standard);
+}
+
+.includeDeletedLabel:hover {
+  background: var(--bg-pressed);
+}
+
+.includeDeletedLabel input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--action-primary-bg);
+}
+
+.createUserButton {
+  background: var(--action-primary-bg);
+  color: var(--text-primary);
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  transition:
+    background var(--duration-normal) var(--ease-standard),
+    transform var(--duration-normal) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-standard);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.createUserButton::before {
+  content: '+';
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+}
+
+.createUserButton:hover {
+  background: var(--action-primary-bg);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+.refreshButton {
+  background: var(--action-primary-bg);
+  color: var(--text-primary);
+  border: none;
+  padding: 1rem 2rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  transition:
+    background var(--duration-normal) var(--ease-standard),
+    transform var(--duration-normal) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-standard);
+  box-shadow: var(--shadow-xs);
+}
+
+.refreshButton:hover {
+  background: var(--action-primary-bg);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+
+/* Desktop (1024px - 1199px) */
+
+@media (--below-xl) {
+  .actionsSection {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .searchSection {
+    min-width: auto;
+  }
+  .filtersSection {
+    justify-content: center;
+  }
+}
+
+/* Tablet Portrait (600px - 767px) */
+
+@media (--below-md) {
+  .actionsSection {
+    padding: 1.5rem;
+    gap: 1rem;
+  }
+  .searchForm {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .searchInput {
+    width: 100%;
+  }
+  .filtersSection {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+  .roleFilter {
+    width: 100%;
+  }
+  .includeDeletedLabel {
+    justify-content: center;
+  }
+  .createUserButton {
+    width: 100%;
+    justify-content: center;
+  }
+  /* Mobile Large (480px - 599px): se fusiona aquí (§24: una sola condición
+     por archivo; el orden conserva la cascada: estas reglas ganan). */
+  .actionsSection {
+    padding: 1rem;
+  }
+  .searchInput {
+    padding: 0.75rem 1rem;
+  }
+  .searchButton {
+    padding: 0.75rem 1.5rem;
+  }
+}
+
+/* Mobile Small (320px - 479px) */
+
+@media (--below-sm) {
+  .actionsSection {
+    padding: 0.75rem;
+  }
+}
+
+/* Anillo de foco: estos controles llevaban `outline: none` sin sustituto.
+   El `:focus` (no solo `:focus-visible`) en input/select es intencional: el
+   campo recibe teclado de inmediato en cualquier modalidad (AUD-20260920). */
+
+.searchInput:focus-visible, .roleFilter:focus-visible, .searchButton:focus-visible, .createUserButton:focus-visible, .refreshButton:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}

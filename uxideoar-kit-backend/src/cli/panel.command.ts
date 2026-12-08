@@ -1,6 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { productAppUrl } from '../common/domain/product-app-url';
 import { openInBrowser } from '../common/infrastructure/browser-open.adapter';
 import {
   getSessionToken,
@@ -8,11 +9,10 @@ import {
 } from '../common/security/kit-session-token';
 
 /**
- * `uxideoar-kit panel`: levanta la API de control (127.0.0.1:4080) y el panel
- * web (127.0.0.1:3081) con el MISMO `KIT_SESSION_TOKEN` en sus variables de
- * entorno, abre el navegador y apaga ambos hijos limpiamente en SIGINT/TERM.
- * El token viaja solo entre procesos locales: el navegador jamás lo ve (el BFF
- * del panel lo inyecta server-side).
+ * `uxideoar-kit panel`: API de control (:4080) + UI de configuración local
+ * (:3081). Si el stack ya corre, el navegador abre la app del producto
+ * (`/app`); si no, abre la configuración local para iniciar el stack.
+ * El token `X-Kit-Token` solo lo inyecta el BFF server-side.
  */
 
 const envPort = (name: string, fallback: number): number => {
@@ -169,13 +169,38 @@ export const runPanel = async (options: { noOpen: boolean }): Promise<void> => {
   }
   children.push(startChild(frontend));
 
-  const panelUrl = `http://127.0.0.1:${frontend.port}`;
-  console.log(`\nPanel del Kit: ${panelUrl}`);
-  console.log('Pulsa Ctrl+C para cerrar el panel y la API.');
+  const configUrl = `http://127.0.0.1:${frontend.port}`;
+  console.log(`\nConfiguración local del Kit: ${configUrl}`);
+  console.log('Pulsa Ctrl+C para cerrar la configuración local y la API.');
   if (!options.noOpen) {
     await waitMs(1500);
-    await openInBrowser(panelUrl);
+    const openUrl = await resolveBrowserEntryUrl(sessionToken, configUrl);
+    console.log(`Abriendo: ${openUrl}`);
+    await openInBrowser(openUrl);
   }
+};
+
+/** Preferir la app del producto; si el stack está abajo, la config local. */
+const resolveBrowserEntryUrl = async (
+  sessionToken: string,
+  configUrl: string,
+): Promise<string> => {
+  const apiPort = envPort('KIT_API_PORT', 4080);
+  const configStay = `${configUrl.replace(/\/$/, '')}/?stay=1`;
+  try {
+    const response = await fetch(`http://127.0.0.1:${apiPort}/status`, {
+      headers: { 'x-kit-token': sessionToken },
+    });
+    if (!response.ok) return configStay;
+    const status = (await response.json()) as {
+      running?: boolean;
+      uiUrl?: string;
+    };
+    if (status.running) return productAppUrl(status.uiUrl);
+  } catch {
+    // API aún arrancando: cae a configuración local.
+  }
+  return configStay;
 };
 
 const waitMs = (ms: number): Promise<void> =>

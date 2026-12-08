@@ -1,0 +1,91 @@
+/* Modo edición: filas con asa de arrastre (port fiel de uxideoar). */
+
+.linkItemEdit {
+  position: relative;
+}
+
+.editRow {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.editRow .linkButton {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+}
+
+.dragHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  min-width: 0;
+  min-height: 0;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--sidebar-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--sidebar-surface-1);
+  color: var(--sidebar-text);
+  cursor: grab;
+  touch-action: none;
+  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease;
+}
+
+.dragHandle:hover {
+  background: var(--bg-accent-strong);
+  border-color: var(--text-warning);
+  color: var(--sidebar-text-strong);
+}
+
+.dragHandle:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.dragHandle:active {
+  cursor: grabbing;
+}
+
+/* `--z-local-drag` (20): eleva la fila arrastrada sobre sus hermanas dentro del
+   nav. No toca la escala global: el overlay/tooltip viven fuera del aside
+   (AUD-20260920 §23). */
+.dragging {
+  opacity: var(--opacity-strong);
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-local-drag);
+}
+
+.dragging .dragHandle {
+  cursor: grabbing;
+}
+
+/* En el riel el asa rompería los 56px: se oculta y el botón ocupa todo. */
+:global(aside[data-sidebar-rail='true']) .linkItemEdit .editRow {
+  display: block;
+}
+
+:global(aside[data-sidebar-rail='true']) .linkItemEdit .linkButton {
+  width: 100%;
+}
+
+:global(aside[data-sidebar-rail='true']) .dragHandle {
+  display: none;
+}
+
+@media (--touch) {
+  .dragHandle {
+    min-width: var(--touch-min);
+    min-height: var(--touch-min);
+  }
+}
+
+@media (--motion-reduce) {
+  .dragHandle {
+    transition: none;
+    animation: none;
+  }
+}

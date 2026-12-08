@@ -1,0 +1,84 @@
+.badge {
+  --badge-solid: var(--status-neutral-solid);
+  --badge-on-solid: var(--status-neutral-on-solid);
+  --badge-surface: var(--status-neutral-surface);
+  --badge-border: var(--status-neutral-border);
+  --badge-fg: var(--status-neutral-fg);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--badge-border);
+  border-radius: var(--radius-pill);
+  background: var(--badge-surface);
+  color: var(--badge-fg);
+  font-family: var(--font-heading), system-ui, sans-serif;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
+  line-height: var(--line-height-snug);
+  white-space: nowrap;
+}
+
+.icon {
+  display: inline-flex;
+}
+
+.badge[data-tone='brand'] {
+  --badge-solid: var(--action-primary-bg);
+  --badge-on-solid: var(--action-primary-fg);
+  --badge-surface: var(--bg-brand-subtle);
+  --badge-border: var(--border-brand);
+  --badge-fg: var(--text-brand);
+}
+
+.badge[data-tone='accent'] {
+  --badge-solid: var(--action-accent-bg);
+  --badge-on-solid: var(--action-accent-fg);
+  --badge-surface: var(--bg-accent-subtle);
+  --badge-border: var(--border-accent);
+  --badge-fg: var(--text-accent);
+}
+
+.badge[data-tone='info'] {
+  --badge-solid: var(--status-info-solid);
+  --badge-on-solid: var(--status-info-on-solid);
+  --badge-surface: var(--status-info-surface);
+  --badge-border: var(--status-info-border);
+  --badge-fg: var(--status-info-fg);
+}
+
+.badge[data-tone='success'] {
+  --badge-solid: var(--status-success-solid);
+  --badge-on-solid: var(--status-success-on-solid);
+  --badge-surface: var(--status-success-surface);
+  --badge-border: var(--status-success-border);
+  --badge-fg: var(--status-success-fg);
+}
+
+.badge[data-tone='warning'] {
+  --badge-solid: var(--status-warning-solid);
+  --badge-on-solid: var(--status-warning-on-solid);
+  --badge-surface: var(--status-warning-surface);
+  --badge-border: var(--status-warning-border);
+  --badge-fg: var(--status-warning-fg);
+}
+
+.badge[data-tone='danger'] {
+  --badge-solid: var(--status-error-solid);
+  --badge-on-solid: var(--status-error-on-solid);
+  --badge-surface: var(--status-error-surface);
+  --badge-border: var(--status-error-border);
+  --badge-fg: var(--status-error-fg);
+}
+
+.badge[data-emphasis='solid'] {
+  border-color: transparent;
+  background: var(--badge-solid);
+  color: var(--badge-on-solid);
+}
+
+.badge[data-emphasis='outline'] {
+  background: transparent;
+}

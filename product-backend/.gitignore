@@ -1,0 +1,89 @@
+# compiled output
+/dist
+/node_modules
+/build
+
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# OS
+.DS_Store
+
+# Tests
+/coverage
+/.nyc_output
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# IDE - VSCode
+.vscode/*
+.vscode
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# dotenv environment variable files
+# Se ignoran TODOS los .env (incluidos .env.production, .env.database y
+# cualquier variante futura); solo se versiona la plantilla sin secretos.
+.env
+.env.*
+!.env.example
+
+
+# temp directory
+.temp
+.tmp
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Diagnostic reports (https://nodejs.org/api/report.html)
+report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
+
+/generated/prisma
+
+# Secrets / credentials
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+credentials.json
+*.tfstate
+
+# Render workspace (generated at runtime)
+/var/
+
+# Local TTS environment (edge-tts)
+.venv-voz/
+
+# uxyngraphar (artefactos locales)
+.decisiones/
+.uxyngraphar-respaldo/
+uxyngraphar/.depuracion/respaldo/
+__pycache__/
+*.pyc
+
+# Sidecars (motion, manim, gpu): dependencias y cachés locales
+sidecars/**/node_modules/
+sidecars/**/.pytest_cache/
+sidecars/**/dist/
+storage/

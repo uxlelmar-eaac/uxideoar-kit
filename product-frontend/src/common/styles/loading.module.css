@@ -1,0 +1,230 @@
+.loadingContainer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--bg-app), var(--action-primary-bg));
+  z-index: var(--z-blocking);
+  font-family: var(--font-body);
+  will-change: opacity;
+  animation: fadeIn var(--duration-normal) ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.loadingContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 2rem;
+  background: var(--bg-brand-strong);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-dialog);
+  max-width: 90vw;
+  width: 280px;
+  will-change: transform;
+  animation: slideUp var(--duration-slow) var(--ease-spring);
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.iconWrapper {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--gradient-brand);
+  border-radius: var(--radius-circle);
+  box-shadow: var(--shadow-raised-inset);
+}
+
+.spinningIcon {
+  font-size: var(--font-size-3xl);
+  color: var(--text-primary);
+  animation: spin 2s linear infinite;
+  filter: drop-shadow(0 2px 4px var(--shadow-color));
+  will-change: transform;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.progressBar {
+  width: 100%;
+  height: 4px;
+  background: var(--bg-pressed);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  position: relative;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--gradient-brand);
+  border-radius: var(--radius-xs);
+  animation: progress 1.5s ease-in-out infinite;
+  will-change: transform;
+  box-shadow: var(--shadow-glow-brand);
+}
+
+@keyframes progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  50% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.loadingText {
+  margin: 0;
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  color: var(--text-primary);
+  font-family: var(--font-heading);
+  letter-spacing: 0.5px;
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: var(--opacity-muted);
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (--below-sm) {
+  .loadingContent {
+    width: 240px;
+    padding: 1.5rem;
+    gap: 1.25rem;
+  }
+
+  .iconWrapper {
+    width: 64px;
+    height: 64px;
+  }
+
+  .spinningIcon {
+    font-size: var(--font-size-2xl);
+  }
+
+  .loadingText {
+    font-size: var(--font-size-sm);
+  }
+}
+
+@media (--md) {
+  .loadingContent {
+    width: 320px;
+    padding: 2.5rem;
+    gap: 2rem;
+  }
+
+  .iconWrapper {
+    width: 96px;
+    height: 96px;
+  }
+
+  .spinningIcon {
+    font-size: var(--font-size-3xl);
+  }
+
+  .loadingText {
+    font-size: var(--font-size-base);
+  }
+}
+
+@media (--motion-reduce) {
+  .loadingContainer,
+  .loadingContent,
+  .spinningIcon,
+  .progressFill,
+  .loadingText {
+    animation: none;
+  }
+
+  .spinningIcon {
+    animation: spin 4s linear infinite;
+  }
+}
+
+@media (--contrast-more) {
+  .loadingContent {
+    border: 2px solid var(--border-inverse);
+  }
+
+  .iconWrapper {
+    background: var(--action-primary-bg);
+  }
+
+  .progressFill {
+    background: var(--action-accent-bg);
+  }
+}
+
+.loadingContainer {
+  contain: layout style;
+  content-visibility: auto;
+}
+
+.spinningIcon,
+.progressFill {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* Esqueleto de página para la carga de ruta (app/loading.tsx). */
+.skeletonPage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: var(--layout-content-max);
+  margin: 0 auto;
+  padding: var(--space-8) var(--layout-gutter);
+  box-sizing: border-box;
+}
+
+.skeletonGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}

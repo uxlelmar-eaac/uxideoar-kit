@@ -1,0 +1,13 @@
+/* Error global: sustituye al layout raíz, así que fija su propio fondo y tipografía. */
+.body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100dvh;
+  margin: 0;
+  padding: var(--space-8);
+  box-sizing: border-box;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-body, system-ui, sans-serif);
+}

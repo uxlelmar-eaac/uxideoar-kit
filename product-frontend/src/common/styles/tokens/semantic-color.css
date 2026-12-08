@@ -1,0 +1,139 @@
+/* Capa 2 · Color semántico — describe el tema OSCURO real de la aplicación.
+ * Solo aquí (y en tokens/) se mezclan primitivos. Los módulos leen estos tokens.
+ * Los pesos de --text-brand, --text-error y --text-success los replica
+ * DERIVED_TEXT_COLORS (common/theme/theme-audit.ts) para auditar su contraste. */
+
+@import './semantic-status.css';
+
+:root {
+  /* ── Fondos: escala de elevación por luminosidad ── */
+  --bg-app: var(--color-ink);
+  --bg-sunken: var(--color-depth);
+  --bg-surface: color-mix(in srgb, var(--color-edge) 5%, var(--color-ink));
+  --bg-raised: color-mix(in srgb, var(--color-edge) 9%, var(--color-ink));
+  --bg-overlay: color-mix(in srgb, var(--color-edge) 13%, var(--color-ink));
+  --bg-input: color-mix(in srgb, var(--color-edge) 7%, var(--color-depth));
+  --bg-inset: color-mix(in srgb, var(--color-depth) 45%, transparent);
+  --bg-media: var(--color-depth);
+  --bg-inverse: var(--color-edge);
+
+  /* Estados de interacción */
+  --bg-hover: color-mix(in srgb, var(--color-edge) 8%, transparent);
+  --bg-pressed: color-mix(in srgb, var(--color-edge) 13%, transparent);
+  --bg-selected: color-mix(in srgb, var(--color-brand) 24%, transparent);
+  --bg-disabled: color-mix(in srgb, var(--color-edge) 6%, transparent);
+  --bg-brand-subtle: color-mix(in srgb, var(--color-brand) 16%, transparent);
+  --bg-brand-tint: color-mix(in srgb, var(--color-ink) 72%, var(--color-brand));
+  --bg-brand-strong: color-mix(in srgb, var(--color-brand) 45%, transparent);
+  --bg-accent-subtle: color-mix(in srgb, var(--color-tone) 14%, transparent);
+  --bg-accent-strong: color-mix(in srgb, var(--color-tone) 30%, transparent);
+
+  /* ── Textos (sobre fondo oscuro) ── */
+  --text-primary: var(--color-edge);
+  --text-secondary: color-mix(in srgb, var(--color-edge) 88%, transparent);
+  --text-muted: color-mix(in srgb, var(--color-edge) 74%, transparent);
+  --text-disabled: color-mix(in srgb, var(--color-edge) 54%, transparent);
+  --text-placeholder: color-mix(in srgb, var(--color-edge) 70%, transparent);
+  /* La marca no llega a AA como texto sobre tinta (2.7:1): se aclara. */
+  --text-brand: color-mix(in srgb, var(--color-brand) 55%, var(--color-edge));
+  --text-accent: var(--color-tone);
+  --text-success: color-mix(in srgb, var(--color-affirm) 60%, var(--color-edge));
+  --text-error: color-mix(in srgb, var(--color-signal) 60%, var(--color-edge));
+  --text-warning: color-mix(in srgb, var(--color-edge) 30%, var(--color-tone));
+  --text-info: color-mix(in srgb, var(--color-brand-alt) 70%, var(--color-edge));
+  --text-link: var(--text-brand);
+  --text-link-hover: color-mix(in srgb, var(--color-brand) 35%, var(--color-edge));
+
+  /* Texto sobre superficies sólidas */
+  --text-on-brand: var(--color-on-brand);
+  --text-on-accent: var(--color-on-tone);
+  --text-on-media: var(--color-on-depth);
+  --text-inverse: var(--color-on-canvas);
+
+  /* ── Bordes ── */
+  --border-subtle: color-mix(in srgb, var(--color-edge) 12%, transparent);
+  --border-default: color-mix(in srgb, var(--color-edge) 20%, transparent);
+  --border-strong: color-mix(in srgb, var(--color-edge) 34%, transparent);
+  --border-focus: var(--color-tone);
+  --border-brand: color-mix(in srgb, var(--color-brand) 75%, var(--color-edge));
+  --border-accent: color-mix(in srgb, var(--color-tone) 55%, transparent);
+  --border-inverse: var(--color-edge);
+  --border-error: color-mix(in srgb, var(--color-signal) 70%, transparent);
+  --border-success: color-mix(in srgb, var(--color-affirm) 70%, transparent);
+
+  /* ── Acciones ── */
+  --action-primary-bg: var(--color-brand);
+  --action-primary-hover: color-mix(in srgb, var(--color-brand) 88%, var(--color-edge));
+  --action-primary-pressed: color-mix(in srgb, var(--color-brand) 80%, var(--color-depth));
+  --action-primary-fg: var(--color-on-brand);
+
+  --action-secondary-bg: var(--bg-raised);
+  --action-secondary-hover: var(--bg-overlay);
+  --action-secondary-fg: var(--text-primary);
+
+  --action-accent-bg: var(--color-tone);
+  --action-accent-hover: color-mix(in srgb, var(--color-tone) 88%, var(--color-edge));
+  --action-accent-fg: var(--color-on-tone);
+
+  --action-danger-bg: var(--color-signal);
+  --action-danger-hover: color-mix(in srgb, var(--color-signal) 85%, var(--color-depth));
+  --action-danger-fg: var(--color-on-signal);
+
+  --action-ghost-hover: var(--bg-hover);
+
+  /* ── Medios y datos ── */
+  --overlay-scrim: color-mix(in srgb, var(--color-depth) 78%, transparent);
+  --bg-surface-translucent: color-mix(in srgb, var(--bg-surface) 78%, transparent);
+  --scrim-media: color-mix(in srgb, var(--color-depth) 88%, transparent);
+  --progress-track: color-mix(in srgb, var(--color-edge) 12%, transparent);
+  --progress-fill: var(--text-brand);
+  --waveform: var(--color-brand-alt);
+  /* Barras de desplazamiento: casi invisibles en reposo, neutras al pasar por el área, color de marca al tomarlas. */
+  --scrollbar-thumb-rest: color-mix(in srgb, var(--color-edge) 10%, transparent);
+  --scrollbar-thumb: color-mix(in srgb, var(--color-edge) 24%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, var(--color-brand) 70%, var(--color-edge));
+  --scrollbar-thumb-active: var(--color-brand);
+  --timeline-playhead: var(--color-tone);
+  --chart-1: var(--text-brand);
+  --chart-2: var(--color-tone);
+  --chart-3: var(--text-success);
+  --chart-4: var(--color-brand-alt);
+  --chart-5: var(--text-error);
+  /* Capacidades de IA (Conexiones): tonos fijos fuera de la paleta temática, legibles sobre tinta. */
+  --capability-text: #9d8cff; /* lavanda */
+  --capability-image: #ff74b1; /* rosa */
+  --capability-video: #ffc845; /* ámbar */
+  --capability-audio: #3dd6a3; /* menta */
+  --capability-search: #5cb8ff; /* cielo */
+  --gradient-brand: linear-gradient(135deg, var(--color-brand), var(--color-tone));
+
+  /* ── Elevación y foco con color ── */
+  --shadow-color-soft: color-mix(in srgb, var(--color-depth) 30%, transparent);
+  --shadow-color: color-mix(in srgb, var(--color-depth) 45%, transparent);
+  --shadow-color-strong: color-mix(in srgb, var(--color-depth) 60%, transparent);
+  --shadow-glow-brand:
+    0 0 0 1px color-mix(in srgb, var(--color-brand) 60%, transparent),
+    0 8px 24px color-mix(in srgb, var(--color-brand) 30%, transparent);
+  --focus-ring: var(--focus-ring-width) solid var(--focus-ring-color);
+
+  /* ── Sidebar: subcapa propia de la barra lateral (excepción aprobada, 076/096) ── */
+  --sidebar-bg-tint: color-mix(in srgb, var(--color-depth) 86%, var(--color-brand-alt));
+  --sidebar-surface-1: color-mix(in srgb, var(--color-edge) 7%, transparent);
+  --sidebar-surface-2: color-mix(in srgb, var(--color-edge) 13%, transparent);
+  --sidebar-hairline: color-mix(in srgb, var(--color-edge) 11%, transparent);
+  --sidebar-text: color-mix(in srgb, var(--color-edge) 80%, transparent);
+  --sidebar-text-strong: var(--color-edge);
+}
+
+/* Contraste alto: bordes más visibles y textos sin transparencia, sin tocar módulos. */
+@media (--contrast-more) {
+  :root {
+    --border-subtle: color-mix(in srgb, var(--color-edge) 30%, transparent);
+    --border-default: color-mix(in srgb, var(--color-edge) 45%, transparent);
+    --border-strong: var(--color-edge);
+    --scrollbar-thumb-rest: color-mix(in srgb, var(--color-edge) 45%, transparent);
+    --scrollbar-thumb: color-mix(in srgb, var(--color-edge) 70%, transparent);
+    --text-secondary: var(--color-edge);
+    --text-muted: color-mix(in srgb, var(--color-edge) 90%, var(--color-ink));
+  }
+}

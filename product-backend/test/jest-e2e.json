@@ -1,0 +1,27 @@
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": "..",
+  "testEnvironment": "node",
+  "testRegex": ".e2e-spec.ts$",
+  "roots": ["<rootDir>/test", "<rootDir>/src"],
+  "setupFilesAfterEnv": ["<rootDir>/test/setup-e2e.ts"],
+  "testTimeout": 120000,
+  "maxWorkers": 1,
+  "transform": {
+    "^.+\\.(t|j)s$": [
+      "ts-jest",
+      {
+        "diagnostics": {
+          "exclude": [
+            "**/common/domain/soft-delete.ts",
+            "**/common/infrastructure/database/prisma.service.ts",
+            "**/modules/audit/infrastructure/prisma-audit-log.sink.ts",
+            "**/modules/auth/infrastructure/token.service.ts",
+            "**/modules/root/infrastructure/root.repository.ts",
+            "**/modules/seeds/infrastructure/root-seed.repository.ts"
+          ]
+        }
+      }
+    ]
+  }
+}

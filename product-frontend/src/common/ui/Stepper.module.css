@@ -1,0 +1,122 @@
+.root {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  --step-color: var(--border-strong);
+  --step-fg: var(--text-muted);
+
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding-top: var(--space-1);
+}
+
+.step::after {
+  position: absolute;
+  top: 1.1rem;
+  left: calc(2.25rem + var(--space-2));
+  right: var(--space-2);
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--step-color);
+  content: '';
+}
+
+.step:last-child::after {
+  display: none;
+}
+
+.step[data-state='done'] {
+  --step-color: var(--status-success-solid);
+  --step-fg: var(--text-secondary);
+}
+
+.step[data-state='current'] {
+  --step-color: var(--action-primary-bg);
+  --step-fg: var(--text-primary);
+}
+
+.step[data-state='error'] {
+  --step-color: var(--status-error-solid);
+  --step-fg: var(--text-error);
+}
+
+.marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 2px solid var(--step-color);
+  border-radius: var(--radius-circle);
+  background: var(--bg-surface);
+  color: var(--step-fg);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-bold);
+}
+
+.step[data-state='done'] .marker {
+  background: var(--status-success-solid);
+  color: var(--status-success-on-solid);
+}
+
+.step[data-state='current'] .marker {
+  background: var(--action-primary-bg);
+  color: var(--action-primary-fg);
+  box-shadow: var(--ring-brand);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--step-fg);
+}
+
+.description {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (--below-md) {
+  .root {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .step {
+    flex-direction: row;
+    padding-bottom: var(--space-4);
+  }
+
+  .step::after {
+    top: calc(2.25rem + var(--space-2));
+    bottom: var(--space-1);
+    left: calc(1.125rem - 1px);
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+}

@@ -1,0 +1,41 @@
+/* Espaciado, layout, sidebar (medidas), objetivos táctiles y safe-area.
+ * Los breakpoints NO viven aquí: var() no funciona dentro de @media (ver media.css). */
+
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  --layout-content-max: 1200px;
+  --layout-reading-max: 48rem;
+  --layout-gutter: clamp(0.75rem, 0.6rem + 0.8vw, 1.5rem);
+  --layout-section-gap: clamp(0.875rem, 0.7rem + 0.9vw, 1.75rem);
+  --container-3xl: 1600px;
+
+  /* Sidebar: expandida 264px + riel 56px + franja. Fuente única para sidebar y layout-shell. */
+  --sidebar-width: 264px;
+  --sidebar-width-desktop: 264px;
+  --sidebar-offset-desktop: 264px;
+  --sidebar-rail-width: 56px;
+  --sidebar-rail-width-mobile: 50px;
+  --sidebar-rail-h: 3.5rem;
+  --sidebar-rail-edge-gap: 0.5rem;
+  --sidebar-inline: 0.55rem;
+  --sidebar-radius: 10px;
+
+  /* Altura mínima de cualquier objetivo táctil (WCAG 2.5.8 / 2.5.5). */
+  --tap-target-min: 44px;
+  --touch-min: 44px;
+  --touch-min-lg: 48px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+}

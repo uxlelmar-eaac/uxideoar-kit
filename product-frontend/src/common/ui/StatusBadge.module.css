@@ -1,0 +1,22 @@
+.dot {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: var(--radius-circle);
+  background: currentColor;
+}
+
+.pulse {
+  animation: pulse calc(var(--duration-slower) * 2) var(--ease-standard) infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: var(--opacity-faint);
+  }
+}
+
+@media (--motion-reduce) {
+  .pulse {
+    animation: none;
+  }
+}

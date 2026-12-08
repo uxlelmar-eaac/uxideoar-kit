@@ -15,7 +15,8 @@ export function Tabs({ items }: { items: readonly TabItem[] }) {
   return (
     <nav className={styles.tabs} aria-label='Secciones del panel'>
       {items.map(item => {
-        const active = pathname === item.href;
+        const pathOnly = item.href.split('?')[0] || '/';
+        const active = pathname === pathOnly;
         return (
           <Link
             key={item.href}

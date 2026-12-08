@@ -1,0 +1,214 @@
+.page {
+  padding: 0 0 2rem;
+  color: var(--text-primary);
+}
+
+.title {
+  margin: 0 0 0.5rem;
+  font-size: var(--font-size-xl);
+  color: var(--text-primary);
+}
+
+.subtitle {
+  margin: 0 0 1.5rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  max-width: 48rem;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: flex-end;
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  background: var(--bg-selected);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 7rem;
+}
+
+.field label {
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.field input,
+.field select {
+  padding: 0.45rem 0.5rem;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  background: var(--bg-app);
+  color: var(--text-primary);
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: var(--focus-ring-color);
+  box-shadow: var(--ring-accent);
+}
+
+.actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.button {
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: var(--gradient-brand);
+  color: var(--text-primary);
+}
+
+.button:hover {
+  filter: brightness(1.08);
+}
+
+.buttonSecondary {
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border-default);
+  background: var(--bg-pressed);
+  color: var(--text-primary);
+}
+
+.buttonSecondary:hover {
+  background: var(--bg-pressed);
+}
+
+.buttonDanger {
+  padding: 0.45rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: var(--bg-accent-strong);
+  color: var(--text-primary);
+}
+
+.buttonDanger:hover {
+  filter: brightness(1.1);
+}
+
+.purgeBox {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  max-width: 28rem;
+  background: var(--bg-app);
+}
+
+.purgeBox h3 {
+  margin: 0 0 0.5rem;
+  font-size: var(--font-size-sm);
+  color: var(--text-primary);
+}
+
+.error {
+  padding: 0.75rem 1rem;
+  background: var(--bg-accent-subtle);
+  color: var(--text-primary);
+  border: 1px solid var(--border-focus);
+  border-radius: var(--radius-sm);
+  margin-bottom: 1rem;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-selected);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-xs);
+  color: var(--text-primary);
+}
+
+.table th,
+.table td {
+  padding: 0.5rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+
+.table th {
+  font-weight: 600;
+  background: var(--bg-inset);
+  white-space: nowrap;
+  color: var(--text-secondary);
+}
+
+.mono {
+  font-family: ui-monospace, monospace;
+  word-break: break-all;
+  max-width: 12rem;
+}
+
+.levelINFO {
+  color: var(--text-info);
+}
+
+.levelWARNING {
+  color: var(--text-accent);
+}
+
+.levelERROR,
+.levelCRITICAL {
+  color: var(--text-accent);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  flex-wrap: wrap;
+  color: var(--text-secondary);
+}
+
+.pagination button:disabled {
+  opacity: var(--opacity-faint);
+  cursor: not-allowed;
+}
+
+.contextCell {
+  max-width: 14rem;
+  max-height: 4rem;
+  overflow: auto;
+  font-size: var(--font-size-2xs);
+  color: var(--text-muted);
+}
+
+/* Anillo de foco: antes estos controles llevaban `outline: none` sin sustituto,
+   por lo que el foco de teclado era COMPLETAMENTE invisible en esta pantalla. */
+.field input:focus-visible,
+.field select:focus-visible,
+.button:focus-visible,
+.buttonSecondary:focus-visible,
+.buttonDanger:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}

@@ -1,0 +1,9 @@
+.textarea {
+  resize: vertical;
+  line-height: var(--line-height-normal);
+}
+
+.autoGrow {
+  resize: none;
+  overflow-y: auto;
+}

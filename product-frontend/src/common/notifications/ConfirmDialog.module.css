@@ -1,0 +1,23 @@
+/* El diálogo (overlay, caja, cabecera y acciones) lo aporta ahora
+   common/ui/Modal. Aquí solo queda el tono del mensaje. */
+.message {
+  margin: 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--border-default);
+  color: var(--text-secondary);
+  line-height: var(--line-height-normal);
+  font-size: var(--font-size-sm);
+  font-family: var(--font-body), system-ui, sans-serif;
+}
+
+.danger {
+  border-left-color: var(--border-error);
+}
+
+.warning {
+  border-left-color: var(--status-warning-border);
+}
+
+.info {
+  border-left-color: var(--status-info-border);
+}

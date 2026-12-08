@@ -1,0 +1,79 @@
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.iconButton:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.iconButton:disabled {
+  cursor: not-allowed;
+  opacity: var(--opacity-disabled);
+}
+
+.icon {
+  display: inline-flex;
+  font-size: var(--font-size-lg);
+}
+
+.md {
+  width: var(--tap-target-min);
+  height: var(--tap-target-min);
+}
+
+.sm {
+  width: 2rem;
+  height: 2rem;
+}
+
+.ghost:hover:not(:disabled) {
+  background: var(--action-ghost-hover);
+  color: var(--text-primary);
+}
+
+.secondary {
+  background: var(--action-secondary-bg);
+  border-color: var(--border-default);
+  color: var(--action-secondary-fg);
+}
+
+.secondary:hover:not(:disabled) {
+  background: var(--action-secondary-hover);
+}
+
+.primary {
+  background: var(--action-primary-bg);
+  color: var(--action-primary-fg);
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--action-primary-hover);
+}
+
+.danger {
+  color: var(--text-error);
+}
+
+.danger:hover:not(:disabled) {
+  background: var(--status-error-surface);
+}
+
+@media (--motion-reduce) {
+  .iconButton {
+    transition: none;
+  }
+}

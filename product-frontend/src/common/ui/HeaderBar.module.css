@@ -1,0 +1,96 @@
+.root {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.25rem;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.start,
+.end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.end {
+  justify-content: flex-end;
+}
+
+.titles {
+  min-width: 0;
+  text-align: center;
+}
+
+.root[data-title-align='start'] {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.root[data-title-align='start'] .titles {
+  text-align: start;
+}
+
+.title {
+  overflow: hidden;
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  line-height: var(--line-height-tight);
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subtitle {
+  overflow: hidden;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.progress {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  overflow: hidden;
+  background: var(--bg-brand-subtle);
+}
+
+.progress::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 35%;
+  background: var(--action-primary-bg);
+  animation: headerbar-progress 1.4s var(--ease-standard) infinite;
+}
+
+@keyframes headerbar-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress::after {
+    width: 100%;
+    animation: none;
+    opacity: var(--opacity-disabled);
+  }
+}
+
+@media (max-width: 640px) {
+  .root {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}

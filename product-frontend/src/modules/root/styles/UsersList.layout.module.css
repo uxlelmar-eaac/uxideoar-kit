@@ -1,0 +1,226 @@
+.container {
+  padding: 2rem;
+  max-width: 1400px;
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: linear-gradient(135deg, var(--bg-app) 0%, var(--action-primary-bg) 100%);
+  color: var(--text-primary);
+}
+
+.header {
+  margin-bottom: 3rem;
+  padding: 2rem;
+  background: var(--bg-selected);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lift);
+  position: relative;
+  overflow: hidden;
+}
+
+.headerContent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.statsLinkButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.35rem;
+  background: var(--gradient-brand);
+  color: var(--text-primary);
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  box-shadow: var(--shadow-glow-brand);
+  transition: transform var(--duration-fast), box-shadow var(--duration-fast);
+  flex-shrink: 0;
+}
+
+.statsLinkButton:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-glow-brand);
+  color: var(--text-primary);
+}
+
+.header::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--gradient-brand);
+}
+
+.title {
+  font-size: var(--font-size-3xl);
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.subtitle {
+  color: var(--text-info);
+  font-size: var(--font-size-lg);
+  font-weight: 400;
+}
+
+/* Colores forzados: el título usa texto recortado por gradiente, invisible
+   sin su fondo. Se devuelve a texto plano del sistema (AUD-20260920 §17). */
+@media (forced-colors: active) {
+  .title {
+    background: none;
+    -webkit-text-fill-color: CanvasText;
+    color: CanvasText;
+  }
+}
+
+/* Estados de carga y error */
+
+.loading {
+  text-align: center;
+  padding: 4rem;
+  color: var(--text-info);
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+}
+
+.loading::after {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--border-subtle);
+  border-radius: var(--radius-circle);
+  border-top-color: var(--border-brand);
+  animation: spin 1s ease-in-out infinite;
+  margin-left: 1rem;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error icon - can be added with HiExclamationTriangle in JSX if needed */
+
+.noUsers {
+  text-align: center;
+  padding: 4rem;
+  color: var(--text-info);
+  font-size: var(--font-size-lg);
+  font-weight: 500;
+}
+
+.noUsersIcon {
+  font-size: var(--font-size-3xl);
+  display: block;
+  margin-bottom: 1rem;
+  opacity: var(--opacity-disabled);
+}
+
+/* Responsive Design - Breakpoints Completos */
+
+/* Extra Large Desktop (1400px+) */
+
+@media (--xl) {
+  .container {
+    max-width: 1600px;
+  }
+}
+
+/* Large Desktop (1200px - 1399px) */
+
+@media (--below-xl) {
+  .container {
+    padding: 1.5rem;
+  }
+  .title {
+    font-size: var(--font-size-3xl);
+  }
+}
+
+/* Tablet Landscape (768px - 1023px) */
+
+@media (--below-lg) {
+  .container {
+    padding: 1rem;
+  }
+  .title {
+    font-size: var(--font-size-2xl);
+  }
+  .subtitle {
+    font-size: var(--font-size-base);
+  }
+}
+
+/* Tablet Portrait (600px - 767px) */
+
+@media (--below-md) {
+  .container {
+    padding: 0.75rem;
+  }
+  .header {
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+  }
+  .title {
+    font-size: var(--font-size-2xl);
+  }
+  .subtitle {
+    font-size: var(--font-size-sm);
+  }
+  /* Mobile Large (480px - 599px): fusionado aquí (§24); gana por ir después. */
+  .container {
+    padding: 0.5rem;
+  }
+  .header {
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .title {
+    font-size: var(--font-size-xl);
+  }
+  .subtitle {
+    font-size: var(--font-size-sm);
+  }
+}
+
+/* Mobile Small (320px - 479px) */
+
+@media (--below-sm) {
+  .container {
+    padding: 0.25rem;
+  }
+  .header {
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .title {
+    font-size: var(--font-size-lg);
+  }
+  .subtitle {
+    font-size: var(--font-size-xs);
+  }
+  /* Extra Small (≤320px): fusionado aquí (§24); gana por ir después. */
+  .container {
+    padding: 0.125rem;
+  }
+  .title {
+    font-size: var(--font-size-base);
+  }
+  .subtitle {
+    font-size: var(--font-size-xs);
+  }
+}

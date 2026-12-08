@@ -1,0 +1,167 @@
+/* Estadísticas rápidas - compacto */
+
+.statsSection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--gradient-brand);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.5rem;
+  margin-bottom: 1.5rem;
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.statsSection::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -30%;
+  width: 80%;
+  height: 200%;
+  background: radial-gradient(circle, var(--bg-pressed) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.statsGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  position: relative;
+  z-index: var(--z-raised);
+  flex: 1;
+  min-width: 0;
+}
+
+/* Modal de estadísticas - overrides para contenido del modal (no la barra principal) */
+
+.statsEmptyMessage {
+  margin-top: var(--space-4);
+  color: var(--text-info);
+  opacity: var(--opacity-strong);
+}
+
+.statItem {
+  background: var(--bg-selected);
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--border-subtle);
+  transition:
+    background var(--duration-normal) var(--ease-standard),
+    box-shadow var(--duration-normal) var(--ease-standard),
+    transform var(--duration-normal) var(--ease-standard);
+}
+
+.statItem:hover {
+  background: var(--bg-selected);
+  box-shadow: var(--shadow-lift);
+  transform: translateY(-2px);
+}
+
+.statLabel {
+  color: var(--text-info);
+  font-weight: 600;
+  font-size: var(--font-size-base);
+}
+
+.statValue {
+  color: var(--text-primary);
+  font-weight: 700;
+  font-size: var(--font-size-lg);
+}
+
+/* Responsive Design - Breakpoints Completos */
+
+/* NOTA: aquí había reglas `grid-template-columns` sobre `.statsGrid`, que es
+   `display: flex`: no-ops verificados (flex ignora tracks de grid). Se
+   eliminan (§24); el wrap fluido lo dan `flex-wrap` + `min-width`
+   (AUD-20260920). */
+
+/* Tablet Landscape (768px - 1023px) */
+
+@media (--below-lg) {
+  .statsSection {
+    padding: 0.875rem 1.25rem;
+  }
+  .statsGrid {
+    gap: 0.75rem;
+  }
+  .statCard {
+    padding: 0.5rem 0.875rem;
+    min-width: 85px;
+  }
+  .statNumber {
+    font-size: var(--font-size-xl);
+  }
+}
+
+/* Tablet Portrait (600px - 767px) */
+
+@media (--below-md) {
+  .statsSection {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.75rem 1rem;
+  }
+  .statsGrid {
+    gap: 0.5rem;
+  }
+  .statCard {
+    padding: 0.5rem 0.75rem;
+    min-width: 80px;
+  }
+  .statNumber {
+    font-size: var(--font-size-lg);
+  }
+  .statItem {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  /* Mobile Large (480px - 599px): fusionado aquí (§24); gana por ir después. */
+  .statsSection {
+    padding: 0.625rem 0.875rem;
+  }
+  .statCard {
+    padding: 0.45rem 0.65rem;
+    min-width: 70px;
+  }
+  .statCard h3 {
+    font-size: var(--font-size-2xs);
+  }
+  .statNumber {
+    font-size: var(--font-size-lg);
+  }
+}
+
+/* Mobile Small (320px - 479px) */
+
+@media (--below-sm) {
+  .statsSection {
+    padding: 0.5rem 0.75rem;
+  }
+  .statCard {
+    padding: 0.4rem 0.6rem;
+    min-width: 60px;
+  }
+  .statCard h3 {
+    font-size: var(--font-size-2xs);
+  }
+  .statNumber {
+    font-size: var(--font-size-base);
+  }
+  /* Extra Small (≤320px): fusionado aquí (§24). La escala era no monótona
+     (1.1rem → 1.3rem al estrechar): se fija 1rem para no desbordar la
+     tarjeta de 60px (AUD-20260920). */
+  .statNumber {
+    font-size: var(--font-size-base);
+  }
+}

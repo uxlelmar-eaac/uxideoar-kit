@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json.schemastore.org/stylelint",
+  "plugins": [
+    "stylelint-declaration-strict-value"
+  ],
+  "rules": {
+    "color-no-hex": true,
+    "color-named": "never",
+    "function-disallowed-list": [
+      "rgb",
+      "rgba",
+      "hsl",
+      "hsla",
+      "hwb",
+      "lab",
+      "lch",
+      "oklab",
+      "oklch",
+      "color-mix"
+    ],
+    "declaration-property-value-disallowed-list": {
+      "/.*/": [
+        "/var\\(--color-/"
+      ]
+    },
+    "declaration-no-important": true,
+    "declaration-block-no-duplicate-properties": [
+      true,
+      {
+        "ignore": [
+          "consecutive-duplicates-with-different-values"
+        ]
+      }
+    ],
+    "scale-unlimited/declaration-strict-value": [
+      [
+        "z-index",
+        "font-size",
+        "border-radius",
+        "box-shadow",
+        "transition-duration",
+        "opacity"
+      ],
+      {
+        "ignoreFunctions": false,
+        "ignoreValues": [
+          "0",
+          "1",
+          "none",
+          "inherit",
+          "auto",
+          "initial",
+          "unset"
+        ]
+      }
+    ]
+  },
+  "overrides": [
+    {
+      "files": [
+        "src/common/styles/tokens/**"
+      ],
+      "rules": {
+        "color-no-hex": null,
+        "color-named": null,
+        "function-disallowed-list": null,
+        "declaration-property-value-disallowed-list": null,
+        "scale-unlimited/declaration-strict-value": null
+      }
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+/* Estados: avisos, badges, etapas del estudio y estados de render.
+ * Cada estado tiene superficie teñida, borde, texto legible sobre oscuro y versión sólida.
+ * El mapeo de etapas (pendiente, en curso, lista, falló, cancelada) y de estados de render
+ * (QUEUED, RUNNING, SUCCEEDED, FAILED, CANCELLED) a estos cinco vive en common/ui/status-tone.ts. */
+
+:root {
+  --status-success-solid: var(--color-affirm);
+  --status-success-on-solid: var(--color-on-affirm);
+  --status-success-surface: color-mix(in srgb, var(--color-affirm) 20%, transparent);
+  --status-success-border: color-mix(in srgb, var(--color-affirm) 55%, transparent);
+  --status-success-fg: var(--text-success);
+
+  --status-error-solid: var(--color-signal);
+  --status-error-on-solid: var(--color-on-signal);
+  --status-error-surface: color-mix(in srgb, var(--color-signal) 20%, transparent);
+  --status-error-border: color-mix(in srgb, var(--color-signal) 55%, transparent);
+  --status-error-fg: var(--text-error);
+
+  --status-warning-solid: color-mix(in srgb, var(--color-tone) 80%, var(--color-signal) 20%);
+  --status-warning-on-solid: var(--color-on-tone);
+  --status-warning-surface: color-mix(in srgb, var(--status-warning-solid) 20%, transparent);
+  --status-warning-border: color-mix(in srgb, var(--status-warning-solid) 55%, transparent);
+  --status-warning-fg: var(--text-warning);
+
+  --status-info-solid: var(--color-brand);
+  --status-info-on-solid: var(--color-on-brand);
+  --status-info-surface: color-mix(in srgb, var(--color-brand) 18%, transparent);
+  --status-info-border: color-mix(in srgb, var(--color-brand) 60%, transparent);
+  --status-info-fg: var(--text-brand);
+
+  --status-neutral-solid: var(--color-brand-alt);
+  --status-neutral-on-solid: var(--color-on-brand-alt);
+  --status-neutral-surface: color-mix(in srgb, var(--color-edge) 7%, transparent);
+  --status-neutral-border: color-mix(in srgb, var(--color-edge) 20%, transparent);
+  --status-neutral-fg: var(--text-secondary);
+}

@@ -1,0 +1,12 @@
+allowBuilds:
+  esbuild: false
+  lfa-ponyfill: false
+  sharp: true
+  unrs-resolver: true
+# pnpm v12: ajustes del gestor (pnpm 12 ya no lee el campo `pnpm` del manifiesto).
+
+# Sustituye a npm `overrides` (misma sintaxis). Fijados de seguridad.
+overrides:
+  serialize-javascript: ^7.0.6
+  postcss: ^8.5.10
+  js-yaml: ^4.2.0
