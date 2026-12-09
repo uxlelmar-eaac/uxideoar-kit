@@ -1,4 +1,4 @@
-# Instalador oficial del Uxideoar Kit para Windows (PowerShell).
+﻿# Instalador oficial del Uxideoar Kit para Windows (PowerShell).
 #
 # Uso:
 #   irm https://github.com/uxlelmar-eaac/uxideoar-kit/releases/latest/download/install.ps1 | iex
@@ -194,8 +194,9 @@ REM Wrapper instalado por install.ps1 del Uxideoar Kit.
   Write-Host "Añade esa carpeta al PATH del usuario para usar 'uxideoar-kit' desde cualquier terminal."
   Write-Host ""
   Write-Host "Siguiente paso:"
-  Write-Host "  & `"$cmdPath`" panel"
-  Write-Host "  # abre http://127.0.0.1:3081 — Iniciar Uxideoar y guarda las credenciales ROOT"
+  Write-Host "  & `"$cmdPath`" open"
+  Write-Host "  # auto-inicia Docker y abre Uxideoar directo en http://127.0.0.1:3080/app"
+  Write-Host "  # la configuración del stack vive dentro de la app (sección Motor local)"
 }
 finally {
   if (Test-Path -LiteralPath $tmp) {

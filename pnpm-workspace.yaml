@@ -1,6 +1,5 @@
 packages:
   - 'uxideoar-kit-backend'
-  - 'uxideoar-kit-frontend'
 
 # pnpm 12 lee la aprobación de scripts de build aquí (ya no en package.json).
 # Telemetría opcional de una dependencia transitiva: sin build scripts.

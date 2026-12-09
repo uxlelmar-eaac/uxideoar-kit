@@ -34,11 +34,12 @@ un comando, un panel web local y todo el tráfico confinado a tu máquina
    El script descarga el paquete de tu plataforma, verifica `SHA256SUMS`, lo
    deja en `~/.uxideoar-kit/app` (o `%APPDATA%\UxideoarKit\app`) y registra el
    comando `uxideoar-kit`. Versión concreta: `VERSION=0.1.0` (o `-Version 0.1.0`).
-3. Arranca el panel:
+3. Abre Uxideoar (auto-inicia Docker y entra directo a la app):
 
    ```bash
-   uxideoar-kit panel
+   uxideoar-kit open
    ```
+   *(También funciona `uxideoar-kit panel` como alias).*
 
 ### Opción B — Descarga manual del paquete
 
@@ -69,16 +70,18 @@ uxyngraphar) y es idempotente: se puede volver a ejecutar sin sorpresas.
 
 ### Primer arranque (todas las opciones)
 
-1. El navegador se abre en el panel (`http://127.0.0.1:3081`). Pulsa
-   **Iniciar Uxideoar**. En el primer arranque verás UNA VEZ el usuario y
-   contraseña del administrador: guárdalos.
-2. Usa Uxideoar en `http://127.0.0.1:3080` (botón *Abrir Uxideoar*).
+1. El navegador se abre directamente en `http://127.0.0.1:3080/app`. Si el stack
+   de Docker estaba detenido, se inicia automáticamente mientras ves una breve
+   pantalla de carga y entra directo a tu espacio de trabajo.
+2. Toda la administración local (Stack, Nube, Diagnóstico, Perfiles, Registros,
+   Respaldos y Ajustes) vive dentro de la propia app, en la sección **Motor
+   local** del menú lateral.
 
 ## Comandos
 
 | Comando | Qué hace |
 | --- | --- |
-| `uxideoar-kit panel` | Levanta el panel web y abre el navegador |
+| `uxideoar-kit open` (o `panel`) | Levanta el servicio local, auto-inicia Docker si está detenido y abre Uxideoar en `http://127.0.0.1:3080/app` |
 | `uxideoar-kit doctor` | Comprueba prerequisitos (Docker, puertos, disco) |
 | `uxideoar-kit start` | Inicia el stack de Uxideoar |
 | `uxideoar-kit stop` | Detiene el stack (los datos se conservan) |

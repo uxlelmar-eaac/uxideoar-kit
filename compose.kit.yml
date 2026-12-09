@@ -88,7 +88,8 @@ services:
         max-file: '5'
 
   # ── UI del producto (Next.js standalone) ────────────────────────────────────
-  # Única puerta del navegador hacia el stack: 127.0.0.1:<KIT_UI_PORT>.
+  # Puerto interno (3082): el gateway local del Kit en 127.0.0.1:<KIT_UI_PORT>
+  # (3080) reenvía el tráfico aquí y atiende /api/kit/* + pantalla de arranque.
   frontend:
     image: ${KIT_REGISTRY:-ghcr.io/uxlelmar-eaac}/uxideoar-frontend:${KIT_VERSION:-0.1.0}
     container_name: uxideoar-kit-frontend
@@ -99,7 +100,7 @@ services:
     security_opt:
       - no-new-privileges:true
     ports:
-      - '${KIT_BIND_HOST:-127.0.0.1}:${KIT_UI_PORT:-3080}:3005'
+      - '127.0.0.1:${KIT_FRONTEND_INTERNAL_PORT:-3082}:3005'
     environment:
       - PORT=3005
       - HOSTNAME=0.0.0.0

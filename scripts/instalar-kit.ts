@@ -33,13 +33,6 @@ import path from 'node:path';
 
 const ROOT = path.resolve(__dirname, '..');
 const BACKEND_CLI = path.join(ROOT, 'uxideoar-kit-backend', 'dist', 'cli.js');
-const FRONTEND_SERVER = path.join(
-  ROOT,
-  'uxideoar-kit-frontend',
-  '.next',
-  'standalone',
-  'server.js',
-);
 const BIN_DIR_POSIX = path.join(os.homedir(), '.local', 'bin');
 
 /** Directorio de datos del Kit (misma regla que `kit-paths.ts`). */
@@ -104,8 +97,8 @@ const main = async (): Promise<void> => {
   );
   console.log('No toca nada más: los datos del producto nacen al arrancar.\n');
 
-  if (!existsSync(BACKEND_CLI) || !existsSync(FRONTEND_SERVER)) {
-    console.log('Compilando backend y frontend del Kit ...');
+  if (!existsSync(BACKEND_CLI)) {
+    console.log('Compilando servicio local del Kit ...');
     const code = await run('pnpm', ['build']);
     if (code !== 0) {
       console.error('El build falló; revisa los errores de arriba.');
@@ -153,9 +146,9 @@ const main = async (): Promise<void> => {
     }
   }
 
-  console.log('\nListo. Siguientes pasos:');
-  console.log('  1. uxideoar-kit panel   # abre el panel web (127.0.0.1:3081)');
-  console.log('  2. Pulsa "Iniciar Uxideoar" y guarda las credenciales del ROOT');
+  console.log('\nListo. Siguiente paso:');
+  console.log('  uxideoar-kit open   # auto-inicia Docker y abre Uxideoar en http://127.0.0.1:3080/app');
+  console.log('  (La configuración del stack vive dentro de la app, en la sección "Motor local".)');
 };
 
 main().catch((error: unknown) => {

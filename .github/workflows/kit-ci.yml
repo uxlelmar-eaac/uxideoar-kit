@@ -33,11 +33,8 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-      - name: Lint (backend + frontend)
+      - name: Lint (backend)
         run: pnpm lint
-
-      - name: Lint CSS (frontend)
-        run: pnpm lint:css
 
       - name: Format check
         run: pnpm format:check

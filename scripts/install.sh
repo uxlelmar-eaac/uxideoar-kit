@@ -345,8 +345,9 @@ main() {
   fi
   echo
   echo "Siguiente paso:"
-  echo "  uxideoar-kit panel"
-  echo "  # abre http://127.0.0.1:3081 — Iniciar Uxideoar y guarda las credenciales ROOT"
+  echo "  uxideoar-kit open"
+  echo "  # auto-inicia Docker y abre Uxideoar directo en http://127.0.0.1:3080/app"
+  echo "  # la configuración del stack vive dentro de la app (sección Motor local)"
 }
 
 main

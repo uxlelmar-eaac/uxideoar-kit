@@ -1,7 +1,7 @@
 # Versión del Kit
 
 ```yaml
-version: 0.2.0
+version: 0.3.0
 fecha: 2026-12-09
 ```
 
@@ -10,6 +10,12 @@ y la documenta el CHANGELOG). Las imágenes Docker del producto usan esta
 misma versión como etiqueta (`KIT_VERSION`).
 
 ## Historial
+
+- `0.3.0` — Experiencia unificada en una sola URL (`http://127.0.0.1:3080/app`):
+  gateway local en el host con auto-inicio del stack Docker, pantalla mínima de
+  arranque/recuperación, eliminación del panel independiente en `:3081` e
+  integración de las 7 pestañas de configuración dentro de la propia app en la
+  sección **Motor local**.
 
 - `0.2.0` — Copias locales del producto sin login local, volumen único
   `/data/media`, detección de hardware, caché SHA-256, vínculo con la nube

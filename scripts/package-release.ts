@@ -92,8 +92,6 @@ const rewriteAbsoluteSymlinks = async (
 const ROOT = path.resolve(__dirname, '..');
 const RELEASE_DIR = path.join(ROOT, 'release');
 const STAGE_DIR = path.join(RELEASE_DIR, 'stage');
-const BACKEND_PKG = path.join(ROOT, 'uxideoar-kit-backend');
-const FRONTEND_PKG = path.join(ROOT, 'uxideoar-kit-frontend');
 const EMBED_NODE_VERSION = 'v24.19.0';
 
 interface Target {
@@ -250,35 +248,8 @@ const packageTarget = async (
   );
   await rm(path.join(backendDir, 'src'), { recursive: true, force: true });
 
-  // 2. Frontend: standalone + static + public.
-  // En monorepo pnpm el standalone anida `uxideoar-kit-frontend/server.js` y
-  // puede dejar symlinks ABSOLUTOS al path del builder: se reescriben a
-  // relativos. No usar `dereference` (rompe la resolución de deps de Next).
-  console.log(`[${pkgName}] Empaquetando frontend (standalone) ...`);
-  const standalone = path.join(FRONTEND_PKG, '.next', 'standalone');
-  if (!(await exists(standalone))) {
-    throw new Error('Falta el build del frontend: ejecuta `pnpm build` primero.');
-  }
-  const frontendDir = path.join(pkgDir, 'frontend');
-  await cp(standalone, frontendDir, { recursive: true });
-  const rewritten = await rewriteAbsoluteSymlinks(frontendDir, standalone);
-  if (rewritten > 0) {
-    console.log(`[${pkgName}] Symlinks absolutos reescritos: ${rewritten}`);
-  }
-  const nestedApp = path.join(frontendDir, 'uxideoar-kit-frontend');
-  const appRoot = (await exists(path.join(nestedApp, 'server.js')))
-    ? nestedApp
-    : frontendDir;
-  await mkdir(path.join(appRoot, '.next'), { recursive: true });
-  await cp(path.join(FRONTEND_PKG, '.next', 'static'), path.join(appRoot, '.next', 'static'), {
-    recursive: true,
-  });
-  const publicDir = path.join(FRONTEND_PKG, 'public');
-  if (await exists(publicDir)) {
-    await cp(publicDir, path.join(appRoot, 'public'), { recursive: true });
-  }
-
-  // 3. Compose, plantilla de entorno, docs y launcher.
+  // 2. Compose, plantilla de entorno, docs y launcher (la UI de Motor local
+  // vive integrada dentro de la propia app del producto en Docker).
   await cp(path.join(ROOT, 'compose.kit.yml'), path.join(pkgDir, 'compose.kit.yml'));
   await cp(path.join(ROOT, '.env.kit.example'), path.join(pkgDir, '.env.kit.example'));
   await cp(path.join(ROOT, 'README.md'), path.join(pkgDir, 'README.md'));

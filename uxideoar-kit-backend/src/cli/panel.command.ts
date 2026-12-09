@@ -1,18 +1,21 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { productAppUrl } from '../common/domain/product-app-url';
+import { readKitConfig } from '../common/config/kit-config.store';
 import { openInBrowser } from '../common/infrastructure/browser-open.adapter';
 import {
   getSessionToken,
   clearSessionToken,
 } from '../common/security/kit-session-token';
+import { startKitGateway } from '../gateway/kit-gateway.server';
 
 /**
- * `uxideoar-kit panel`: API de control (:4080) + UI de configuración local
- * (:3081). Si el stack ya corre, el navegador abre la app del producto
- * (`/app`); si no, abre la configuración local para iniciar el stack.
- * El token `X-Kit-Token` solo lo inyecta el BFF server-side.
+ * `uxideoar-kit panel` / `uxideoar-kit open`:
+ * Levanta la API de control (:4080) y el gateway único en
+ * `http://127.0.0.1:<KIT_UI_PORT>` (3080). Si el stack de Docker está
+ * detenido, lo auto-arranca en segundo plano mientras el navegador muestra una
+ * pantalla breve de carga y entra directo a `/app` en cuanto está listo.
+ * El token `X-Kit-Token` solo lo inyecta el gateway server-side en `/api/kit/*`.
  */
 
 const envPort = (name: string, fallback: number): number => {
@@ -28,10 +31,7 @@ interface ChildSpec {
   readonly port: number;
 }
 
-// Este archivo vive en `src/cli/` (dev) o `dist/cli/` (compilado).
-// Dos niveles arriba = raíz del paquete backend (node_modules, package.json).
 const packageRoot = path.resolve(__dirname, '..', '..');
-const kitRoot = path.resolve(packageRoot, '..');
 
 /** Resuelve el modo de ejecución: compilado (dist/main.js) o desarrollo (tsx). */
 const backendSpec = (): ChildSpec => {
@@ -46,7 +46,6 @@ const backendSpec = (): ChildSpec => {
       port,
     };
   }
-  // Compilado: dist/cli/panel.command.js → dist/main.js (un nivel arriba).
   const compiledEntry = path.join(__dirname, '..', 'main.js');
   if (existsSync(compiledEntry)) {
     return {
@@ -57,7 +56,6 @@ const backendSpec = (): ChildSpec => {
       port,
     };
   }
-  // Desarrollo: `node node_modules/tsx/dist/cli.mjs src/main.ts`.
   const tsxCli = path.join(
     packageRoot,
     'node_modules',
@@ -81,126 +79,158 @@ const backendSpec = (): ChildSpec => {
   process.exit(1);
 };
 
-const frontendSpec = (): ChildSpec | null => {
-  const port = envPort('KIT_PANEL_PORT', 3081);
-  const candidates = [
-    process.env.UXIDEOAR_KIT_FRONTEND_SERVER,
-    // Paquete release (Next standalone en monorepo pnpm):
-    //   <kit>/frontend/uxideoar-kit-frontend/server.js
-    path.join(kitRoot, 'frontend', 'uxideoar-kit-frontend', 'server.js'),
-    // Variante aplanada (por si el empaquetado reubica server.js).
-    path.join(kitRoot, 'frontend', 'server.js'),
-    // Desarrollo en el monorepo (hermano de uxideoar-kit-backend).
-    path.join(
-      kitRoot,
-      'uxideoar-kit-frontend',
-      '.next',
-      'standalone',
-      'uxideoar-kit-frontend',
-      'server.js',
-    ),
-    path.join(
-      kitRoot,
-      'uxideoar-kit-frontend',
-      '.next',
-      'standalone',
-      'server.js',
-    ),
-  ].filter((candidate): candidate is string => Boolean(candidate));
-  const server = candidates.find(candidate => existsSync(candidate));
-  if (!server) return null;
-  return {
-    label: 'Panel web',
-    command: process.execPath,
-    args: [server],
-    cwd: path.dirname(server),
-    port,
-  };
-};
-
 export const runPanel = async (options: { noOpen: boolean }): Promise<void> => {
   const sessionToken = await getSessionToken();
+  const config = await readKitConfig();
+  const apiPort = envPort('KIT_API_PORT', 4080);
+  const publicPort = envPort('KIT_UI_PORT', config.uiPort || 3080);
+  const frontendInternalPort = envPort('KIT_FRONTEND_INTERNAL_PORT', 3082);
+  const bindHost = process.env.KIT_BIND_HOST || config.bindHost || '127.0.0.1';
+
   const children: ChildProcess[] = [];
   let shuttingDown = false;
 
-  const startChild = (spec: ChildSpec): ChildProcess => {
-    console.log(`Iniciando ${spec.label} en 127.0.0.1:${spec.port} ...`);
-    const child = spawn(spec.command, [...spec.args], {
-      shell: false,
-      stdio: 'inherit',
-      env: {
-        ...process.env,
-        KIT_SESSION_TOKEN: sessionToken,
-        KIT_API_PORT: String(envPort('KIT_API_PORT', 4080)),
-        PORT: String(spec.port),
-        HOSTNAME: '127.0.0.1',
-      },
-      cwd: spec.cwd,
-    });
-    child.on('exit', code => {
-      if (code !== null && code !== 0 && !shuttingDown) {
-        console.error(`${spec.label} terminó con código ${code}.`);
-      }
-    });
-    return child;
-  };
+  const spec = backendSpec();
+  console.log(`Iniciando ${spec.label} en 127.0.0.1:${spec.port} ...`);
+  const backendChild = spawn(spec.command, [...spec.args], {
+    shell: false,
+    stdio: 'inherit',
+    env: {
+      ...process.env,
+      KIT_SESSION_TOKEN: sessionToken,
+      KIT_API_PORT: String(apiPort),
+      KIT_UI_PORT: String(publicPort),
+      KIT_FRONTEND_INTERNAL_PORT: String(frontendInternalPort),
+      PORT: String(spec.port),
+      HOSTNAME: '127.0.0.1',
+    },
+    cwd: spec.cwd,
+  });
+  backendChild.on('exit', code => {
+    if (code !== null && code !== 0 && !shuttingDown) {
+      console.error(`${spec.label} terminó con código ${code}.`);
+    }
+  });
+  children.push(backendChild);
+
+  await waitForBackendHealth(apiPort, 15_000);
+
+  const gateway = await startKitGateway({
+    bindHost,
+    publicPort,
+    frontendInternalPort,
+    apiPort,
+    sessionToken,
+  });
 
   const shutdown = (signal: NodeJS.Signals): void => {
     if (shuttingDown) return;
     shuttingDown = true;
-    console.log(`\nCerrando el panel (${signal}) ...`);
+    console.log(`\nCerrando Uxideoar Kit (${signal}) ...`);
     for (const child of children) {
       if (!child.killed) child.kill('SIGTERM');
     }
-    void clearSessionToken().finally(() => process.exit(0));
+    void gateway
+      .close()
+      .catch(() => undefined)
+      .finally(() => {
+        void clearSessionToken().finally(() => process.exit(0));
+      });
   };
   process.on('SIGINT', () => shutdown('SIGINT'));
   process.on('SIGTERM', () => shutdown('SIGTERM'));
 
-  children.push(startChild(backendSpec()));
+  const appUrl = `http://${bindHost === '0.0.0.0' ? '127.0.0.1' : bindHost}:${publicPort}/app`;
+  console.log(`\nUxideoar disponible en: ${appUrl}`);
+  console.log(
+    'La configuración del motor local vive dentro de la app (sección "Motor local").',
+  );
+  console.log('Pulsa Ctrl+C para cerrar el servicio local.');
 
-  const frontend = frontendSpec();
-  if (!frontend) {
-    console.error(
-      'No se encontró el panel web (uxideoar-kit-frontend). Compílalo con `pnpm build` o instala el paquete completo.',
-    );
-    for (const child of children) child.kill('SIGTERM');
-    process.exit(1);
-  }
-  children.push(startChild(frontend));
+  // Auto-arrancar el stack en segundo plano si aún no está corriendo.
+  void ensureStackStarted(apiPort, sessionToken, (state, error) => {
+    gateway.setAutoStartState(state, error);
+  });
 
-  const configUrl = `http://127.0.0.1:${frontend.port}`;
-  console.log(`\nConfiguración local del Kit: ${configUrl}`);
-  console.log('Pulsa Ctrl+C para cerrar la configuración local y la API.');
   if (!options.noOpen) {
-    await waitMs(1500);
-    const openUrl = await resolveBrowserEntryUrl(sessionToken, configUrl);
-    console.log(`Abriendo: ${openUrl}`);
-    await openInBrowser(openUrl);
+    console.log(`Abriendo: ${appUrl}`);
+    await openInBrowser(appUrl);
   }
 };
 
-/** Preferir la app del producto; si el stack está abajo, la config local. */
-const resolveBrowserEntryUrl = async (
-  sessionToken: string,
-  configUrl: string,
-): Promise<string> => {
-  const apiPort = envPort('KIT_API_PORT', 4080);
-  const configStay = `${configUrl.replace(/\/$/, '')}/?stay=1`;
-  try {
-    const response = await fetch(`http://127.0.0.1:${apiPort}/status`, {
-      headers: { 'x-kit-token': sessionToken },
-    });
-    if (!response.ok) return configStay;
-    const status = (await response.json()) as {
-      running?: boolean;
-      uiUrl?: string;
-    };
-    if (status.running) return productAppUrl(status.uiUrl);
-  } catch {
-    // API aún arrancando: cae a configuración local.
+const waitForBackendHealth = async (
+  apiPort: number,
+  timeoutMs: number,
+): Promise<void> => {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    try {
+      const res = await fetch(`http://127.0.0.1:${apiPort}/health`, {
+        signal: AbortSignal.timeout(1000),
+      });
+      if (res.ok) return;
+    } catch {
+      // Aún levantando NestJS.
+    }
+    await waitMs(250);
   }
-  return configStay;
+};
+
+const ensureStackStarted = async (
+  apiPort: number,
+  sessionToken: string,
+  onState: (
+    state: 'idle' | 'starting' | 'ready' | 'error',
+    error?: string | null,
+  ) => void,
+): Promise<void> => {
+  try {
+    const statusRes = await fetch(`http://127.0.0.1:${apiPort}/status`, {
+      headers: { 'x-kit-token': sessionToken },
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (statusRes.ok) {
+      const status = (await statusRes.json()) as { running?: boolean };
+      if (status.running) {
+        onState('ready', null);
+        return;
+      }
+    }
+  } catch {
+    // Continuar con intento de inicio.
+  }
+
+  onState('starting', null);
+  console.log(
+    'Stack detenido: iniciando contenedores de Uxideoar automáticamente...',
+  );
+  try {
+    const startRes = await fetch(`http://127.0.0.1:${apiPort}/stack/start`, {
+      method: 'POST',
+      headers: {
+        'x-kit-token': sessionToken,
+        'content-type': 'application/json',
+      },
+      body: '{}',
+    });
+    if (!startRes.ok) {
+      const body = (await startRes.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      const message =
+        body.error || `No se pudo iniciar el stack (HTTP ${startRes.status}).`;
+      console.error(`Auto-inicio falló: ${message}`);
+      onState('error', message);
+      return;
+    }
+    console.log('Stack de Uxideoar iniciado correctamente.');
+    onState('ready', null);
+  } catch (err) {
+    const message =
+      err instanceof Error ? err.message : 'Error al iniciar el stack.';
+    console.error(`Auto-inicio falló: ${message}`);
+    onState('error', message);
+  }
 };
 
 const waitMs = (ms: number): Promise<void> =>

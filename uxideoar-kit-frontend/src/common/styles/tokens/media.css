@@ -1,8 +1,0 @@
-/* ═══════════════════════════════════════════════════════════════════════════
- * BREAKPOINTS del panel del Kit — fuente única de las media queries.
- * Inyectado por @csstools/postcss-global-data (ver postcss.config.mjs).
- * ═══════════════════════════════════════════════════════════════════════════ */
-
-@custom-media --md (min-width: 768px);
-@custom-media --lg (min-width: 1024px);
-@custom-media --below-md (max-width: 767px);

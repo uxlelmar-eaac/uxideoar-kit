@@ -7,12 +7,14 @@ import {
   HiChartPie,
   HiCpuChip,
   HiPhoto,
+  HiServerStack,
   HiShieldCheck,
   HiSquares2X2,
   HiTrash,
   HiUserCircle,
   HiWrenchScrewdriver,
 } from 'react-icons/hi2';
+import { isKitLocalMode } from '@/common/core/access/kitLocalMode';
 import { getPanelsForRole } from '@/common/core/access/panelPermissions';
 import type { Client } from '@/modules/auth/types/client.types';
 import navStyles from '../styles/SidebarClient.nav.module.css';
@@ -111,6 +113,19 @@ export function buildSidebarLinks(
       description: 'Conecta tus proveedores de IA',
       group: 'producto',
     });
+    if (isKitLocalMode()) {
+      links.push({
+        label: 'Motor local',
+        href: '/app/motor-local',
+        icon: <HiServerStack size={20} />,
+        type: 'navigation',
+        order: 4,
+        category: 'principal',
+        description:
+          'Stack Docker, nube, diagnóstico, perfiles, registros y respaldos',
+        group: 'plataforma',
+      });
+    }
   }
   const role = typeof client?.role === 'string' ? client.role.trim().toUpperCase() : '';
   const isRootPanel = appRoutes.base === '/root';

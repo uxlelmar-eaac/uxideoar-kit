@@ -37,7 +37,11 @@ export class ResetDataUseCase {
       const env = await readKitEnvRecord();
       const postgresUser = env?.POSTGRES_USER ?? 'uxideoar';
       const postgresDb = env?.POSTGRES_DB ?? 'uxideoar';
-      const uiPort = Number(env?.KIT_UI_PORT ?? '3080');
+      const uiPort = Number(
+        env?.KIT_FRONTEND_INTERNAL_PORT ??
+          process.env.KIT_FRONTEND_INTERNAL_PORT ??
+          '3082',
+      );
 
       const stop = await this.docker.compose(
         ['stop', 'backend', 'worker', 'frontend'],

@@ -1,6 +1,6 @@
 {
   "name": "uxideoar-kit-backend",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "API local de control y CLI del Uxideoar Kit (NestJS 11 + TypeScript estricto).",
   "packageManager": "pnpm@12.4.2",

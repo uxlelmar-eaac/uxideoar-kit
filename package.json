@@ -1,6 +1,6 @@
 {
   "name": "uxideoar-kit",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Uxideoar Kit: instalador local y panel de control multiplataforma (Windows, Linux, macOS) para Uxideoar.",
   "packageManager": "pnpm@12.4.2",
@@ -9,11 +9,9 @@
   },
   "scripts": {
     "dev:backend": "pnpm --filter uxideoar-kit-backend dev",
-    "dev:frontend": "pnpm --filter uxideoar-kit-frontend dev",
     "build": "pnpm -r build",
     "typecheck": "pnpm -r typecheck",
     "lint": "pnpm -r lint",
-    "lint:css": "pnpm --filter uxideoar-kit-frontend lint:css",
     "format:check": "pnpm -r format:check",
     "test": "pnpm -r test",
     "kit:cli": "pnpm --filter uxideoar-kit-backend cli",

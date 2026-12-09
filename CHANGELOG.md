@@ -4,6 +4,16 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) ·
 Versionado: [SemVer](https://semver.org/lang/es/). Fuente de la versión:
 [VERSION.md](VERSION.md).
 
+## [0.3.0] — 2026-12-09
+
+### Añadido
+- Gateway HTTP unificado en `127.0.0.1:3080` (`KIT_UI_PORT`) que sirve directamente la app de Uxideoar (`/app`), atiende `/api/kit/*` inyectando `X-Kit-Token` server-side y muestra una pantalla mínima de arranque/recuperación solo mientras Docker inicia o si está detenido.
+- Auto-arranque automático del stack Docker al ejecutar `uxideoar-kit open` (o `uxideoar-kit panel`).
+- Sección **Motor local** (`/app/motor-local`) integrada en el menú lateral de la app local con las 7 sub-pestañas (Stack, Nube, Diagnóstico, Perfiles, Registros SSE, Respaldos y Ajustes).
+
+### Eliminado
+- Panel independiente `uxideoar-kit-frontend` en el puerto `:3081` y su empaquetado standalone separado.
+
 ## [0.2.0] — 2026-12-09
 
 ### Añadido

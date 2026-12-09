@@ -22,6 +22,7 @@ const envPort = (name: string, fallback: number): number => {
 
 async function bootstrap(): Promise<void> {
   const apiPort = envPort('KIT_API_PORT', 4080);
+  const uiPort = envPort('KIT_UI_PORT', 3080);
   const panelPort = envPort('KIT_PANEL_PORT', 3081);
 
   // El token de sesión se materializa ANTES de aceptar peticiones: si no hay
@@ -44,9 +45,14 @@ async function bootstrap(): Promise<void> {
     }),
   );
 
-  // CORS: solo los orígenes del panel local del Kit.
+  // CORS: solo los orígenes locales del Kit.
   app.enableCors({
-    origin: [`http://127.0.0.1:${panelPort}`, `http://localhost:${panelPort}`],
+    origin: [
+      `http://127.0.0.1:${uiPort}`,
+      `http://localhost:${uiPort}`,
+      `http://127.0.0.1:${panelPort}`,
+      `http://localhost:${panelPort}`,
+    ],
     credentials: false,
   });
 

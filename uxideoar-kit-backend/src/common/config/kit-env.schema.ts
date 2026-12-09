@@ -21,6 +21,7 @@ export const kitEnvSchema = z.object({
   KIT_VERSION: optionalString,
   KIT_REGISTRY: optionalString,
   KIT_UI_PORT: optionalPort,
+  KIT_FRONTEND_INTERNAL_PORT: optionalPort,
   KIT_BIND_HOST: optionalString,
   KIT_API_PORT: optionalPort,
   KIT_PANEL_PORT: optionalPort,

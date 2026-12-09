@@ -32,7 +32,7 @@ program
   .description(
     'Uxideoar Kit: instala y controla Uxideoar en tu equipo con Docker.',
   )
-  .version('0.1.0');
+  .version('0.3.0');
 
 interface CliDeps {
   docker: DockerCliPort;
@@ -82,8 +82,9 @@ const main = async (): Promise<void> => {
 
   program
     .command('panel')
+    .alias('open')
     .description(
-      'Levanta la API y la configuración local; abre Uxideoar (/app) si el stack está activo.',
+      'Levanta el servicio local, auto-inicia Uxideoar si está detenido y abre la app (/app).',
     )
     .option('--no-open', 'No abrir el navegador automáticamente')
     .action(async (options: { open: boolean }) => {

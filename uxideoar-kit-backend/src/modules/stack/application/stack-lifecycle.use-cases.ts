@@ -148,12 +148,19 @@ export class StackLifecycleUseCases {
   async status(): Promise<StackStatusDto> {
     const config = await readKitConfig();
     const { containers, running } = await this.statusReader.readComposeStatus();
+    const internalPort = Number(
+      process.env.KIT_FRONTEND_INTERNAL_PORT ?? '3082',
+    );
+    const healthPort =
+      Number.isInteger(internalPort) && internalPort > 0
+        ? internalPort
+        : config.uiPort;
     return {
       running,
       uiUrl: `http://${config.bindHost}:${config.uiPort}`,
       containers: containers.map(pickSummary),
       backendHealth: running
-        ? await this.statusReader.readProductBackendHealth(config.uiPort)
+        ? await this.statusReader.readProductBackendHealth(healthPort)
         : null,
       activeProfiles: config.activeProfiles,
       version: config.version,

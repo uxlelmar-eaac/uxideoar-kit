@@ -69,6 +69,8 @@ export class EnsureKitEnvUseCase {
       KIT_VERSION: process.env.KIT_VERSION ?? '0.1.0',
       KIT_REGISTRY: 'ghcr.io/uxlelmar-eaac',
       KIT_UI_PORT: String(uiPort),
+      KIT_FRONTEND_INTERNAL_PORT:
+        process.env.KIT_FRONTEND_INTERNAL_PORT ?? '3082',
       KIT_BIND_HOST: bindHost,
       KIT_API_PORT: process.env.KIT_API_PORT ?? '4080',
       KIT_PANEL_PORT: process.env.KIT_PANEL_PORT ?? '3081',
@@ -128,6 +130,10 @@ export class EnsureKitEnvUseCase {
     const synced: Record<string, string> = {
       ...existing,
       KIT_UI_PORT: String(uiPort),
+      KIT_FRONTEND_INTERNAL_PORT:
+        process.env.KIT_FRONTEND_INTERNAL_PORT ??
+        existing.KIT_FRONTEND_INTERNAL_PORT ??
+        '3082',
       KIT_BIND_HOST: bindHost,
       PUBLIC_URL: `http://${bindHost}:${uiPort}`,
       FRONTEND_URL: `http://${bindHost}:${uiPort}`,
