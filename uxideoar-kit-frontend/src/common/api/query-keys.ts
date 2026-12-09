@@ -1,6 +1,7 @@
 import { httpClient } from './HttpClient';
 import type {
   BackupSummary,
+  CloudSyncStatus,
   DoctorReport,
   KitConfig,
   ResetResult,
@@ -15,6 +16,21 @@ export const kitApi = {
   doctor: (): Promise<DoctorReport> => httpClient.get<DoctorReport>('/doctor'),
   status: (): Promise<StackStatus> => httpClient.get<StackStatus>('/status'),
   config: (): Promise<KitConfig> => httpClient.get<KitConfig>('/config'),
+  cloudStatus: (): Promise<CloudSyncStatus> =>
+    httpClient.get<CloudSyncStatus>('/cloud/status'),
+  startCloudPairing: (payload: {
+    cloudApiUrl: string;
+    deviceName?: string;
+  }): Promise<{ code: string; expiresAt: string; cloudApiUrl: string }> =>
+    httpClient.post('/cloud/pair/start', payload),
+  exchangeCloudPairing: (payload: {
+    cloudApiUrl: string;
+    code: string;
+  }): Promise<{ status: 'pending' | 'approved'; deviceId?: string }> =>
+    httpClient.post('/cloud/pair/exchange', payload),
+  unlinkCloud: (): Promise<{ ok: true }> => httpClient.post('/cloud/unlink'),
+  syncCloudCapabilities: (): Promise<{ ok: true; tier: string }> =>
+    httpClient.post('/cloud/sync-capabilities'),
   updateConfig: (patch: {
     uiPort?: number;
     bindHost?: string;

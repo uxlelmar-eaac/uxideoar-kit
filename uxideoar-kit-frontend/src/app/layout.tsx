@@ -8,6 +8,7 @@ import './globals.css';
 /** Panel del Kit = solo configuración local (la app vive en :3080/app). */
 const NAV_ITEMS: readonly TabItem[] = [
   { href: '/?stay=1', label: 'Stack' },
+  { href: '/cloud', label: 'Nube' },
   { href: '/doctor', label: 'Diagnóstico' },
   { href: '/profiles', label: 'Perfiles' },
   { href: '/logs', label: 'Registros' },

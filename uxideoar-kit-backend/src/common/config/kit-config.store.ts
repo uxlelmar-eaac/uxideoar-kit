@@ -16,6 +16,10 @@ export const kitConfigSchema = z.object({
   activeProfiles: z.array(z.string()).default([]),
   localBuild: z.boolean().default(false),
   version: z.string().default('0.1.0'),
+  kitMode: z.enum(['cloud-agent', 'standalone']).default('cloud-agent'),
+  cloudApiUrl: z.string().default(''),
+  outputDir: z.string().default(''),
+  cacheMaxGb: z.coerce.number().min(1).max(200).default(5),
 });
 
 export type KitConfig = z.infer<typeof kitConfigSchema>;
@@ -26,6 +30,10 @@ export const DEFAULT_KIT_CONFIG: KitConfig = {
   activeProfiles: [],
   localBuild: false,
   version: '0.1.0',
+  kitMode: 'cloud-agent',
+  cloudApiUrl: '',
+  outputDir: '',
+  cacheMaxGb: 5,
 };
 
 /** Lee `kit.config.json`; si falta o está corrupto devuelve el default. */

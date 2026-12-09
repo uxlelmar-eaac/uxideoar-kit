@@ -1,6 +1,7 @@
 import {
   evaluateComposeVersion,
   evaluateDiskSpace,
+  evaluateHardwareTier,
   evaluateHostArch,
   isDoctorReady,
   parseComposeVersion,
@@ -96,6 +97,64 @@ describe('doctor-rules', () => {
       expect(isDoctorReady([check('ok', true), check('error', true)])).toBe(
         false,
       );
+    });
+  });
+
+  describe('evaluateHardwareTier', () => {
+    it('asigna basic a equipos con poca RAM o pocos núcleos', () => {
+      const hw = evaluateHardwareTier({
+        cpuCores: 2,
+        ramGb: 4,
+        diskFreeGb: 20,
+        arch: 'x64',
+        platform: 'win32',
+        hasNvidiaGpu: false,
+      });
+      expect(hw.tier).toBe('basic');
+      expect(hw.recommendedProfiles).toEqual(['worker']);
+      expect(hw.ffmpegPreset).toBe('veryfast');
+    });
+
+    it('asigna standard a equipos de 8 GB y 4 núcleos', () => {
+      const hw = evaluateHardwareTier({
+        cpuCores: 4,
+        ramGb: 8,
+        diskFreeGb: 25,
+        arch: 'x64',
+        platform: 'linux',
+        hasNvidiaGpu: false,
+      });
+      expect(hw.tier).toBe('standard');
+      expect(hw.recommendedProfiles).toEqual(['worker', 'motion', 'manim']);
+    });
+
+    it('asigna pro y videotoolbox en Apple Silicon de 16 GB', () => {
+      const hw = evaluateHardwareTier({
+        cpuCores: 8,
+        ramGb: 16,
+        diskFreeGb: 50,
+        arch: 'arm64',
+        platform: 'darwin',
+        hasNvidiaGpu: false,
+      });
+      expect(hw.tier).toBe('pro');
+      expect(hw.gpuVendor).toBe('apple');
+      expect(hw.ffmpegEncoder).toBe('h264_videotoolbox');
+      expect(hw.recommendedProfiles).not.toContain('motion');
+    });
+
+    it('asigna gpu y nvenc en Linux con NVIDIA', () => {
+      const hw = evaluateHardwareTier({
+        cpuCores: 12,
+        ramGb: 32,
+        diskFreeGb: 100,
+        arch: 'x64',
+        platform: 'linux',
+        hasNvidiaGpu: true,
+      });
+      expect(hw.tier).toBe('gpu');
+      expect(hw.ffmpegEncoder).toBe('h264_nvenc');
+      expect(hw.recommendedProfiles).toContain('gpu');
     });
   });
 });

@@ -1,21 +1,27 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { cpus, totalmem } from 'node:os';
 import {
   readKitConfig,
   readKitEnvRecord,
 } from '../../../common/config/kit-config.store';
 import { parseKitEnv } from '../../../common/config/kit-env.schema';
-import { kitEnvFile } from '../../../common/config/kit-paths';
+import { kitEnvFile, kitHome } from '../../../common/config/kit-paths';
 import {
   DOCKER_CLI_PORT,
   type DockerCliPort,
 } from '../../../common/infrastructure/docker-cli.port';
 import { freeDiskBytes } from '../../../common/infrastructure/disk-probe.adapter';
 import { isPortFree } from '../../../common/infrastructure/port-probe.adapter';
-import type { DoctorCheckDto, DoctorReportDto } from '../contracts/doctor.dto';
+import type {
+  DoctorCheckDto,
+  DoctorReportDto,
+  HardwareProfileDto,
+} from '../contracts/doctor.dto';
 import {
   doctorCheck,
   evaluateComposeVersion,
   evaluateDiskSpace,
+  evaluateHardwareTier,
   evaluateHostArch,
   isDoctorReady,
 } from '../domain/doctor-rules';
@@ -33,11 +39,34 @@ export class RunDoctorUseCase {
 
   async execute(): Promise<DoctorReportDto> {
     const checks = await this.collectChecks();
+    const hardware = await this.probeHardware(checks);
     return {
       ready: isDoctorReady(checks),
       checks,
+      hardware,
       checkedAt: new Date().toISOString(),
     };
+  }
+
+  private async probeHardware(
+    checks: readonly DoctorCheckDto[],
+  ): Promise<HardwareProfileDto> {
+    const freeBytes = await freeDiskBytes(kitHome()).catch(() => -1);
+    const diskFreeGb = freeBytes > 0 ? freeBytes / 1024 ** 3 : 0;
+    const gpuCheck = checks.find(c => c.id === 'gpu_nvidia');
+    const hasNvidiaGpu =
+      gpuCheck?.status === 'ok' ||
+      (process.platform === 'linux' &&
+        (gpuCheck?.detail ?? '').toLowerCase().includes('disponible'));
+
+    return evaluateHardwareTier({
+      cpuCores: cpus().length,
+      ramGb: totalmem() / 1024 ** 3,
+      diskFreeGb,
+      arch: process.arch,
+      platform: process.platform,
+      hasNvidiaGpu,
+    });
   }
 
   private async collectChecks(): Promise<DoctorCheckDto[]> {

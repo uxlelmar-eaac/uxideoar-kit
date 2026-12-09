@@ -11,10 +11,38 @@ export interface DoctorCheck {
   readonly remediation?: string;
 }
 
+export type HardwareTier = 'basic' | 'standard' | 'pro' | 'gpu';
+
+export interface HardwareProfile {
+  readonly tier: HardwareTier;
+  readonly cpuCores: number;
+  readonly ramGb: number;
+  readonly diskFreeGb: number;
+  readonly gpuVendor: 'nvidia' | 'apple' | 'none';
+  readonly recommendedProfiles: readonly string[];
+  readonly ffmpegPreset: 'veryfast' | 'fast' | 'medium';
+  readonly ffmpegEncoder: 'libx264' | 'h264_nvenc' | 'h264_videotoolbox';
+  readonly concurrency: 1 | 2;
+  readonly summary: string;
+}
+
 export interface DoctorReport {
   readonly ready: boolean;
   readonly checks: readonly DoctorCheck[];
+  readonly hardware?: HardwareProfile;
   readonly checkedAt: string;
+}
+
+export interface CloudSyncStatus {
+  readonly linked: boolean;
+  readonly cloudApiUrl: string;
+  readonly deviceId: string | null;
+  readonly connected: boolean;
+  readonly activeJobId: string | null;
+  readonly lastSyncAt: string | null;
+  readonly outputDir: string;
+  readonly kitMode: 'cloud-agent' | 'standalone';
+  readonly lastError: string | null;
 }
 
 export interface ContainerSummary {

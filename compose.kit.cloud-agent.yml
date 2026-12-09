@@ -1,0 +1,154 @@
+# Uxideoar Kit — Modo Agente de Render en la Nube (`cloud-agent`).
+#
+# A diferencia de `compose.kit.yml` (modo standalone), este stack NO levanta
+# PostgreSQL ni un frontend duplicado: la edición vive en la nube y aquí solo
+# corren el motor de render (`worker` con ffmpeg + edge-tts) y los sidecars
+# compatibles con el hardware detectado en esta computadora.
+#
+# Uso:
+#   docker compose -f compose.kit.cloud-agent.yml [--profile motion ...] up -d
+
+name: uxideoar-kit-agent
+
+networks:
+  kit-agent-net:
+    driver: bridge
+    name: uxideoar-kit-agent-net
+
+services:
+  # ── Motor principal de render (ffmpeg + edge-tts) ───────────────────────────
+  worker:
+    image: ${KIT_REGISTRY:-ghcr.io/uxlelmar-eaac}/uxideoar-backend:${KIT_VERSION:-0.2.0}-worker
+    container_name: uxideoar-kit-render-worker
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - ${KIT_CACHE_DIR:-~/.uxideoar-kit/cache}:/data/cache:ro
+      - ${KIT_JOBS_DIR:-~/.uxideoar-kit/jobs}:/data/jobs
+      - ${KIT_OUTPUT_DIR:-~/Videos/Uxideoar}:/data/output
+    env_file:
+      - path: ${KIT_ENV_FILE:-.env}
+        required: true
+    environment:
+      - NODE_ENV=production
+      - RENDER_EXECUTION_MODE=local
+      - RENDER_WORKER_ENABLED=true
+      - RUN_MIGRATIONS=false
+      - FFMPEG_PRESET=${KIT_FFMPEG_PRESET:-fast}
+      - FFMPEG_ENCODER=${KIT_FFMPEG_ENCODER:-libx264}
+      - RENDER_CONCURRENCY=${KIT_RENDER_CONCURRENCY:-1}
+      - RENDER_OUTPUT_DIR=/data/output
+      - RENDER_CACHE_DIR=/data/cache
+    networks:
+      - kit-agent-net
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '5'
+
+  # ── Sidecars opcionales (activados según Hardware Tier en doctor) ───────────
+  motion:
+    profiles: ['motion']
+    platform: linux/amd64
+    image: ${KIT_REGISTRY:-ghcr.io/uxlelmar-eaac}/uxideoar-motion:${KIT_VERSION:-0.2.0}
+    container_name: uxideoar-kit-agent-motion
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp:size=2g
+    environment:
+      - PORT=4100
+      - MOTION_TOKEN=${MOTION_RENDERER_TOKEN:-}
+      - MOTION_CONCURRENCY=${MOTION_RENDER_CONCURRENCY:-2}
+    networks:
+      - kit-agent-net
+
+  manim:
+    profiles: ['manim']
+    image: ${KIT_REGISTRY:-ghcr.io/uxlelmar-eaac}/uxideoar-manim:${KIT_VERSION:-0.2.0}
+    container_name: uxideoar-kit-agent-manim
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=2g
+    environment:
+      - PORT=4200
+      - MANIM_TOKEN=${MANIM_RENDERER_TOKEN:-}
+      - MANIM_CONCURRENCY=${MANIM_RENDER_CONCURRENCY:-2}
+    networks:
+      - kit-agent-net
+
+  voice-clone:
+    profiles: ['voz']
+    image: ${KIT_REGISTRY:-ghcr.io/uxlelmar-eaac}/uxideoar-voice-clone:${KIT_VERSION:-0.2.0}
+    container_name: uxideoar-kit-agent-voice-clone
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=1g
+    volumes:
+      - kit-agent-voice-models:/models
+    environment:
+      - PORT=4400
+      - VOICE_CLONE_TOKEN=${VOICE_CLONE_TOKEN:-}
+      - VOICE_CLONE_CONCURRENCY=1
+    networks:
+      - kit-agent-net
+
+  matte:
+    profiles: ['avatares']
+    image: ${KIT_REGISTRY:-ghcr.io/uxlelmar-eaac}/uxideoar-matte:${KIT_VERSION:-0.2.0}
+    container_name: uxideoar-kit-agent-matte
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    tmpfs:
+      - /tmp:size=512m
+    volumes:
+      - kit-agent-matte-models:/models
+    environment:
+      - PORT=4410
+      - MATTE_TOKEN=${MATTE_TOKEN:-}
+      - MATTE_IDLE_SECONDS=300
+    networks:
+      - kit-agent-net
+
+  gpu:
+    profiles: ['gpu']
+    platform: linux/amd64
+    image: ${KIT_REGISTRY:-ghcr.io/uxlelmar-eaac}/uxideoar-gpu:${KIT_VERSION:-0.2.0}
+    container_name: uxideoar-kit-agent-gpu
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - kit-agent-gpu-models:/models
+    environment:
+      - PORT=4300
+      - GPU_TOKEN=${GPU_WORKER_TOKEN:-}
+      - GPU_VIDEO_MODEL=${GPU_VIDEO_MODEL:-wan2.2-ti2v-5b}
+      - GPU_AVATAR_MODEL=${GPU_AVATAR_MODEL:-infinitetalk}
+      - HF_HOME=/models/hf
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    networks:
+      - kit-agent-net
+
+volumes:
+  kit-agent-voice-models:
+    name: uxideoar-kit-voice-models
+  kit-agent-matte-models:
+    name: uxideoar-kit-matte-models
+  kit-agent-gpu-models:
+    name: uxideoar-kit-gpu-models

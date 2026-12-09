@@ -1,7 +1,9 @@
 import type {
   DoctorCheckDto,
   DoctorCheckStatus,
+  HardwareProfileDto,
 } from '../contracts/doctor.dto';
+import type { KitProfileId } from '../../../common/domain/kit-profiles';
 
 /**
  * Reglas puras de `doctor` (sin I/O, 100% testeables). Cada regla recibe un
@@ -132,3 +134,108 @@ export const evaluateHostArch = (
 
 export const isDoctorReady = (checks: readonly DoctorCheckDto[]): boolean =>
   checks.every(check => !(check.required && check.status === 'error'));
+
+export interface HardwareProbeInput {
+  readonly cpuCores: number;
+  readonly ramGb: number;
+  readonly diskFreeGb: number;
+  readonly arch: string;
+  readonly platform: string;
+  readonly hasNvidiaGpu: boolean;
+}
+
+/**
+ * Clasifica el hardware del host en 4 tiers para recomendar automáticamente
+ * qué perfiles Docker y preset de ffmpeg convienen sin saturar el equipo.
+ */
+export const evaluateHardwareTier = (
+  input: HardwareProbeInput,
+): HardwareProfileDto => {
+  const cpuCores = Math.max(1, Math.floor(input.cpuCores));
+  const ramGb = Math.max(1, Number(input.ramGb.toFixed(1)));
+  const diskFreeGb = Math.max(0, Number(input.diskFreeGb.toFixed(1)));
+  const isAppleSilicon = input.platform === 'darwin' && input.arch === 'arm64';
+  const supportsMotion = input.arch === 'x64' || input.arch === 'amd64';
+
+  if (
+    input.hasNvidiaGpu &&
+    input.platform === 'linux' &&
+    supportsMotion &&
+    ramGb >= 16 &&
+    diskFreeGb >= 35
+  ) {
+    const profiles: KitProfileId[] = [
+      'worker',
+      'motion',
+      'manim',
+      'voz',
+      'avatares',
+      'gpu',
+    ];
+    return {
+      tier: 'gpu',
+      cpuCores,
+      ramGb,
+      diskFreeGb,
+      gpuVendor: 'nvidia',
+      recommendedProfiles: profiles,
+      ffmpegPreset: 'medium',
+      ffmpegEncoder: 'h264_nvenc',
+      concurrency: 2,
+      summary:
+        'Estación GPU (NVIDIA): soporta todos los motores locales, incluido video IA y aceleración NVENC.',
+    };
+  }
+
+  if (ramGb >= 16 && cpuCores >= 6 && diskFreeGb >= 15) {
+    const profiles: KitProfileId[] = supportsMotion
+      ? ['worker', 'motion', 'manim', 'voz', 'avatares']
+      : ['worker', 'manim', 'voz', 'avatares'];
+    return {
+      tier: 'pro',
+      cpuCores,
+      ramGb,
+      diskFreeGb,
+      gpuVendor: isAppleSilicon ? 'apple' : 'none',
+      recommendedProfiles: profiles,
+      ffmpegPreset: 'medium',
+      ffmpegEncoder: isAppleSilicon ? 'h264_videotoolbox' : 'libx264',
+      concurrency: 2,
+      summary:
+        'Equipo Pro (CPU): soporta render paralelo, Manim, clonado de voz y recorte de avatares.',
+    };
+  }
+
+  if (ramGb >= 8 && cpuCores >= 4 && diskFreeGb >= 10) {
+    const profiles: KitProfileId[] = supportsMotion
+      ? ['worker', 'motion', 'manim']
+      : ['worker', 'manim'];
+    return {
+      tier: 'standard',
+      cpuCores,
+      ramGb,
+      diskFreeGb,
+      gpuVendor: isAppleSilicon ? 'apple' : 'none',
+      recommendedProfiles: profiles,
+      ffmpegPreset: 'fast',
+      ffmpegEncoder: isAppleSilicon ? 'h264_videotoolbox' : 'libx264',
+      concurrency: 1,
+      summary:
+        'Equipo Estándar: render fluido con ffmpeg + edge-tts y animaciones ligeras.',
+    };
+  }
+
+  return {
+    tier: 'basic',
+    cpuCores,
+    ramGb,
+    diskFreeGb,
+    gpuVendor: isAppleSilicon ? 'apple' : 'none',
+    recommendedProfiles: ['worker'],
+    ffmpegPreset: 'veryfast',
+    ffmpegEncoder: isAppleSilicon ? 'h264_videotoolbox' : 'libx264',
+    concurrency: 1,
+    summary:
+      'Equipo Básico: solo motor principal (ffmpeg + edge-tts) en modo ligero para no saturar RAM.',
+  };
+};
