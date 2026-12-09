@@ -41,7 +41,7 @@ export function CloudView() {
         ...(cloudUrl.trim() ? { cloudApiUrl: cloudUrl.trim() } : {}),
         ...(deviceName.trim() ? { deviceName: deviceName.trim() } : {}),
       }),
-    onSuccess: (data) => {
+    onSuccess: data => {
       setPendingPair({ code: data.code, connectWebUrl: data.connectWebUrl });
       setNotice(
         `Abrimos Uxideoar Web para autorizar el código ${data.code}. Después pulsa «Confirmar vinculación».`,
@@ -58,7 +58,7 @@ export function CloudView() {
         ...(cloudUrl.trim() ? { cloudApiUrl: cloudUrl.trim() } : {}),
         code: pendingPair?.code ?? '',
       }),
-    onSuccess: (res) => {
+    onSuccess: res => {
       if (res.status === 'approved') {
         setPendingPair(null);
         setNotice('Kit vinculado correctamente con tu cuenta en Uxideoar Web.');
@@ -73,7 +73,7 @@ export function CloudView() {
 
   const verifySession = useMutation({
     mutationFn: () => kitApi.verifyCloudSession(),
-    onSuccess: (res) => {
+    onSuccess: res => {
       setNotice(
         res.active
           ? 'Sesión validada y políticas sincronizadas con la nube.'
@@ -85,7 +85,7 @@ export function CloudView() {
 
   const syncCaps = useMutation({
     mutationFn: () => kitApi.syncCloudCapabilities(),
-    onSuccess: (res) => {
+    onSuccess: res => {
       setNotice(`Capacidades sincronizadas (tier: ${res.tier}).`);
       void qc.invalidateQueries({ queryKey: ['kit', 'cloud-status'] });
     },
@@ -144,8 +144,8 @@ export function CloudView() {
         <div className={styles.stack}>
           <p>
             Uxideoar Kit funciona ligado a tu cuenta en{' '}
-            <strong>{status?.cloudWebUrl || 'https://app.uxideoar.com'}</strong>:
-            creas en la web y renderizas localmente con tu propio hardware.
+            <strong>{status?.cloudWebUrl || 'https://app.uxideoar.com'}</strong>
+            : creas en la web y renderizas localmente con tu propio hardware.
           </p>
           <div className={styles.row}>
             <Badge
@@ -154,7 +154,9 @@ export function CloudView() {
             />
             <Badge
               tone={status?.sessionActive ? 'ok' : 'warning'}
-              label={status?.sessionActive ? 'Sesión activa' : 'Pendiente de validar'}
+              label={
+                status?.sessionActive ? 'Sesión activa' : 'Pendiente de validar'
+              }
             />
             <Badge
               tone={status?.connected ? 'ok' : 'neutral'}
@@ -220,7 +222,7 @@ export function CloudView() {
               <Input
                 label='Nombre de este equipo (opcional)'
                 value={deviceName}
-                onChange={(e) => setDeviceName(e.target.value)}
+                onChange={e => setDeviceName(e.target.value)}
                 placeholder='Mi estación de video'
               />
 
@@ -228,8 +230,10 @@ export function CloudView() {
                 <Input
                   label='URL de la API en la nube (avanzado)'
                   value={cloudUrl}
-                  onChange={(e) => setCloudUrl(e.target.value)}
-                  placeholder={status?.cloudApiUrl || 'https://api.uxideoar.com'}
+                  onChange={e => setCloudUrl(e.target.value)}
+                  placeholder={
+                    status?.cloudApiUrl || 'https://api.uxideoar.com'
+                  }
                 />
               ) : null}
 
@@ -244,7 +248,9 @@ export function CloudView() {
                       target='_blank'
                       rel='noreferrer'
                     >
-                      <Button variant='secondary'>Abrir página de autorización</Button>
+                      <Button variant='secondary'>
+                        Abrir página de autorización
+                      </Button>
                     </a>
                     <Button
                       variant='primary'
@@ -272,9 +278,11 @@ export function CloudView() {
                   </Button>
                   <Button
                     variant='secondary'
-                    onClick={() => setShowAdvancedUrl((v) => !v)}
+                    onClick={() => setShowAdvancedUrl(v => !v)}
                   >
-                    {showAdvancedUrl ? 'Ocultar URL avanzada' : 'Cambiar servidor'}
+                    {showAdvancedUrl
+                      ? 'Ocultar URL avanzada'
+                      : 'Cambiar servidor'}
                   </Button>
                 </div>
               )}
@@ -302,7 +310,8 @@ export function CloudView() {
                 <strong>Nivel:</strong> {TIER_LABELS[hw.tier] ?? hw.tier}
               </div>
               <div>
-                <strong>CPU / RAM:</strong> {hw.cpuCores} núcleos · {hw.ramGb} GB RAM
+                <strong>CPU / RAM:</strong> {hw.cpuCores} núcleos · {hw.ramGb}{' '}
+                GB RAM
               </div>
               <div>
                 <strong>Disco libre:</strong> {hw.diskFreeGb} GB
