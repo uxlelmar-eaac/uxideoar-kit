@@ -96,7 +96,10 @@ const main = async (): Promise<void> => {
       'Vincula este Kit con tu cuenta web de Uxideoar usando un código 1-Click.',
     )
     .requiredOption('--code <code>', 'Código UXK-XXXXXX generado desde la web')
-    .option('--cloud <url>', 'URL personalizada de la API en la nube (opcional)')
+    .option(
+      '--cloud <url>',
+      'URL personalizada de la API en la nube (opcional)',
+    )
     .action(async (options: { code: string; cloud?: string }) => {
       try {
         const cloud = new CloudSyncService(deps.doctor);
@@ -105,7 +108,9 @@ const main = async (): Promise<void> => {
           ...(options.cloud ? { cloudApiUrl: options.cloud } : {}),
         });
         if (res.status === 'approved') {
-          console.log(`Kit vinculado correctamente (dispositivo: ${res.deviceId}).`);
+          console.log(
+            `Kit vinculado correctamente (dispositivo: ${res.deviceId}).`,
+          );
         } else {
           console.log('Código aún pendiente de aprobación en la web.');
           process.exit(1);

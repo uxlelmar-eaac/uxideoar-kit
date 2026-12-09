@@ -49,7 +49,9 @@ export const verifyRenderLease = (params: {
   }
   const now = params.nowSec ?? Math.floor(Date.now() / 1000);
   if (payload.exp <= now) {
-    throw new Error('El Render Lease ha expirado; solicita uno nuevo a la nube.');
+    throw new Error(
+      'El Render Lease ha expirado; solicita uno nuevo a la nube.',
+    );
   }
   if (payload.deviceId !== params.expectedDeviceId) {
     throw new Error('El Render Lease pertenece a otro dispositivo Kit.');

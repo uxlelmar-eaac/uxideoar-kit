@@ -119,12 +119,17 @@ export class CloudSyncService implements OnModuleDestroy {
     ]);
     const token = (env?.CLOUD_DEVICE_TOKEN ?? '').trim();
     const cloudApiUrl =
-      (env?.CLOUD_API_URL ?? config.cloudApiUrl ?? OFFICIAL_CLOUD_API_URL).trim() ||
-      OFFICIAL_CLOUD_API_URL;
+      (
+        env?.CLOUD_API_URL ??
+        config.cloudApiUrl ??
+        OFFICIAL_CLOUD_API_URL
+      ).trim() || OFFICIAL_CLOUD_API_URL;
     const cloudWebUrl =
-      (this.lastSession?.cloudWebUrl ??
+      (
+        this.lastSession?.cloudWebUrl ??
         config.cloudWebUrl ??
-        OFFICIAL_CLOUD_WEB_URL).trim() || OFFICIAL_CLOUD_WEB_URL;
+        OFFICIAL_CLOUD_WEB_URL
+      ).trim() || OFFICIAL_CLOUD_WEB_URL;
     const deviceId = (env?.CLOUD_DEVICE_ID ?? '').trim() || null;
 
     return {
@@ -134,9 +139,10 @@ export class CloudSyncService implements OnModuleDestroy {
       deviceId,
       userEmail: this.lastSession?.userEmail ?? null,
       sessionActive: Boolean(token && (this.lastSession?.active ?? false)),
-      blockReason: this.lastSession?.active === false
-        ? (this.lastSession.reason ?? 'SESSION_INACTIVE')
-        : null,
+      blockReason:
+        this.lastSession?.active === false
+          ? (this.lastSession.reason ?? 'SESSION_INACTIVE')
+          : null,
       connected: this.connected,
       activeJobId: this.activeJobId,
       lastSyncAt: this.lastSyncAt,
@@ -206,9 +212,14 @@ export class CloudSyncService implements OnModuleDestroy {
   }> {
     const config = await readKitConfig();
     const apiUrl = normalizeApiUrl(
-      params.cloudApiUrl?.trim() || config.cloudApiUrl || OFFICIAL_CLOUD_API_URL,
+      params.cloudApiUrl?.trim() ||
+        config.cloudApiUrl ||
+        OFFICIAL_CLOUD_API_URL,
     );
-    const webUrl = (config.cloudWebUrl || OFFICIAL_CLOUD_WEB_URL).replace(/\/+$/, '');
+    const webUrl = (config.cloudWebUrl || OFFICIAL_CLOUD_WEB_URL).replace(
+      /\/+$/,
+      '',
+    );
     const res = await fetch(`${apiUrl}/kit/pairing/start`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -242,7 +253,9 @@ export class CloudSyncService implements OnModuleDestroy {
   }> {
     const config = await readKitConfig();
     const apiUrl = normalizeApiUrl(
-      params.cloudApiUrl?.trim() || config.cloudApiUrl || OFFICIAL_CLOUD_API_URL,
+      params.cloudApiUrl?.trim() ||
+        config.cloudApiUrl ||
+        OFFICIAL_CLOUD_API_URL,
     );
     const res = await fetch(`${apiUrl}/kit/pairing/exchange`, {
       method: 'POST',
@@ -277,7 +290,7 @@ export class CloudSyncService implements OnModuleDestroy {
     });
 
     await this.verifySession().catch(() => undefined);
-    await this.syncCapabilities().catch((err) => {
+    await this.syncCapabilities().catch(err => {
       this.logger.warn(
         `No se pudieron reportar capacidades tras vincular: ${err instanceof Error ? err.message : String(err)}`,
       );
@@ -358,13 +371,17 @@ export class CloudSyncService implements OnModuleDestroy {
       headers: { Authorization: `Bearer ${creds.token}` },
     });
     if (!res.ok) {
-      throw new Error(`No se pudo descargar el bundle del job ${jobId} (${res.status})`);
+      throw new Error(
+        `No se pudo descargar el bundle del job ${jobId} (${res.status})`,
+      );
     }
     const bundle = (await res.json()) as CloudRenderBundle;
 
     if (session.leasePublicKeyPem) {
       if (!bundle.renderLease || !bundle.bundleSha256) {
-        throw new Error('La nube no entregó un Render Lease firmado para este trabajo.');
+        throw new Error(
+          'La nube no entregó un Render Lease firmado para este trabajo.',
+        );
       }
       verifyRenderLease({
         token: bundle.renderLease,
@@ -383,7 +400,11 @@ export class CloudSyncService implements OnModuleDestroy {
 
     let cacheHits = 0;
     let downloaded = 0;
-    const resolvedAssets: Array<{ assetId: number; localPath: string; sha256: string }> = [];
+    const resolvedAssets: Array<{
+      assetId: number;
+      localPath: string;
+      sha256: string;
+    }> = [];
 
     for (const asset of bundle.assets) {
       const result = await cache.ensureCached({
@@ -409,7 +430,9 @@ export class CloudSyncService implements OnModuleDestroy {
     return { workspaceDir, manifestPath, cacheHits, downloaded };
   }
 
-  async connectEventStream(onRevoked?: () => Promise<void> | void): Promise<void> {
+  async connectEventStream(
+    onRevoked?: () => Promise<void> | void,
+  ): Promise<void> {
     this.disconnectEventStream();
     const creds = await this.readCredentials();
     if (!creds) return;
@@ -439,18 +462,21 @@ export class CloudSyncService implements OnModuleDestroy {
       this.lastError = null;
       this.lastSyncAt = new Date().toISOString();
 
-      const reader = res.body.getReader();
+      const reader = (res.body as ReadableStream<Uint8Array>).getReader();
       const decoder = new TextDecoder();
       let buffer = '';
 
       while (!abort.signal.aborted) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
+        const result = await reader.read();
+        if (result.done) break;
+        buffer += decoder.decode(result.value, { stream: true });
         const chunks = buffer.split('\n\n');
         buffer = chunks.pop() ?? '';
         for (const chunk of chunks) {
-          if (chunk.includes('device.revoked') || chunk.includes('session.invalidated')) {
+          if (
+            chunk.includes('device.revoked') ||
+            chunk.includes('session.invalidated')
+          ) {
             await this.unlink();
             await onRevoked?.();
             return;
@@ -480,7 +506,10 @@ export class CloudSyncService implements OnModuleDestroy {
     this.connected = false;
   }
 
-  private async readCredentials(): Promise<{ apiUrl: string; token: string } | null> {
+  private async readCredentials(): Promise<{
+    apiUrl: string;
+    token: string;
+  } | null> {
     const env = await readKitEnvRecord();
     const apiUrl = (env?.CLOUD_API_URL ?? '').trim();
     const token = (env?.CLOUD_DEVICE_TOKEN ?? '').trim();
@@ -488,7 +517,10 @@ export class CloudSyncService implements OnModuleDestroy {
     return { apiUrl, token };
   }
 
-  private async requireCredentials(): Promise<{ apiUrl: string; token: string }> {
+  private async requireCredentials(): Promise<{
+    apiUrl: string;
+    token: string;
+  }> {
     const creds = await this.readCredentials();
     if (!creds) {
       throw new BadRequestException(

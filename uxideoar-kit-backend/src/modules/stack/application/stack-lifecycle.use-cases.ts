@@ -49,7 +49,7 @@ export class StackLifecycleUseCases {
 
       // En modo cloud-agent el motor local exige sesión activa y válida en la web.
       if (config.kitMode === 'cloud-agent' && this.cloudSync) {
-        const session = await this.cloudSync.verifySession().catch((err) => {
+        const session = await this.cloudSync.verifySession().catch(err => {
           throw KitError.execution(
             err instanceof Error
               ? err.message
@@ -64,7 +64,7 @@ export class StackLifecycleUseCases {
           );
         }
         const allowed = new Set(session.entitlements.allowedProfiles);
-        profiles = profiles.filter((p) => allowed.has(p));
+        profiles = profiles.filter(p => allowed.has(p));
       }
       const envResult = await this.ensureKitEnv.execute(profiles);
 
@@ -169,7 +169,6 @@ export class StackLifecycleUseCases {
     if (localBuild && !localFile) {
       throw KitError.execution(
         'Modo local-build activo pero no se encontró compose.kit.local.yml. La construcción local usa product-backend/ y product-frontend/ dentro del Kit.',
-
       );
     }
     // `--build` es flag de `compose up`, no del binario: va al final.

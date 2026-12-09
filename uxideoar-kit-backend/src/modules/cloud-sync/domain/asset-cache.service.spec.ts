@@ -18,14 +18,16 @@ describe('AssetCacheService', () => {
   it('downloads once and returns cache hit on second request without calling fetch', async () => {
     const payload = Buffer.from('imagen-de-prueba-uxideoar');
     const sha256 = createHash('sha256').update(payload).digest('hex');
-    const fetcher = jest.fn(async () => new Response(payload, { status: 200 }));
+    const fetcher = jest.fn(() =>
+      Promise.resolve(new Response(payload, { status: 200 })),
+    );
 
     const cache = new AssetCacheService(dir, 1024 * 1024);
     const first = await cache.ensureCached({
       sha256,
       fallbackKey: 'assets/1/a.png',
       downloadUrl: 'https://r2.example.com/a.png',
-      fetcher: fetcher as unknown as typeof fetch,
+      fetcher: fetcher,
     });
     expect(first.hit).toBe(false);
     expect(first.sha256).toBe(sha256);
@@ -35,7 +37,7 @@ describe('AssetCacheService', () => {
       sha256,
       fallbackKey: 'assets/1/a.png',
       downloadUrl: 'https://r2.example.com/a.png',
-      fetcher: fetcher as unknown as typeof fetch,
+      fetcher: fetcher,
     });
     expect(second.hit).toBe(true);
     expect(second.localPath).toBe(first.localPath);
@@ -53,7 +55,7 @@ describe('AssetCacheService', () => {
       sha256: shaA,
       fallbackKey: 'a',
       downloadUrl: 'https://r2.example.com/a',
-      fetcher: (async () => new Response(bufA, { status: 200 })) as unknown as typeof fetch,
+      fetcher: () => Promise.resolve(new Response(bufA, { status: 200 })),
     });
     // Marca A como más viejo para que LRU lo evicte primero.
     const older = new Date(Date.now() - 60_000);
@@ -63,7 +65,7 @@ describe('AssetCacheService', () => {
       sha256: shaB,
       fallbackKey: 'b',
       downloadUrl: 'https://r2.example.com/b',
-      fetcher: (async () => new Response(bufB, { status: 200 })) as unknown as typeof fetch,
+      fetcher: () => Promise.resolve(new Response(bufB, { status: 200 })),
     });
 
     expect(await cache.exists(shaA)).toBe(false);

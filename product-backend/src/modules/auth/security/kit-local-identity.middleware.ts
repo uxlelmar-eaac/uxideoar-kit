@@ -1,7 +1,7 @@
 import { Injectable, NestMiddleware } from '@nestjs/common';
 import type { NextFunction, Request, Response } from 'express';
-import { UsersIntegration } from '../../integrations/users.integration';
-import type { AuthPayload } from '../../contracts/auth-payload.interface';
+import { UsersIntegration } from '../integrations/users.integration';
+import type { AuthPayload } from '../contracts/auth-payload.interface';
 import { isKitLocalMode } from './kit-local-mode';
 
 type RequestWithUser = Request & { user?: AuthPayload };

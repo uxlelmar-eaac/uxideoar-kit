@@ -22,7 +22,10 @@ export interface CacheFetchResult {
 }
 
 const sanitizeHash = (raw: string): string =>
-  raw.trim().toLowerCase().replace(/[^a-f0-9]/g, '');
+  raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-f0-9]/g, '');
 
 /**
  * Caché local direccionada por contenido (SHA-256) para assets descargados
@@ -76,9 +79,7 @@ export class AssetCacheService {
     let byteSize = 0;
 
     if (response.body) {
-      const nodeStream = Readable.fromWeb(
-        response.body as unknown as import('node:stream/web').ReadableStream,
-      );
+      const nodeStream = Readable.fromWeb(response.body);
       nodeStream.on('data', (chunk: Buffer) => {
         hasher.update(chunk);
         byteSize += chunk.length;

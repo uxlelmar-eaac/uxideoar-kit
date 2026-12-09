@@ -5,15 +5,21 @@ const makeSignedToken = (
   privateKey: ReturnType<typeof generateKeyPairSync>['privateKey'],
   payload: Record<string, unknown>,
 ): string => {
-  const header = Buffer.from(JSON.stringify({ alg: 'EdDSA', typ: 'JWT' })).toString('base64url');
+  const header = Buffer.from(
+    JSON.stringify({ alg: 'EdDSA', typ: 'JWT' }),
+  ).toString('base64url');
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  const sig = sign(null, Buffer.from(`${header}.${body}`), privateKey).toString('base64url');
+  const sig = sign(null, Buffer.from(`${header}.${body}`), privateKey).toString(
+    'base64url',
+  );
   return `${header}.${body}.${sig}`;
 };
 
 describe('verifyRenderLease', () => {
   const { privateKey, publicKey } = generateKeyPairSync('ed25519');
-  const publicKeyPem = publicKey.export({ type: 'spki', format: 'pem' }).toString();
+  const publicKeyPem = publicKey
+    .export({ type: 'spki', format: 'pem' })
+    .toString();
   const now = Math.floor(Date.now() / 1000);
 
   it('accepts a valid cloud-signed Render Lease', () => {

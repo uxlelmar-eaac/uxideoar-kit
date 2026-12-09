@@ -1,4 +1,10 @@
-import { BadRequestException, Body, Controller, Get, Post } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Get,
+  Post,
+} from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
 import {
@@ -31,7 +37,8 @@ export class CloudSyncController {
 
   @Post('verify-session')
   @ApiOperation({
-    summary: 'Valida la sesión activa contra la nube y sincroniza políticas/dominios',
+    summary:
+      'Valida la sesión activa contra la nube y sincroniza políticas/dominios',
   })
   verifySession() {
     return this.sync.verifySession();
@@ -39,7 +46,8 @@ export class CloudSyncController {
 
   @Post('pair/start')
   @ApiOperation({
-    summary: 'Genera un código corto y URL 1-Click para vincular este Kit en la nube',
+    summary:
+      'Genera un código corto y URL 1-Click para vincular este Kit en la nube',
   })
   startPairing(@Body() body: unknown) {
     const parsed = startPairingSchema.safeParse(body ?? {});
