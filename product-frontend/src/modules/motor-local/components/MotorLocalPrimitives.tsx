@@ -1,6 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
+import {
+  Button as UiButton,
+  Checkbox as UiCheckbox,
+  Input as UiInput,
+  Switch as UiSwitch,
+} from '@/common/ui';
 import type { CheckStatus } from '../api/kitTypes';
 import type { StatusTone } from '../data/profileCatalog';
 import styles from '../styles/MotorLocal.module.css';
@@ -39,23 +45,16 @@ export function Button({
   size?: 'sm' | 'md';
   loading?: boolean;
 }) {
-  const variantClass =
-    variant === 'primary'
-      ? styles.btnPrimary
-      : variant === 'secondary'
-        ? styles.btnSecondary
-        : variant === 'danger'
-          ? styles.btnDanger
-          : styles.btnGhost;
   return (
-    <button
-      type='button'
-      className={`${styles.btn} ${variantClass} ${size === 'sm' ? styles.btnSm : ''}`}
-      disabled={disabled || loading}
+    <UiButton
+      variant={variant}
+      size={size}
+      loading={loading}
+      disabled={disabled}
       {...rest}
     >
-      {loading ? 'Procesando…' : children}
-    </button>
+      {children}
+    </UiButton>
   );
 }
 
@@ -128,19 +127,14 @@ export function Switch({
   disabledReason?: string;
 }) {
   return (
-    <label className={styles.switchRow} title={disabled ? disabledReason : undefined}>
-      <span className={styles.switchText}>
-        <span className={styles.switchLabel}>{label}</span>
-        {description ? <span className={styles.switchDesc}>{description}</span> : null}
-      </span>
-      <input
-        type='checkbox'
-        className={styles.switchInput}
-        checked={checked}
-        disabled={disabled}
-        onChange={e => onChange(e.target.checked)}
-      />
-    </label>
+    <UiSwitch
+      checked={checked}
+      disabled={disabled}
+      title={disabled ? disabledReason : undefined}
+      label={label}
+      description={description}
+      onChange={e => onChange(e.target.checked)}
+    />
   );
 }
 
@@ -153,17 +147,7 @@ export function Checkbox({
   onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   label: string;
 }) {
-  return (
-    <label className={styles.row} style={{ cursor: 'pointer' }}>
-      <input
-        type='checkbox'
-        className={styles.switchInput}
-        checked={checked}
-        onChange={onChange}
-      />
-      <span>{label}</span>
-    </label>
-  );
+  return <UiCheckbox checked={checked} onChange={onChange} label={label} />;
 }
 
 export function Input({
@@ -176,20 +160,7 @@ export function Input({
   hint?: string;
   error?: string;
 }) {
-  return (
-    <label className={styles.inputGroup}>
-      <span className={styles.inputLabel}>{label}</span>
-      <input
-        className={`${styles.input} ${error ? styles.inputError : ''}`}
-        {...rest}
-      />
-      {error ? (
-        <span className={styles.errorText}>{error}</span>
-      ) : hint ? (
-        <span className={styles.hint}>{hint}</span>
-      ) : null}
-    </label>
-  );
+  return <UiInput label={label} hint={hint} error={error} {...rest} />;
 }
 
 export function Spinner({ label }: { label: string }) {

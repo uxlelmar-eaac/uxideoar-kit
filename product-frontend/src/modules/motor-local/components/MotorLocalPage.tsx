@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
+import { Button } from '@/common/ui';
 import { BackupsTab } from './BackupsTab';
 import { CloudTab } from './CloudTab';
 import { DoctorTab } from './DoctorTab';
@@ -47,15 +48,15 @@ export function MotorLocalPage() {
 
       <nav className={styles.tabs} aria-label='Secciones del motor local'>
         {TABS.map(tab => (
-          <button
+          <Button
             key={tab.id}
-            type='button'
-            className={`${styles.tabBtn} ${activeTab === tab.id ? styles.tabBtnActive : ''}`}
+            size='sm'
+            variant={activeTab === tab.id ? 'primary' : 'ghost'}
             onClick={() => selectTab(tab.id)}
             aria-current={activeTab === tab.id ? 'page' : undefined}
           >
             {tab.label}
-          </button>
+          </Button>
         ))}
       </nav>
 
