@@ -116,26 +116,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # Para el modo --local-build el smoke construye las imágenes desde los
-      # repos hermanos presentes en el workspace.
-      # Si los repos hermanos son privados bajo otro owner, crea un PAT
-      # fine-grained con lectura sobre ellos y guárdalo como secreto
-      # SIBLINGS_TOKEN; si no, el checkout cae al GITHUB_TOKEN del Kit.
-      - name: Checkout producto (backend)
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ env.SIBLINGS_OWNER }}/uxideoar-backend
-          path: uxideoar-backend
-          ref: main
-          token: ${{ secrets.SIBLINGS_TOKEN || github.token }}
-      - name: Checkout producto (frontend)
-        uses: actions/checkout@v4
-        with:
-          repository: ${{ env.SIBLINGS_OWNER }}/uxideoar-frontend
-          path: uxideoar-frontend
-          ref: main
-          token: ${{ secrets.SIBLINGS_TOKEN || github.token }}
-
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -161,6 +141,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
+          pattern: kit-*
           merge-multiple: true
           path: release
       # Cada job de packages emite su propio SHA256SUMS parcial; regeneramos uno
