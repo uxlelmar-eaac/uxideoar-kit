@@ -4,6 +4,18 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) ·
 Versionado: [SemVer](https://semver.org/lang/es/). Fuente de la versión:
 [VERSION.md](VERSION.md).
 
+## [0.2.0] — 2026-12-09
+
+### Añadido
+- Copias locales adaptadas del producto (`product-backend` y `product-frontend`) con entrada directa a la app y sin login local.
+- Volumen multimedia único `/data/media` para renders, assets y respaldos.
+- Detección de nivel de hardware, caché local de assets con verificación SHA-256, sincronización con la nube (`cloud-sync`) y vista Cloud en el panel.
+- Vínculo con la nube (`cloud-tether`): verificación de sesión viva, validación Ed25519 de Render Leases, vinculación en 1 clic y actualizaciones flexibles.
+
+### Corregido
+- `.gitignore`: anclados `/logs/` y `/backups/` a la raíz para que las vistas `src/app/{logs,backups}` y `src/modules/{logs,backups}` del panel queden versionadas y se incluyan en los builds de CI.
+- Limpieza de archivos innecesarios para build en `product-backend/` y `product-frontend/`.
+
 ## [0.1.1] — 2026-12-08
 
 ### Corregido

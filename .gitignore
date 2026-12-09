@@ -17,8 +17,8 @@ coverage/
 # Datos y salidas del Kit
 release/
 .uxideoar-kit/
-logs/
-backups/
+/logs/
+/backups/
 
 # Varios
 *.log

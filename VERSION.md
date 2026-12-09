@@ -1,8 +1,8 @@
 # Versión del Kit
 
 ```yaml
-version: 0.1.1
-fecha: 2026-12-08
+version: 0.2.0
+fecha: 2026-12-09
 ```
 
 Fuente única de la versión del Uxideoar Kit (la lee `scripts/instalar-kit.ts`
@@ -10,6 +10,11 @@ y la documenta el CHANGELOG). Las imágenes Docker del producto usan esta
 misma versión como etiqueta (`KIT_VERSION`).
 
 ## Historial
+
+- `0.2.0` — Copias locales del producto sin login local, volumen único
+  `/data/media`, detección de hardware, caché SHA-256, vínculo con la nube
+  (sesión viva, verificación Ed25519 de lease, conexión en 1 clic, UI Cloud y
+  actualizaciones flexibles) y fix de `.gitignore` para vistas de Logs/Respaldos.
 
 - `0.1.1` — Fix panel: rutas de main.js/standalone, DI Nest (ConfigModule + DockerCliPort), empaquetado frontend sin symlinks absolutos del CI.
 
