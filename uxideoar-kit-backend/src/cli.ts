@@ -9,6 +9,7 @@ import {
   UpdateConfigUseCase,
 } from './modules/config/application/config.use-cases';
 import { RunDoctorUseCase } from './modules/doctor/application/run-doctor.use-case';
+import { CloudSyncService } from './modules/cloud-sync/application/cloud-sync.service';
 import { StackStatusReader } from './modules/stack/infrastructure/stack-status.reader';
 import { StackLifecycleUseCases } from './modules/stack/application/stack-lifecycle.use-cases';
 import { BackupUseCases } from './modules/backup/application/backup.use-cases';
@@ -87,6 +88,31 @@ const main = async (): Promise<void> => {
     .option('--no-open', 'No abrir el navegador automáticamente')
     .action(async (options: { open: boolean }) => {
       await runPanel({ noOpen: !options.open });
+    });
+
+  program
+    .command('link')
+    .description(
+      'Vincula este Kit con tu cuenta web de Uxideoar usando un código 1-Click.',
+    )
+    .requiredOption('--code <code>', 'Código UXK-XXXXXX generado desde la web')
+    .option('--cloud <url>', 'URL personalizada de la API en la nube (opcional)')
+    .action(async (options: { code: string; cloud?: string }) => {
+      try {
+        const cloud = new CloudSyncService(deps.doctor);
+        const res = await cloud.exchangePairing({
+          code: options.code,
+          ...(options.cloud ? { cloudApiUrl: options.cloud } : {}),
+        });
+        if (res.status === 'approved') {
+          console.log(`Kit vinculado correctamente (dispositivo: ${res.deviceId}).`);
+        } else {
+          console.log('Código aún pendiente de aprobación en la web.');
+          process.exit(1);
+        }
+      } catch (err) {
+        exitWithError(err);
+      }
     });
 
   program

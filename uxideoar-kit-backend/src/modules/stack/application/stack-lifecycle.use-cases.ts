@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { readKitConfig } from '../../../common/config/kit-config.store';
 import type { KitProfileId } from '../../../common/domain/kit-profiles';
 import { sanitizeActiveProfiles } from '../../../common/domain/kit-profiles';
@@ -9,6 +9,7 @@ import {
 import { KitError } from '../../../common/domain/kit-errors';
 import { acquireOperationLock } from '../../../common/infrastructure/process-lock.adapter';
 import { composeLocalFile } from '../../../common/config/kit-paths';
+import { CloudSyncService } from '../../cloud-sync/application/cloud-sync.service';
 import { EnsureKitEnvUseCase } from '../../config/application/ensure-kit-env.use-case';
 import {
   StackStatusReader,
@@ -32,6 +33,7 @@ export class StackLifecycleUseCases {
     @Inject(DOCKER_CLI_PORT) private readonly docker: DockerCliPort,
     private readonly ensureKitEnv: EnsureKitEnvUseCase,
     private readonly statusReader: StackStatusReader,
+    @Optional() private readonly cloudSync?: CloudSyncService,
   ) {}
 
   async start(patch?: {
@@ -41,9 +43,29 @@ export class StackLifecycleUseCases {
     const lock = await acquireOperationLock('start');
     try {
       const config = await readKitConfig();
-      const profiles = sanitizeActiveProfiles(
+      let profiles = sanitizeActiveProfiles(
         patch?.profiles ?? config.activeProfiles,
       );
+
+      // En modo cloud-agent el motor local exige sesión activa y válida en la web.
+      if (config.kitMode === 'cloud-agent' && this.cloudSync) {
+        const session = await this.cloudSync.verifySession().catch((err) => {
+          throw KitError.execution(
+            err instanceof Error
+              ? err.message
+              : 'Debes vincular tu cuenta de Uxideoar en la web antes de iniciar el motor local.',
+          );
+        });
+        if (!session.active) {
+          throw KitError.execution(
+            session.reason === 'UPDATE_REQUIRED'
+              ? `Actualización obligatoria: tu Kit debe ser >= v${session.minKitVersion}. Ejecuta «uxideoar-kit update».`
+              : `Tu sesión en la web no está activa (${session.reason ?? 'INACTIVE'}).`,
+          );
+        }
+        const allowed = new Set(session.entitlements.allowedProfiles);
+        profiles = profiles.filter((p) => allowed.has(p));
+      }
       const envResult = await this.ensureKitEnv.execute(profiles);
 
       const args = this.composeUpArgs(

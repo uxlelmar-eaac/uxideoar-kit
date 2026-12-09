@@ -10,14 +10,23 @@ import { parseDotEnv, serializeDotEnv } from './dot-env-file';
  * Ambos se escriben de forma atómica (`*.tmp` -> `rename`).
  */
 
+export const OFFICIAL_CLOUD_API_URL = (
+  process.env.UXIDEOAR_CLOUD_API_URL ?? 'https://api.uxideoar.com'
+).replace(/\/+$/, '');
+
+export const OFFICIAL_CLOUD_WEB_URL = (
+  process.env.UXIDEOAR_CLOUD_WEB_URL ?? 'https://app.uxideoar.com'
+).replace(/\/+$/, '');
+
 export const kitConfigSchema = z.object({
   uiPort: z.coerce.number().int().min(1024).max(65535).default(3080),
   bindHost: z.string().default('127.0.0.1'),
   activeProfiles: z.array(z.string()).default([]),
   localBuild: z.boolean().default(false),
-  version: z.string().default('0.1.0'),
+  version: z.string().default('0.2.0'),
   kitMode: z.enum(['cloud-agent', 'standalone']).default('cloud-agent'),
-  cloudApiUrl: z.string().default(''),
+  cloudApiUrl: z.string().default(OFFICIAL_CLOUD_API_URL),
+  cloudWebUrl: z.string().default(OFFICIAL_CLOUD_WEB_URL),
   outputDir: z.string().default(''),
   cacheMaxGb: z.coerce.number().min(1).max(200).default(5),
 });
@@ -29,9 +38,10 @@ export const DEFAULT_KIT_CONFIG: KitConfig = {
   bindHost: '127.0.0.1',
   activeProfiles: [],
   localBuild: false,
-  version: '0.1.0',
+  version: '0.2.0',
   kitMode: 'cloud-agent',
-  cloudApiUrl: '',
+  cloudApiUrl: OFFICIAL_CLOUD_API_URL,
+  cloudWebUrl: OFFICIAL_CLOUD_WEB_URL,
   outputDir: '',
   cacheMaxGb: 5,
 };

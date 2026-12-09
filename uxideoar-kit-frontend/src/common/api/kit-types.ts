@@ -36,12 +36,21 @@ export interface DoctorReport {
 export interface CloudSyncStatus {
   readonly linked: boolean;
   readonly cloudApiUrl: string;
+  readonly cloudWebUrl: string;
   readonly deviceId: string | null;
+  readonly userEmail: string | null;
+  readonly sessionActive: boolean;
+  readonly blockReason: string | null;
   readonly connected: boolean;
   readonly activeJobId: string | null;
   readonly lastSyncAt: string | null;
   readonly outputDir: string;
   readonly kitMode: 'cloud-agent' | 'standalone';
+  readonly updateAvailable: boolean;
+  readonly latestKitVersion: string | null;
+  readonly minKitVersion: string | null;
+  readonly releaseUrl: string | null;
+  readonly donationUrl: string | null;
   readonly lastError: string | null;
 }
 

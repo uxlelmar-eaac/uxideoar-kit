@@ -15,9 +15,13 @@ const TIER_LABELS: Record<string, string> = {
 
 export function CloudView() {
   const qc = useQueryClient();
-  const [cloudUrl, setCloudUrl] = useState('https://api.uxideoar.com');
+  const [showAdvancedUrl, setShowAdvancedUrl] = useState(false);
+  const [cloudUrl, setCloudUrl] = useState('');
   const [deviceName, setDeviceName] = useState('');
-  const [pendingCode, setPendingCode] = useState<string | null>(null);
+  const [pendingPair, setPendingPair] = useState<{
+    code: string;
+    connectWebUrl: string;
+  } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   const cloudQuery = useQuery({
@@ -34,33 +38,48 @@ export function CloudView() {
   const startPair = useMutation({
     mutationFn: () =>
       kitApi.startCloudPairing({
-        cloudApiUrl: cloudUrl,
+        ...(cloudUrl.trim() ? { cloudApiUrl: cloudUrl.trim() } : {}),
         ...(deviceName.trim() ? { deviceName: deviceName.trim() } : {}),
       }),
     onSuccess: (data) => {
-      setPendingCode(data.code);
+      setPendingPair({ code: data.code, connectWebUrl: data.connectWebUrl });
       setNotice(
-        `Ingresa el código ${data.code} en tu cuenta web de Uxideoar y luego pulsa «Confirmar vinculación».`,
+        `Abrimos Uxideoar Web para autorizar el código ${data.code}. Después pulsa «Confirmar vinculación».`,
       );
+      if (typeof window !== 'undefined') {
+        window.open(data.connectWebUrl, '_blank', 'noopener,noreferrer');
+      }
     },
   });
 
   const exchangePair = useMutation({
     mutationFn: () =>
       kitApi.exchangeCloudPairing({
-        cloudApiUrl: cloudUrl,
-        code: pendingCode ?? '',
+        ...(cloudUrl.trim() ? { cloudApiUrl: cloudUrl.trim() } : {}),
+        code: pendingPair?.code ?? '',
       }),
     onSuccess: (res) => {
       if (res.status === 'approved') {
-        setPendingCode(null);
-        setNotice('Kit vinculado correctamente con tu cuenta en la nube.');
+        setPendingPair(null);
+        setNotice('Kit vinculado correctamente con tu cuenta en Uxideoar Web.');
         void qc.invalidateQueries({ queryKey: ['kit', 'cloud-status'] });
       } else {
         setNotice(
-          'Aún pendiente de aprobación en la web. Aprueba el código en tu cuenta e inténtalo de nuevo.',
+          'Aún pendiente de aprobación en la web. Autoriza esta computadora en tu cuenta e inténtalo de nuevo.',
         );
       }
+    },
+  });
+
+  const verifySession = useMutation({
+    mutationFn: () => kitApi.verifyCloudSession(),
+    onSuccess: (res) => {
+      setNotice(
+        res.active
+          ? 'Sesión validada y políticas sincronizadas con la nube.'
+          : `Sesión bloqueada por la nube (${res.reason ?? 'INACTIVE'}).`,
+      );
+      void qc.invalidateQueries({ queryKey: ['kit', 'cloud-status'] });
     },
   });
 
@@ -72,10 +91,18 @@ export function CloudView() {
     },
   });
 
+  const updateImages = useMutation({
+    mutationFn: () => kitApi.updateImages(),
+    onSuccess: () => {
+      setNotice('Imágenes del motor de render actualizadas.');
+      void qc.invalidateQueries({ queryKey: ['kit', 'cloud-status'] });
+    },
+  });
+
   const unlink = useMutation({
     mutationFn: () => kitApi.unlinkCloud(),
     onSuccess: () => {
-      setPendingCode(null);
+      setPendingPair(null);
       setNotice('Kit desvinculado de la nube.');
       void qc.invalidateQueries({ queryKey: ['kit', 'cloud-status'] });
     },
@@ -83,10 +110,29 @@ export function CloudView() {
 
   const status = cloudQuery.data;
   const hw = doctorQuery.data?.hardware;
+  const webStudioUrl = `${(status?.cloudWebUrl || 'https://app.uxideoar.com').replace(/\/+$/, '')}/app`;
 
   return (
     <div className={styles.stack}>
       {notice ? <Banner tone='info'>{notice}</Banner> : null}
+      {status?.blockReason ? (
+        <Banner tone='error'>
+          Motor bloqueado por la nube ({status.blockReason}).{' '}
+          {status.blockReason === 'UPDATE_REQUIRED'
+            ? `Actualiza tu Kit a la versión ${status.minKitVersion ?? 'más reciente'}.`
+            : 'Vuelve a iniciar sesión en Uxideoar Web.'}
+        </Banner>
+      ) : null}
+      {status?.updateAvailable ? (
+        <Banner tone='warning'>
+          Hay una nueva versión disponible del Kit (v{status.latestKitVersion}).{' '}
+          {status.releaseUrl ? (
+            <a href={status.releaseUrl} target='_blank' rel='noreferrer'>
+              Ver actualización
+            </a>
+          ) : null}
+        </Banner>
+      ) : null}
       {startPair.error ? (
         <Banner tone='error'>{(startPair.error as Error).message}</Banner>
       ) : null}
@@ -94,11 +140,12 @@ export function CloudView() {
         <Banner tone='error'>{(exchangePair.error as Error).message}</Banner>
       ) : null}
 
-      <Card title='Conexión con Uxideoar en la nube'>
+      <Card title='Conexión con Uxideoar Web'>
         <div className={styles.stack}>
           <p>
-            La nube administra proyectos y guiones; esta computadora renderiza
-            los videos usando su propio hardware.
+            Uxideoar Kit funciona ligado a tu cuenta en{' '}
+            <strong>{status?.cloudWebUrl || 'https://app.uxideoar.com'}</strong>:
+            creas en la web y renderizas localmente con tu propio hardware.
           </p>
           <div className={styles.row}>
             <Badge
@@ -106,12 +153,12 @@ export function CloudView() {
               label={status?.linked ? 'Vinculado' : 'Sin vincular'}
             />
             <Badge
-              tone={status?.connected ? 'ok' : 'neutral'}
-              label={status?.connected ? 'SSE en línea' : 'SSE inactivo'}
+              tone={status?.sessionActive ? 'ok' : 'warning'}
+              label={status?.sessionActive ? 'Sesión activa' : 'Pendiente de validar'}
             />
             <Badge
-              tone='neutral'
-              label={`Modo: ${status?.kitMode ?? 'cloud-agent'}`}
+              tone={status?.connected ? 'ok' : 'neutral'}
+              label={status?.connected ? 'SSE en línea' : 'SSE inactivo'}
             />
           </div>
 
@@ -119,10 +166,10 @@ export function CloudView() {
             <>
               <div className={styles.meta}>
                 <div>
-                  <strong>API nube:</strong> {status.cloudApiUrl}
+                  <strong>Cuenta:</strong> {status.userEmail ?? 'Verificada'}
                 </div>
                 <div>
-                  <strong>ID dispositivo:</strong> {status.deviceId ?? '—'}
+                  <strong>API nube:</strong> {status.cloudApiUrl}
                 </div>
                 <div>
                   <strong>Carpeta de salida (.mp4):</strong> {status.outputDir}
@@ -135,30 +182,41 @@ export function CloudView() {
                 </div>
               </div>
               <div className={styles.row}>
+                <a href={webStudioUrl} target='_blank' rel='noreferrer'>
+                  <Button variant='primary'>Abrir Estudio en la Web</Button>
+                </a>
                 <Button
-                  variant='primary'
+                  variant='secondary'
+                  onClick={() => verifySession.mutate()}
+                  disabled={verifySession.isPending}
+                >
+                  Validar sesión
+                </Button>
+                <Button
+                  variant='secondary'
                   onClick={() => syncCaps.mutate()}
                   disabled={syncCaps.isPending}
                 >
-                  Sincronizar capacidades
+                  Sincronizar hardware
+                </Button>
+                <Button
+                  variant='secondary'
+                  onClick={() => updateImages.mutate()}
+                  disabled={updateImages.isPending}
+                >
+                  Actualizar motor
                 </Button>
                 <Button
                   variant='danger'
                   onClick={() => unlink.mutate()}
                   disabled={unlink.isPending}
                 >
-                  Desvincular equipo
+                  Desvincular
                 </Button>
               </div>
             </>
           ) : (
             <div className={styles.stack}>
-              <Input
-                label='URL de la API en la nube'
-                value={cloudUrl}
-                onChange={(e) => setCloudUrl(e.target.value)}
-                placeholder='https://api.uxideoar.com'
-              />
               <Input
                 label='Nombre de este equipo (opcional)'
                 value={deviceName}
@@ -166,12 +224,28 @@ export function CloudView() {
                 placeholder='Mi estación de video'
               />
 
-              {pendingCode ? (
+              {showAdvancedUrl ? (
+                <Input
+                  label='URL de la API en la nube (avanzado)'
+                  value={cloudUrl}
+                  onChange={(e) => setCloudUrl(e.target.value)}
+                  placeholder={status?.cloudApiUrl || 'https://api.uxideoar.com'}
+                />
+              ) : null}
+
+              {pendingPair ? (
                 <div className={styles.stack}>
                   <div>
-                    <div className={styles.codeBox}>{pendingCode}</div>
+                    <div className={styles.codeBox}>{pendingPair.code}</div>
                   </div>
                   <div className={styles.row}>
+                    <a
+                      href={pendingPair.connectWebUrl}
+                      target='_blank'
+                      rel='noreferrer'
+                    >
+                      <Button variant='secondary'>Abrir página de autorización</Button>
+                    </a>
                     <Button
                       variant='primary'
                       onClick={() => exchangePair.mutate()}
@@ -181,7 +255,7 @@ export function CloudView() {
                     </Button>
                     <Button
                       variant='secondary'
-                      onClick={() => setPendingCode(null)}
+                      onClick={() => setPendingPair(null)}
                     >
                       Cancelar
                     </Button>
@@ -192,14 +266,30 @@ export function CloudView() {
                   <Button
                     variant='primary'
                     onClick={() => startPair.mutate()}
-                    disabled={startPair.isPending || !cloudUrl.trim()}
+                    disabled={startPair.isPending}
                   >
-                    Generar código de vinculación
+                    Conectar con Uxideoar Web (1-Click)
+                  </Button>
+                  <Button
+                    variant='secondary'
+                    onClick={() => setShowAdvancedUrl((v) => !v)}
+                  >
+                    {showAdvancedUrl ? 'Ocultar URL avanzada' : 'Cambiar servidor'}
                   </Button>
                 </div>
               )}
             </div>
           )}
+
+          {status?.donationUrl ? (
+            <p>
+              Uxideoar es gratuito. Si te ahorra tiempo y dinero, puedes{' '}
+              <a href={status.donationUrl} target='_blank' rel='noreferrer'>
+                apoyar el proyecto con una donación
+              </a>
+              .
+            </p>
+          ) : null}
         </div>
       </Card>
 
@@ -212,8 +302,7 @@ export function CloudView() {
                 <strong>Nivel:</strong> {TIER_LABELS[hw.tier] ?? hw.tier}
               </div>
               <div>
-                <strong>CPU / RAM:</strong> {hw.cpuCores} núcleos · {hw.ramGb}{' '}
-                GB RAM
+                <strong>CPU / RAM:</strong> {hw.cpuCores} núcleos · {hw.ramGb} GB RAM
               </div>
               <div>
                 <strong>Disco libre:</strong> {hw.diskFreeGb} GB

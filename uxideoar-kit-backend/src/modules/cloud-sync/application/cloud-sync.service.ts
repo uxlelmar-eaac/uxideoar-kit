@@ -8,6 +8,8 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { homedir, hostname } from 'node:os';
 import { join } from 'node:path';
 import {
+  OFFICIAL_CLOUD_API_URL,
+  OFFICIAL_CLOUD_WEB_URL,
   readKitConfig,
   readKitEnvRecord,
   writeKitConfig,
@@ -16,16 +18,49 @@ import {
 import { kitHome } from '../../../common/config/kit-paths';
 import { RunDoctorUseCase } from '../../doctor/application/run-doctor.use-case';
 import { AssetCacheService } from '../domain/asset-cache.service';
+import { verifyRenderLease } from '../domain/render-lease.verifier';
+
+export interface CloudSessionSnapshot {
+  readonly active: boolean;
+  readonly reason?: 'UPDATE_REQUIRED' | 'ACCOUNT_INACTIVE' | 'DEVICE_REVOKED';
+  readonly deviceId: string;
+  readonly deviceName: string;
+  readonly userEmail: string;
+  readonly entitlements: {
+    readonly tierModel: 'free-donations';
+    readonly maxHeight: number;
+    readonly watermarkRequired: boolean;
+    readonly allowedProfiles: readonly string[];
+    readonly maxDevices: number;
+  };
+  readonly leasePublicKeyPem: string;
+  readonly minKitVersion: string;
+  readonly latestKitVersion: string;
+  readonly updateAvailable: boolean;
+  readonly releaseUrl: string;
+  readonly cloudWebUrl: string;
+  readonly cloudApiUrl: string;
+  readonly donationUrl: string | null;
+}
 
 export interface CloudSyncStatusDto {
   readonly linked: boolean;
   readonly cloudApiUrl: string;
+  readonly cloudWebUrl: string;
   readonly deviceId: string | null;
+  readonly userEmail: string | null;
+  readonly sessionActive: boolean;
+  readonly blockReason: string | null;
   readonly connected: boolean;
   readonly activeJobId: string | null;
   readonly lastSyncAt: string | null;
   readonly outputDir: string;
   readonly kitMode: 'cloud-agent' | 'standalone';
+  readonly updateAvailable: boolean;
+  readonly latestKitVersion: string | null;
+  readonly minKitVersion: string | null;
+  readonly releaseUrl: string | null;
+  readonly donationUrl: string | null;
   readonly lastError: string | null;
 }
 
@@ -44,6 +79,8 @@ interface CloudRenderBundle {
   readonly scriptText: string;
   readonly assets: readonly BundleAsset[];
   readonly thumbnailUploadUrl: string | null;
+  readonly bundleSha256?: string;
+  readonly renderLease?: string;
 }
 
 const normalizeApiUrl = (raw: string): string => {
@@ -67,6 +104,7 @@ export class CloudSyncService implements OnModuleDestroy {
   private activeJobId: string | null = null;
   private lastSyncAt: string | null = null;
   private lastError: string | null = null;
+  private lastSession: CloudSessionSnapshot | null = null;
 
   constructor(private readonly doctor: RunDoctorUseCase) {}
 
@@ -81,28 +119,96 @@ export class CloudSyncService implements OnModuleDestroy {
     ]);
     const token = (env?.CLOUD_DEVICE_TOKEN ?? '').trim();
     const cloudApiUrl =
-      (env?.CLOUD_API_URL ?? config.cloudApiUrl ?? '').trim();
+      (env?.CLOUD_API_URL ?? config.cloudApiUrl ?? OFFICIAL_CLOUD_API_URL).trim() ||
+      OFFICIAL_CLOUD_API_URL;
+    const cloudWebUrl =
+      (this.lastSession?.cloudWebUrl ??
+        config.cloudWebUrl ??
+        OFFICIAL_CLOUD_WEB_URL).trim() || OFFICIAL_CLOUD_WEB_URL;
     const deviceId = (env?.CLOUD_DEVICE_ID ?? '').trim() || null;
 
     return {
       linked: Boolean(token && cloudApiUrl),
       cloudApiUrl,
+      cloudWebUrl,
       deviceId,
+      userEmail: this.lastSession?.userEmail ?? null,
+      sessionActive: Boolean(token && (this.lastSession?.active ?? false)),
+      blockReason: this.lastSession?.active === false
+        ? (this.lastSession.reason ?? 'SESSION_INACTIVE')
+        : null,
       connected: this.connected,
       activeJobId: this.activeJobId,
       lastSyncAt: this.lastSyncAt,
       outputDir: config.outputDir.trim() || defaultVideoOutputDir(),
       kitMode: config.kitMode,
+      updateAvailable: this.lastSession?.updateAvailable ?? false,
+      latestKitVersion: this.lastSession?.latestKitVersion ?? null,
+      minKitVersion: this.lastSession?.minKitVersion ?? null,
+      releaseUrl: this.lastSession?.releaseUrl ?? null,
+      donationUrl: this.lastSession?.donationUrl ?? null,
       lastError: this.lastError,
     };
   }
 
-  async startPairing(params: {
-    cloudApiUrl: string;
-    deviceName?: string;
-  }): Promise<{ code: string; expiresAt: string; cloudApiUrl: string }> {
-    const apiUrl = normalizeApiUrl(params.cloudApiUrl);
+  /**
+   * Validates the device session against `GET /kit/session`.
+   * Automatically adopts updated cloudWebUrl/cloudApiUrl if migrated remotely.
+   */
+  async verifySession(): Promise<CloudSessionSnapshot> {
+    const creds = await this.requireCredentials();
+    const res = await fetch(`${creds.apiUrl}/kit/session`, {
+      headers: { Authorization: `Bearer ${creds.token}` },
+    });
+    if (res.status === 401) {
+      await this.unlink();
+      throw new BadRequestException(
+        'La sesión de este Kit fue revocada desde la web. Vuelve a vincular tu cuenta.',
+      );
+    }
+    if (!res.ok) {
+      throw new BadRequestException(
+        `No se pudo validar la sesión con la nube (${res.status}).`,
+      );
+    }
+    const snapshot = (await res.json()) as CloudSessionSnapshot;
+    this.lastSession = snapshot;
+    this.lastSyncAt = new Date().toISOString();
+    this.lastError = null;
+
+    // Adopta cambios remotos de dominio automáticamente para máxima flexibilidad.
     const config = await readKitConfig();
+    if (
+      (snapshot.cloudApiUrl && snapshot.cloudApiUrl !== config.cloudApiUrl) ||
+      (snapshot.cloudWebUrl && snapshot.cloudWebUrl !== config.cloudWebUrl)
+    ) {
+      await writeKitConfig({
+        ...config,
+        cloudApiUrl: snapshot.cloudApiUrl || config.cloudApiUrl,
+        cloudWebUrl: snapshot.cloudWebUrl || config.cloudWebUrl,
+      });
+    }
+
+    if (!snapshot.active && snapshot.reason === 'DEVICE_REVOKED') {
+      await this.unlink();
+    }
+    return snapshot;
+  }
+
+  async startPairing(params: {
+    cloudApiUrl?: string;
+    deviceName?: string;
+  }): Promise<{
+    code: string;
+    expiresAt: string;
+    cloudApiUrl: string;
+    connectWebUrl: string;
+  }> {
+    const config = await readKitConfig();
+    const apiUrl = normalizeApiUrl(
+      params.cloudApiUrl?.trim() || config.cloudApiUrl || OFFICIAL_CLOUD_API_URL,
+    );
+    const webUrl = (config.cloudWebUrl || OFFICIAL_CLOUD_WEB_URL).replace(/\/+$/, '');
     const res = await fetch(`${apiUrl}/kit/pairing/start`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -119,17 +225,25 @@ export class CloudSyncService implements OnModuleDestroy {
       );
     }
     const body = (await res.json()) as { code: string; expiresAt: string };
-    return { code: body.code, expiresAt: body.expiresAt, cloudApiUrl: apiUrl };
+    return {
+      code: body.code,
+      expiresAt: body.expiresAt,
+      cloudApiUrl: apiUrl,
+      connectWebUrl: `${webUrl}/app/kit/connect?code=${encodeURIComponent(body.code)}`,
+    };
   }
 
   async exchangePairing(params: {
-    cloudApiUrl: string;
+    cloudApiUrl?: string;
     code: string;
   }): Promise<{
     status: 'pending' | 'approved';
     deviceId?: string;
   }> {
-    const apiUrl = normalizeApiUrl(params.cloudApiUrl);
+    const config = await readKitConfig();
+    const apiUrl = normalizeApiUrl(
+      params.cloudApiUrl?.trim() || config.cloudApiUrl || OFFICIAL_CLOUD_API_URL,
+    );
     const res = await fetch(`${apiUrl}/kit/pairing/exchange`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -149,10 +263,7 @@ export class CloudSyncService implements OnModuleDestroy {
       return { status: 'pending' };
     }
 
-    const [env, config] = await Promise.all([
-      readKitEnvRecord(),
-      readKitConfig(),
-    ]);
+    const env = await readKitEnvRecord();
     await writeKitEnvRecord({
       ...(env ?? {}),
       CLOUD_API_URL: apiUrl,
@@ -165,6 +276,7 @@ export class CloudSyncService implements OnModuleDestroy {
       kitMode: 'cloud-agent',
     });
 
+    await this.verifySession().catch(() => undefined);
     await this.syncCapabilities().catch((err) => {
       this.logger.warn(
         `No se pudieron reportar capacidades tras vincular: ${err instanceof Error ? err.message : String(err)}`,
@@ -177,17 +289,14 @@ export class CloudSyncService implements OnModuleDestroy {
 
   async unlink(): Promise<{ ok: true }> {
     this.disconnectEventStream();
-    const [env, config] = await Promise.all([
-      readKitEnvRecord(),
-      readKitConfig(),
-    ]);
+    this.lastSession = null;
+    const env = await readKitEnvRecord();
     if (env) {
       const next = { ...env };
       delete next.CLOUD_DEVICE_TOKEN;
       delete next.CLOUD_DEVICE_ID;
       await writeKitEnvRecord(next);
     }
-    await writeKitConfig({ ...config, cloudApiUrl: '' });
     this.lastError = null;
     return { ok: true };
   }
@@ -230,11 +339,6 @@ export class CloudSyncService implements OnModuleDestroy {
     return { ok: true, tier };
   }
 
-  /**
-   * Prepara un job reclamado: descarga el bundle JSON + solo los assets que
-   * falten en la caché local SHA-256 (R2 directo, $0 egress) y escribe el
-   * manifiesto listo para el worker local.
-   */
   async prepareJobWorkspace(jobId: string): Promise<{
     workspaceDir: string;
     manifestPath: string;
@@ -242,6 +346,13 @@ export class CloudSyncService implements OnModuleDestroy {
     downloaded: number;
   }> {
     const creds = await this.requireCredentials();
+    const session = this.lastSession ?? (await this.verifySession());
+    if (!session.active) {
+      throw new BadRequestException(
+        `Render bloqueado por la nube: ${session.reason ?? 'SESSION_INACTIVE'}`,
+      );
+    }
+
     const config = await readKitConfig();
     const res = await fetch(`${creds.apiUrl}/kit/jobs/${jobId}/bundle`, {
       headers: { Authorization: `Bearer ${creds.token}` },
@@ -250,6 +361,18 @@ export class CloudSyncService implements OnModuleDestroy {
       throw new Error(`No se pudo descargar el bundle del job ${jobId} (${res.status})`);
     }
     const bundle = (await res.json()) as CloudRenderBundle;
+
+    if (session.leasePublicKeyPem) {
+      if (!bundle.renderLease || !bundle.bundleSha256) {
+        throw new Error('La nube no entregó un Render Lease firmado para este trabajo.');
+      }
+      verifyRenderLease({
+        token: bundle.renderLease,
+        publicKeyPem: session.leasePublicKeyPem,
+        expectedDeviceId: session.deviceId,
+        expectedBundleSha256: bundle.bundleSha256,
+      });
+    }
 
     const cache = new AssetCacheService(
       join(kitHome(), 'cache', 'sha256'),
@@ -286,7 +409,7 @@ export class CloudSyncService implements OnModuleDestroy {
     return { workspaceDir, manifestPath, cacheHits, downloaded };
   }
 
-  async connectEventStream(): Promise<void> {
+  async connectEventStream(onRevoked?: () => Promise<void> | void): Promise<void> {
     this.disconnectEventStream();
     const creds = await this.readCredentials();
     if (!creds) return;
@@ -302,6 +425,11 @@ export class CloudSyncService implements OnModuleDestroy {
         },
         signal: abort.signal,
       });
+      if (res.status === 401) {
+        await this.unlink();
+        await onRevoked?.();
+        return;
+      }
       if (!res.ok || !res.body) {
         this.connected = false;
         this.lastError = `SSE respondió ${res.status}`;
@@ -322,6 +450,14 @@ export class CloudSyncService implements OnModuleDestroy {
         const chunks = buffer.split('\n\n');
         buffer = chunks.pop() ?? '';
         for (const chunk of chunks) {
+          if (chunk.includes('device.revoked') || chunk.includes('session.invalidated')) {
+            await this.unlink();
+            await onRevoked?.();
+            return;
+          }
+          if (chunk.includes('policy.updated')) {
+            void this.verifySession().catch(() => undefined);
+          }
           if (chunk.includes('job.queued')) {
             this.lastSyncAt = new Date().toISOString();
           }

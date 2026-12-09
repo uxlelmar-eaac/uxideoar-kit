@@ -18,13 +18,19 @@ export const kitApi = {
   config: (): Promise<KitConfig> => httpClient.get<KitConfig>('/config'),
   cloudStatus: (): Promise<CloudSyncStatus> =>
     httpClient.get<CloudSyncStatus>('/cloud/status'),
+  verifyCloudSession: (): Promise<{ active: boolean; reason?: string }> =>
+    httpClient.post('/cloud/verify-session'),
   startCloudPairing: (payload: {
-    cloudApiUrl: string;
+    cloudApiUrl?: string;
     deviceName?: string;
-  }): Promise<{ code: string; expiresAt: string; cloudApiUrl: string }> =>
-    httpClient.post('/cloud/pair/start', payload),
-  exchangeCloudPairing: (payload: {
+  }): Promise<{
+    code: string;
+    expiresAt: string;
     cloudApiUrl: string;
+    connectWebUrl: string;
+  }> => httpClient.post('/cloud/pair/start', payload),
+  exchangeCloudPairing: (payload: {
+    cloudApiUrl?: string;
     code: string;
   }): Promise<{ status: 'pending' | 'approved'; deviceId?: string }> =>
     httpClient.post('/cloud/pair/exchange', payload),
