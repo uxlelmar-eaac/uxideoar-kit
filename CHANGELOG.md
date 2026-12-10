@@ -4,6 +4,16 @@ Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) ·
 Versionado: [SemVer](https://semver.org/lang/es/). Fuente de la versión:
 [VERSION.md](VERSION.md).
 
+## [0.3.1] — 2026-12-09
+
+### Añadido
+- Flujo de inicio de sesión y vinculación 1-Click directamente en la pantalla de arranque ([splash.html.ts](uxideoar-kit-backend/src/gateway/splash.html.ts)) cuando el Kit en modo `cloud-agent` aún no está vinculado, con detección automática de aprobación y arranque inmediato del motor local.
+- Arranque en segundo plano sin ventana de terminal en `uxideoar-kit open` / `uxideoar-kit panel` (con detección de instancia ya activa para evitar duplicados y `uxideoar-kit close` para detener el servicio local).
+- Accesos directos configurables (Menú de aplicaciones / Menú Inicio, Escritorio y Barra de tareas / Dock) con icono oficial empaquetado, seleccionables durante la instalación (`install.sh` / `install.ps1`), por CLI (`uxideoar-kit shortcuts`) y desde la app (**Motor local → Ajustes**).
+
+### Corregido
+- Bloqueo circular en instalaciones nuevas donde el motor local no podía iniciar por falta de cuenta vinculada y la pantalla inicial no ofrecía cómo iniciar sesión.
+
 ## [0.3.0] — 2026-12-09
 
 ### Añadido

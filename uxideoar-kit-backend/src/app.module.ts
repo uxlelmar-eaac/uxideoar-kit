@@ -8,6 +8,7 @@ import { StackModule } from './modules/stack/stack.module';
 import { BackupModule } from './modules/backup/backup.module';
 import { CloudSyncModule } from './modules/cloud-sync/cloud-sync.module';
 import { ResetModule } from './modules/reset/reset.module';
+import { ShortcutsModule } from './modules/shortcuts/shortcuts.module';
 import { UninstallModule } from './modules/uninstall/uninstall.module';
 
 /**
@@ -23,6 +24,7 @@ import { UninstallModule } from './modules/uninstall/uninstall.module';
     StackModule,
     BackupModule,
     ResetModule,
+    ShortcutsModule,
     UninstallModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: KitTokenGuard }],

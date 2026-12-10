@@ -75,6 +75,21 @@ describe('startKitGateway', () => {
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain('Iniciando Uxideoar');
+    expect(html).toContain('Iniciar sesión y vincular');
+    expect(html).toContain('/api/kit/cloud/pair/start');
+    expect(html).toContain('/api/kit/cloud/pair/exchange');
+
+    gw.setAutoStartState('auth_required', null);
+    const healthRes = await fetch(
+      `http://127.0.0.1:${gwPort}/_kit-gateway/health`,
+    );
+    expect(healthRes.status).toBe(200);
+    const health = (await healthRes.json()) as {
+      autoStartState: string;
+      autoStartError: string | null;
+    };
+    expect(health.autoStartState).toBe('auth_required');
+    expect(health.autoStartError).toBeNull();
   });
 
   it('reenvía tráfico normal a la app interna cuando está arriba', async () => {

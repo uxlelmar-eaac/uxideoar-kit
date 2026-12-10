@@ -14,6 +14,8 @@
 [CmdletBinding()]
 param(
   [string]$Version = "",
+  [string]$Shortcuts = "",
+  [switch]$NoShortcuts,
   [switch]$Help
 )
 
@@ -159,6 +161,11 @@ try {
   $extracted = Get-ChildItem -LiteralPath $stage -Directory | Select-Object -First 1
   if (-not $extracted) { throw "El archivo descargado no contiene un directorio de paquete." }
 
+  $existingCmd = Join-Path $homeDir "uxideoar-kit.cmd"
+  if ((Test-Path -LiteralPath $existingCmd) -and (-not $DownloadBase)) {
+    try { & $existingCmd close 2>$null | Out-Null } catch {}
+  }
+
   $appNext = Join-Path $homeDir "app.next"
   $appDir = Join-Path $homeDir "app"
   if (Test-Path -LiteralPath $appNext) { Remove-Item -LiteralPath $appNext -Recurse -Force }
@@ -188,15 +195,50 @@ REM Wrapper instalado por install.ps1 del Uxideoar Kit.
 "$launcher" %*
 "@ | Set-Content -LiteralPath $cmdPath -Encoding ASCII
 
+  foreach ($iconName in @("icon.png", "icon.ico")) {
+    $iconSrc = Join-Path $appDir $iconName
+    if (Test-Path -LiteralPath $iconSrc) {
+      Copy-Item -LiteralPath $iconSrc -Destination (Join-Path $homeDir $iconName) -Force
+    }
+  }
+
+  $shortcutsSpec = if ($Shortcuts) { $Shortcuts } elseif ($env:UXIDEOAR_KIT_SHORTCUTS) { $env:UXIDEOAR_KIT_SHORTCUTS } else { "" }
+  if (-not $NoShortcuts -and (-not $DownloadBase -or $shortcutsSpec)) {
+    if (-not $shortcutsSpec) {
+      if (-not $env:CI -and [Environment]::UserInteractive) {
+        Write-Host ""
+        Write-Host "¿Dónde quieres crear accesos directos de Uxideoar (para abrir sin terminal)?"
+        Write-Host "  1) Menú Inicio [predeterminado]"
+        Write-Host "  2) Menú Inicio + Escritorio"
+        Write-Host "  3) Ninguno (solo desde terminal)"
+        $choice = Read-Host "Elige una opción [1-3] (Enter = 1)"
+        switch ($choice) {
+          "2" { $shortcutsSpec = "menu,desktop" }
+          "3" { $shortcutsSpec = "none" }
+          default { $shortcutsSpec = "menu" }
+        }
+      } elseif (-not $env:CI) {
+        $shortcutsSpec = "menu"
+      }
+    }
+    if ($shortcutsSpec -and $shortcutsSpec -ne "none" -and $shortcutsSpec -ne "ninguno") {
+      try {
+        & $cmdPath shortcuts --set $shortcutsSpec
+      } catch {
+        Write-Warning "No se pudieron configurar los accesos directos automáticamente: $_"
+      }
+    }
+  }
+
   Write-Host ""
   Write-Host "Instalación completada."
   Write-Host "Comando instalado en: $cmdPath"
   Write-Host "Añade esa carpeta al PATH del usuario para usar 'uxideoar-kit' desde cualquier terminal."
   Write-Host ""
   Write-Host "Siguiente paso:"
-  Write-Host "  & `"$cmdPath`" open"
-  Write-Host "  # auto-inicia Docker y abre Uxideoar directo en http://127.0.0.1:3080/app"
-  Write-Host "  # la configuración del stack vive dentro de la app (sección Motor local)"
+  Write-Host "  Abre Uxideoar desde el acceso directo o ejecuta: & `"$cmdPath`" open"
+  Write-Host "  # se inicia en segundo plano (sin terminal) en http://127.0.0.1:3080/app"
+  Write-Host "  # puedes cambiar tus accesos directos luego con: & `"$cmdPath`" shortcuts --set menu,desktop"
 }
 finally {
   if (Test-Path -LiteralPath $tmp) {

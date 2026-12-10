@@ -15,10 +15,14 @@ import { StackLifecycleUseCases } from './modules/stack/application/stack-lifecy
 import { BackupUseCases } from './modules/backup/application/backup.use-cases';
 import { RestoreBackupUseCase } from './modules/backup/application/restore-backup.use-case';
 import { ResetDataUseCase } from './modules/reset/application/reset-data.use-case';
+import {
+  ShortcutsService,
+  parseShortcutTypes,
+} from './modules/shortcuts/application/shortcuts.service';
 import { UninstallUseCase } from './modules/uninstall/application/uninstall.use-case';
 import { readKitConfig } from './common/config/kit-config.store';
 import { exitWithError, printDoctor, printStatus } from './cli/format';
-import { runPanel } from './cli/panel.command';
+import { runPanel, stopPanelDaemon } from './cli/panel.command';
 
 /**
  * CLI `uxideoar-kit`. Reutiliza EXACTAMENTE los mismos casos de uso que la API
@@ -32,7 +36,7 @@ program
   .description(
     'Uxideoar Kit: instala y controla Uxideoar en tu equipo con Docker.',
   )
-  .version('0.3.0');
+  .version('0.3.1');
 
 interface CliDeps {
   docker: DockerCliPort;
@@ -84,12 +88,85 @@ const main = async (): Promise<void> => {
     .command('panel')
     .alias('open')
     .description(
-      'Levanta el servicio local, auto-inicia Uxideoar si está detenido y abre la app (/app).',
+      'Levanta el servicio local en segundo plano (sin terminal), auto-inicia Uxideoar y abre la app (/app).',
     )
     .option('--no-open', 'No abrir el navegador automáticamente')
-    .action(async (options: { open: boolean }) => {
-      await runPanel({ noOpen: !options.open });
+    .option(
+      '--foreground',
+      'Mantener el servicio en primer plano (para depuración)',
+    )
+    .action(async (options: { open: boolean; foreground?: boolean }) => {
+      await runPanel({
+        noOpen: !options.open,
+        foreground: options.foreground === true,
+      });
     });
+
+  program
+    .command('close')
+    .description('Cierra el servicio local en segundo plano del Kit.')
+    .action(async () => {
+      const stopped = await stopPanelDaemon();
+      console.log(
+        stopped
+          ? 'Servicio local de Uxideoar cerrado.'
+          : 'No había ningún servicio local en segundo plano activo.',
+      );
+    });
+
+  program
+    .command('shortcuts')
+    .alias('accesos')
+    .description(
+      'Configura accesos directos (menú de aplicaciones, escritorio, barra/dock) sin terminal.',
+    )
+    .option(
+      '--set <list>',
+      'Lista separada por comas: menu,desktop,taskbar (o "none" para quitar todos)',
+    )
+    .option('--remove', 'Elimina todos los accesos directos creados')
+    .option('--json', 'Salida JSON')
+    .action(
+      async (options: { set?: string; remove?: boolean; json?: boolean }) => {
+        const shortcuts = new ShortcutsService();
+        if (options.remove) {
+          const res = await shortcuts.removeAll();
+          if (options.json) console.log(JSON.stringify(res, null, 2));
+          else console.log('Accesos directos eliminados.');
+          return;
+        }
+        if (typeof options.set === 'string') {
+          const types = parseShortcutTypes(options.set);
+          const res = await shortcuts.apply(types);
+          if (options.json) {
+            console.log(JSON.stringify(res, null, 2));
+            return;
+          }
+          const active = res.status.options
+            .filter(o => o.installed)
+            .map(o => o.label);
+          console.log(
+            active.length > 0
+              ? `Accesos directos configurados: ${active.join(', ')}.`
+              : 'No se dejaron accesos directos activos.',
+          );
+          for (const warn of res.warnings) {
+            console.warn(`Aviso: ${warn}`);
+          }
+          return;
+        }
+        const status = await shortcuts.getStatus();
+        if (options.json) {
+          console.log(JSON.stringify(status, null, 2));
+          return;
+        }
+        for (const opt of status.options) {
+          const mark = opt.installed ? '[x]' : '[ ]';
+          console.log(`${mark} ${opt.label} (${opt.type})`);
+          if (opt.note) console.log(`    ${opt.note}`);
+        }
+      },
+    );
 
   program
     .command('link')

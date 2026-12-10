@@ -27,6 +27,8 @@ REPO="${UXIDEOAR_KIT_REPO:-$REPO_DEFAULT}"
 REQUESTED_VERSION="${VERSION:-${UXIDEOAR_KIT_VERSION:-}}"
 DOWNLOAD_BASE="${UXIDEOAR_KIT_DOWNLOAD_BASE:-}"
 SKIP_DOCKER_CHECK="${UXIDEOAR_KIT_SKIP_DOCKER_CHECK:-0}"
+REQUESTED_SHORTCUTS="${UXIDEOAR_KIT_SHORTCUTS:-}"
+NO_SHORTCUTS=0
 SHOW_HELP=0
 # Global: el trap EXIT debe verlo tras salir de main (set -u).
 INSTALL_TMP=""
@@ -38,13 +40,14 @@ Instala Uxideoar Kit desde el GitHub Release correspondiente.
 Uso:
   curl -fsSL https://github.com/uxlelmar-eaac/uxideoar-kit/releases/latest/download/install.sh | bash
   curl -fsSL …/install.sh | bash -s -- --version 0.1.0
-  bash install.sh [--version X] [--help]
+  bash install.sh [--version X] [--shortcuts menu,desktop,taskbar] [--no-shortcuts] [--help]
 
 Variables de entorno:
   VERSION / UXIDEOAR_KIT_VERSION   Versión (sin v). Por defecto: latest.
   UXIDEOAR_KIT_HOME                Directorio de datos del Kit.
   UXIDEOAR_KIT_DOWNLOAD_BASE       Base URL de artefactos (tests).
   UXIDEOAR_KIT_SKIP_DOCKER_CHECK=1 Omite la comprobación de Docker.
+  UXIDEOAR_KIT_SHORTCUTS           Accesos directos sin preguntar (ej: menu,desktop).
 EOF
 }
 
@@ -61,6 +64,18 @@ while [[ $# -gt 0 ]]; do
       fi
       REQUESTED_VERSION="$2"
       shift 2
+      ;;
+    --shortcuts | --accesos)
+      if [[ -z "${2:-}" ]]; then
+        echo "${RED}Error: --shortcuts requiere un valor (ej: menu,desktop).${NC}" >&2
+        exit 1
+      fi
+      REQUESTED_SHORTCUTS="$2"
+      shift 2
+      ;;
+    --no-shortcuts | --sin-accesos)
+      NO_SHORTCUTS=1
+      shift
       ;;
     *)
       echo "${RED}Opción desconocida: $1${NC}" >&2
@@ -328,6 +343,10 @@ main() {
   extracted="$(find "$stage" -mindepth 1 -maxdepth 1 -type d | head -n1)"
   [[ -n "$extracted" ]] || fail "El archivo descargado no contiene un directorio de paquete."
 
+  if [[ -x "${BIN_DIR}/uxideoar-kit" && -z "$DOWNLOAD_BASE" ]]; then
+    "${BIN_DIR}/uxideoar-kit" close >/dev/null 2>&1 || true
+  fi
+
   app_dir="${home_dir}/app"
   rm -rf "${home_dir}/app.next"
   mv "$extracted" "${home_dir}/app.next"
@@ -336,6 +355,7 @@ main() {
 
   copy_compose_into_home "$home_dir" "$app_dir"
   install_wrapper "$app_dir" "$platform"
+  configure_shortcuts "$home_dir" "$app_dir"
 
   echo
   echo "Instalación completada."
@@ -345,9 +365,62 @@ main() {
   fi
   echo
   echo "Siguiente paso:"
-  echo "  uxideoar-kit open"
-  echo "  # auto-inicia Docker y abre Uxideoar directo en http://127.0.0.1:3080/app"
-  echo "  # la configuración del stack vive dentro de la app (sección Motor local)"
+  echo "  Abre Uxideoar desde el acceso directo o ejecuta: uxideoar-kit open"
+  echo "  # se inicia en segundo plano (sin terminal) en http://127.0.0.1:3080/app"
+  echo "  # puedes cambiar tus accesos directos luego con: uxideoar-kit shortcuts --set menu,desktop"
+}
+
+configure_shortcuts() {
+  local home_dir="$1"
+  local app_dir="$2"
+
+  if [[ "$NO_SHORTCUTS" -eq 1 ]]; then
+    return 0
+  fi
+
+  # En tests de smoke con fixture mínimo no invocamos shortcuts.
+  if [[ -n "$DOWNLOAD_BASE" && -z "$REQUESTED_SHORTCUTS" ]]; then
+    return 0
+  fi
+
+  if [[ -f "${app_dir}/icon.png" ]]; then
+    cp -f "${app_dir}/icon.png" "${home_dir}/icon.png" 2>/dev/null || true
+  fi
+  if [[ -f "${app_dir}/icon.ico" ]]; then
+    cp -f "${app_dir}/icon.ico" "${home_dir}/icon.ico" 2>/dev/null || true
+  fi
+
+  local spec="$REQUESTED_SHORTCUTS"
+  if [[ -z "$spec" ]]; then
+    if [[ -z "${CI:-}" && -r /dev/tty && -w /dev/tty ]]; then
+      echo
+      echo "¿Dónde quieres crear accesos directos de Uxideoar (para abrir sin terminal)?"
+      echo "  1) Menú de aplicaciones (cajón de apps) [predeterminado]"
+      echo "  2) Menú de aplicaciones + Escritorio"
+      echo "  3) Menú de aplicaciones + Escritorio + Barra de tareas / Dock"
+      echo "  4) Ninguno (solo desde terminal)"
+      local choice=""
+      printf "Elige una opción [1-4] (Enter = 1): " >/dev/tty
+      IFS= read -r choice </dev/tty || choice="1"
+      case "${choice:-1}" in
+        1) spec="menu" ;;
+        2) spec="menu,desktop" ;;
+        3) spec="menu,desktop,taskbar" ;;
+        4) spec="none" ;;
+        *) spec="menu" ;;
+      esac
+    elif [[ -z "${CI:-}" ]]; then
+      spec="menu"
+    else
+      return 0
+    fi
+  fi
+
+  if [[ "$spec" == "none" || "$spec" == "ninguno" ]]; then
+    return 0
+  fi
+
+  UXIDEOAR_KIT_HOME="$home_dir" "${BIN_DIR}/uxideoar-kit" shortcuts --set "$spec" || true
 }
 
 main

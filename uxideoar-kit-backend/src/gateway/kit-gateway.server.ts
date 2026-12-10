@@ -6,7 +6,8 @@ import http, {
 import net from 'node:net';
 import { renderSplashHtml } from './splash.html';
 
-export type AutoStartState = 'idle' | 'starting' | 'ready' | 'error';
+export type AutoStartState =
+  'idle' | 'starting' | 'ready' | 'error' | 'auth_required';
 
 export interface KitGatewayOptions {
   /** Host donde escucha el gateway (predeterminado: 127.0.0.1). */

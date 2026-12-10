@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { isKitApiError, kitApi, motorLocalKeys } from '../api/kitApi';
+import type { ShortcutType } from '../api/kitTypes';
 import {
   Banner,
   Button,
@@ -20,8 +21,18 @@ export function SettingsTab() {
     queryKey: motorLocalKeys.config,
     queryFn: kitApi.config,
   });
+  const shortcutsQuery = useQuery({
+    queryKey: motorLocalKeys.shortcuts,
+    queryFn: kitApi.shortcutsStatus,
+  });
   const [uiPort, setUiPort] = useState('');
   const [lanMode, setLanMode] = useState(false);
+  const [selectedShortcuts, setSelectedShortcuts] = useState<ShortcutType[]>(
+    [],
+  );
+  const [shortcutWarnings, setShortcutWarnings] = useState<readonly string[]>(
+    [],
+  );
   const [resetOpen, setResetOpen] = useState(false);
   const [keepRoot, setKeepRoot] = useState(true);
   const [uninstallOpen, setUninstallOpen] = useState(false);
@@ -35,6 +46,15 @@ export function SettingsTab() {
     setLanMode(configQuery.data.bindHost === '0.0.0.0');
   }, [configQuery.data]);
 
+  useEffect(() => {
+    if (!shortcutsQuery.data) return;
+    setSelectedShortcuts(
+      shortcutsQuery.data.options
+        .filter(option => option.installed)
+        .map(option => option.type),
+    );
+  }, [shortcutsQuery.data]);
+
   const invalidate = (): void => {
     void queryClient.invalidateQueries({ queryKey: motorLocalKeys.config });
     void queryClient.invalidateQueries({ queryKey: motorLocalKeys.status });
@@ -47,6 +67,15 @@ export function SettingsTab() {
         bindHost: lanMode ? '0.0.0.0' : '127.0.0.1',
       }),
     onSuccess: invalidate,
+  });
+  const shortcutsMutation = useMutation({
+    mutationFn: () => kitApi.updateShortcuts(selectedShortcuts),
+    onSuccess: result => {
+      setShortcutWarnings(result.warnings);
+      void queryClient.invalidateQueries({
+        queryKey: motorLocalKeys.shortcuts,
+      });
+    },
   });
   const resetMutation = useMutation({
     mutationFn: () => kitApi.resetData(keepRoot),
@@ -128,6 +157,58 @@ export function SettingsTab() {
             }}
           >
             {copied ? '¡Copiada!' : 'Copiar ruta'}
+          </Button>
+        </div>
+      </Card>
+
+      <Card title='Accesos directos'>
+        <p className={styles.muted}>
+          Abre Uxideoar sin abrir una terminal, desde el menú de aplicaciones,
+          el escritorio o la barra de tareas.
+        </p>
+        {shortcutsQuery.isPending ? (
+          <Spinner label='Comprobando accesos directos…' />
+        ) : null}
+        {isKitApiError(shortcutsMutation.error) ? (
+          <Banner tone='error'>{shortcutsMutation.error.message}</Banner>
+        ) : null}
+        {shortcutsMutation.isSuccess ? (
+          <Banner tone='success'>Accesos directos actualizados.</Banner>
+        ) : null}
+        {shortcutWarnings.map(warn => (
+          <Banner key={warn} tone='warning'>
+            {warn}
+          </Banner>
+        ))}
+        {shortcutsQuery.data?.options.map(option => {
+          const checked = selectedShortcuts.includes(option.type);
+          return (
+            <Switch
+              key={option.type}
+              checked={checked}
+              disabled={!option.supported}
+              disabledReason={option.note}
+              label={option.label}
+              description={option.note || option.path}
+              onChange={next => {
+                setSelectedShortcuts(prev =>
+                  next
+                    ? prev.includes(option.type)
+                      ? prev
+                      : [...prev, option.type]
+                    : prev.filter(item => item !== option.type),
+                );
+              }}
+            />
+          );
+        })}
+        <div className={styles.row}>
+          <Button
+            onClick={() => shortcutsMutation.mutate()}
+            loading={shortcutsMutation.isPending}
+            disabled={shortcutsQuery.isPending || !shortcutsQuery.data}
+          >
+            Guardar accesos directos
           </Button>
         </div>
       </Card>

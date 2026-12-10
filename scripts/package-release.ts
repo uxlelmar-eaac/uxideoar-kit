@@ -253,6 +253,28 @@ const packageTarget = async (
   await cp(path.join(ROOT, 'compose.kit.yml'), path.join(pkgDir, 'compose.kit.yml'));
   await cp(path.join(ROOT, '.env.kit.example'), path.join(pkgDir, '.env.kit.example'));
   await cp(path.join(ROOT, 'README.md'), path.join(pkgDir, 'README.md'));
+  const iconPng = path.join(
+    ROOT,
+    'product-frontend',
+    'public',
+    'images',
+    'favicon',
+    'android-chrome-512x512.png',
+  );
+  const iconIco = path.join(
+    ROOT,
+    'product-frontend',
+    'public',
+    'images',
+    'favicon',
+    'favicon.ico',
+  );
+  if (await exists(iconPng)) {
+    await cp(iconPng, path.join(pkgDir, 'icon.png'));
+  }
+  if (await exists(iconIco)) {
+    await cp(iconIco, path.join(pkgDir, 'icon.ico'));
+  }
   const docsDir = path.join(pkgDir, 'docs');
   await mkdir(docsDir, { recursive: true });
   await cp(path.join(ROOT, 'docs'), docsDir, { recursive: true });

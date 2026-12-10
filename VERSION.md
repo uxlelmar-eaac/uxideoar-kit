@@ -1,7 +1,7 @@
 # Versión del Kit
 
 ```yaml
-version: 0.3.0
+version: 0.3.1
 fecha: 2026-12-09
 ```
 
@@ -10,6 +10,13 @@ y la documenta el CHANGELOG). Las imágenes Docker del producto usan esta
 misma versión como etiqueta (`KIT_VERSION`).
 
 ## Historial
+
+- `0.3.1` — Vinculación e inicio de sesión directo desde la pantalla inicial
+  (resuelve el bloqueo en instalación limpia cuando `kitMode: cloud-agent` aún
+  no tiene cuenta vinculada), ejecución en segundo plano sin ventana de
+  terminal (`uxideoar-kit open` / `close`), y accesos directos configurables
+  para Menú de aplicaciones, Escritorio y Barra/Dock (desde el instalador, CLI
+  `uxideoar-kit shortcuts` y la pestaña **Ajustes** en Motor local).
 
 - `0.3.0` — Experiencia unificada en una sola URL (`http://127.0.0.1:3080/app`):
   gateway local en el host con auto-inicio del stack Docker, pantalla mínima de

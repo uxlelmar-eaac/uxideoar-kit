@@ -117,3 +117,26 @@ export interface UninstallResult {
   readonly purgedData: boolean;
   readonly purgedImages: boolean;
 }
+
+export type ShortcutType = 'menu' | 'desktop' | 'taskbar';
+
+export interface ShortcutOption {
+  readonly type: ShortcutType;
+  readonly label: string;
+  readonly supported: boolean;
+  readonly installed: boolean;
+  readonly path?: string;
+  readonly note?: string;
+}
+
+export interface ShortcutsStatus {
+  readonly platform: 'linux' | 'darwin' | 'win32';
+  readonly launcherPath: string | null;
+  readonly iconPath: string | null;
+  readonly options: readonly ShortcutOption[];
+}
+
+export interface ApplyShortcutsResult {
+  readonly status: ShortcutsStatus;
+  readonly warnings: readonly string[];
+}

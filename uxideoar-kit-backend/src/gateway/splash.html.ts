@@ -1,7 +1,7 @@
 /**
- * Pantalla mínima de arranque / recuperación servida por el gateway local en
- * `127.0.0.1:<KIT_UI_PORT>` únicamente cuando el contenedor de la app aún se
- * está iniciando, está detenido o Docker falló.
+ * Pantalla mínima de arranque, vinculación inicial y recuperación servida por
+ * el gateway local en `127.0.0.1:<KIT_UI_PORT>` únicamente cuando el contenedor
+ * de la app aún no está listo, requiere iniciar sesión en la nube o Docker falló.
  *
  * En cuanto la app responde en el puerto interno, recarga automáticamente en
  * `/app` sin intervención del usuario.
@@ -17,6 +17,7 @@ export const renderSplashHtml = (): string => `<!DOCTYPE html>
       color-scheme: light dark;
       --bg: #0f111a;
       --surface: #171a26;
+      --surface-soft: rgba(255, 255, 255, 0.03);
       --border: rgba(255, 255, 255, 0.1);
       --ink: #f3f5fc;
       --muted: #98a2b8;
@@ -30,6 +31,7 @@ export const renderSplashHtml = (): string => `<!DOCTYPE html>
       :root {
         --bg: #f4f5fb;
         --surface: #ffffff;
+        --surface-soft: rgba(15, 17, 26, 0.03);
         --border: rgba(15, 17, 26, 0.1);
         --ink: #121526;
         --muted: #5a6378;
@@ -48,7 +50,7 @@ export const renderSplashHtml = (): string => `<!DOCTYPE html>
     }
     .card {
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -137,6 +139,71 @@ export const renderSplashHtml = (): string => `<!DOCTYPE html>
       margin-bottom: 16px;
       white-space: pre-wrap;
     }
+    .authPanel {
+      display: none;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      margin-bottom: 16px;
+    }
+    .authPanel p {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .pairActiveBox {
+      display: none;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .pairCode {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      margin: 4px 0 12px;
+    }
+    .pairLink {
+      display: inline-block;
+      color: #8b82ff;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      margin-bottom: 12px;
+    }
+    .pairLink:hover { text-decoration: underline; }
+    .pairHint {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+    .advancedDetails {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .advancedDetails summary {
+      cursor: pointer;
+      user-select: none;
+    }
+    .advancedDetails input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+    }
     .actions {
       display: flex;
       gap: 10px;
@@ -201,6 +268,43 @@ export const renderSplashHtml = (): string => `<!DOCTYPE html>
     </div>
 
     <div class="errorBox" id="errorBox"></div>
+
+    <section class="authPanel" id="authPanel">
+      <p id="authIntro">
+        Inicia sesión en Uxideoar Web para vincular este equipo y activar el motor local.
+      </p>
+      <div class="actions">
+        <button class="primary" id="pairStartBtn" type="button">Iniciar sesión y vincular</button>
+      </div>
+
+      <div class="pairActiveBox" id="pairActiveBox">
+        <div class="subtitle">Código de vinculación</div>
+        <div class="pairCode" id="pairCode"></div>
+        <div>
+          <a class="pairLink" id="pairOpenLink" href="#" target="_blank" rel="noopener noreferrer">
+            Abrir Uxideoar Web para autorizar ↗
+          </a>
+        </div>
+        <p class="pairHint" id="pairHint">
+          Autoriza este equipo en la pestaña que se abrió. Detectaremos la vinculación automáticamente.
+        </p>
+        <div class="actions">
+          <button class="primary" id="pairConfirmBtn" type="button">Ya autoricé en la web</button>
+          <button class="secondary" id="pairResetBtn" type="button">Generar otro código</button>
+        </div>
+      </div>
+
+      <details class="advancedDetails">
+        <summary>Opciones avanzadas (URL de servidor)</summary>
+        <input
+          id="cloudUrlInput"
+          type="url"
+          placeholder="https://api.uxideoar.com (opcional)"
+          autocomplete="off"
+        />
+      </details>
+    </section>
+
     <ul class="containers" id="containers"></ul>
 
     <div class="actions">
@@ -219,6 +323,16 @@ export const renderSplashHtml = (): string => `<!DOCTYPE html>
     const statusDetail = document.getElementById('statusDetail');
     const spinner = document.getElementById('spinner');
     const errorBox = document.getElementById('errorBox');
+    const authPanel = document.getElementById('authPanel');
+    const authIntro = document.getElementById('authIntro');
+    const pairStartBtn = document.getElementById('pairStartBtn');
+    const pairActiveBox = document.getElementById('pairActiveBox');
+    const pairCodeEl = document.getElementById('pairCode');
+    const pairOpenLink = document.getElementById('pairOpenLink');
+    const pairHint = document.getElementById('pairHint');
+    const pairConfirmBtn = document.getElementById('pairConfirmBtn');
+    const pairResetBtn = document.getElementById('pairResetBtn');
+    const cloudUrlInput = document.getElementById('cloudUrlInput');
     const containersEl = document.getElementById('containers');
     const startBtn = document.getElementById('startBtn');
     const doctorBtn = document.getElementById('doctorBtn');
@@ -226,6 +340,11 @@ export const renderSplashHtml = (): string => `<!DOCTYPE html>
     const doctorList = document.getElementById('doctorList');
 
     let startingManually = false;
+    let manualStartError = null;
+    let pairingError = null;
+    let activePair = null;
+    let pairPollTimer = null;
+    let checkingPair = false;
 
     function showError(msg) {
       if (!msg) {
@@ -235,6 +354,22 @@ export const renderSplashHtml = (): string => `<!DOCTYPE html>
       }
       errorBox.style.display = 'block';
       errorBox.textContent = msg;
+    }
+
+    function stopPairPolling() {
+      if (pairPollTimer) {
+        clearInterval(pairPollTimer);
+        pairPollTimer = null;
+      }
+    }
+
+    function resetPairingUi() {
+      stopPairPolling();
+      activePair = null;
+      pairActiveBox.style.display = 'none';
+      pairStartBtn.style.display = 'inline-block';
+      pairStartBtn.disabled = false;
+      pairStartBtn.textContent = 'Iniciar sesión y vincular';
     }
 
     function renderContainers(list) {
@@ -251,12 +386,125 @@ export const renderSplashHtml = (): string => `<!DOCTYPE html>
       }
     }
 
+    async function triggerStartStack() {
+      startingManually = true;
+      manualStartError = null;
+      pairingError = null;
+      startBtn.disabled = true;
+      authPanel.style.display = 'none';
+      spinner.style.display = 'block';
+      showError(null);
+      statusTitle.textContent = 'Iniciando Uxideoar…';
+      statusDetail.textContent = 'Esto puede tardar unos segundos la primera vez.';
+      try {
+        const res = await fetch('/api/kit/stack/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: '{}',
+        });
+        if (!res.ok) {
+          const body = await res.json().catch(() => ({}));
+          throw new Error(body.message || body.error || 'No se pudo iniciar el stack.');
+        }
+      } catch (err) {
+        startingManually = false;
+        manualStartError = err && err.message ? err.message : String(err);
+        showError(manualStartError);
+      } finally {
+        startBtn.disabled = false;
+      }
+    }
+
+    async function startPairing() {
+      pairingError = null;
+      showError(null);
+      pairStartBtn.disabled = true;
+      pairStartBtn.textContent = 'Generando enlace…';
+      try {
+        const customUrl = cloudUrlInput.value.trim();
+        const payload = customUrl ? { cloudApiUrl: customUrl } : {};
+        const res = await fetch('/api/kit/cloud/pair/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(body.message || body.error || 'No se pudo iniciar la vinculación con la nube.');
+        }
+        activePair = {
+          code: body.code,
+          connectWebUrl: body.connectWebUrl,
+          cloudApiUrl: customUrl || undefined,
+        };
+        pairCodeEl.textContent = body.code;
+        pairOpenLink.setAttribute('href', body.connectWebUrl);
+        pairHint.textContent = 'Autoriza este equipo en la pestaña que se abrió. Detectaremos la vinculación automáticamente.';
+        pairStartBtn.style.display = 'none';
+        pairActiveBox.style.display = 'block';
+        window.open(body.connectWebUrl, '_blank', 'noopener,noreferrer');
+
+        stopPairPolling();
+        pairPollTimer = setInterval(() => { void checkPairing(false); }, 2500);
+      } catch (err) {
+        pairingError = err && err.message ? err.message : String(err);
+        showError(pairingError);
+        pairStartBtn.disabled = false;
+        pairStartBtn.textContent = 'Iniciar sesión y vincular';
+      }
+    }
+
+    async function checkPairing(isManual) {
+      if (!activePair || checkingPair) return;
+      checkingPair = true;
+      if (isManual) {
+        pairConfirmBtn.disabled = true;
+        pairConfirmBtn.textContent = 'Verificando…';
+      }
+      try {
+        const payload = {
+          code: activePair.code,
+          ...(activePair.cloudApiUrl ? { cloudApiUrl: activePair.cloudApiUrl } : {}),
+        };
+        const res = await fetch('/api/kit/cloud/pair/exchange', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(body.message || body.error || 'El código expiró o no es válido. Genera uno nuevo.');
+        }
+        if (body.status === 'approved') {
+          resetPairingUi();
+          statusTitle.textContent = '¡Cuenta vinculada!';
+          statusDetail.textContent = 'Iniciando el motor local de Uxideoar…';
+          await triggerStartStack();
+          return;
+        }
+        if (isManual) {
+          pairHint.textContent = 'Aún pendiente de aprobación en la web. Inicia sesión y autoriza el código en la pestaña abierta.';
+        }
+      } catch (err) {
+        stopPairPolling();
+        pairingError = err && err.message ? err.message : String(err);
+        showError(pairingError);
+      } finally {
+        checkingPair = false;
+        if (isManual) {
+          pairConfirmBtn.disabled = false;
+          pairConfirmBtn.textContent = 'Ya autoricé en la web';
+        }
+      }
+    }
+
     async function poll() {
       try {
         const gwRes = await fetch('/_kit-gateway/health', { cache: 'no-store' });
         const gw = await gwRes.json();
 
         if (gw.stackReady) {
+          stopPairPolling();
           statusTitle.textContent = '¡Listo! Abriendo Uxideoar…';
           statusDetail.textContent = 'Redirigiendo a tu espacio de trabajo.';
           const target = window.location.pathname.startsWith('/app')
@@ -266,13 +514,40 @@ export const renderSplashHtml = (): string => `<!DOCTYPE html>
           return;
         }
 
+        let cloud = null;
         try {
-          const stRes = await fetch('/api/kit/status', { cache: 'no-store' });
+          const [stRes, cloudRes] = await Promise.all([
+            fetch('/api/kit/status', { cache: 'no-store' }),
+            fetch('/api/kit/cloud/status', { cache: 'no-store' }),
+          ]);
           if (stRes.ok) {
             const st = await stRes.json();
             renderContainers(st.containers);
           }
+          if (cloudRes.ok) {
+            cloud = await cloudRes.json();
+          }
         } catch {}
+
+        const needsAuth =
+          (cloud && cloud.kitMode === 'cloud-agent' && !cloud.linked) ||
+          (!cloud && gw.autoStartState === 'auth_required');
+
+        if (needsAuth && !startingManually) {
+          spinner.style.display = 'none';
+          startBtn.style.display = 'none';
+          authPanel.style.display = 'block';
+          statusTitle.textContent = 'Inicia sesión para activar Uxideoar';
+          statusDetail.textContent = 'Este equipo aún no está vinculado a tu cuenta en la nube.';
+          if (cloud && cloud.cloudWebUrl) {
+            authIntro.textContent =
+              'Inicia sesión en ' + cloud.cloudWebUrl + ' para vincular este equipo y activar el motor local.';
+          }
+          showError(pairingError);
+          return;
+        }
+
+        authPanel.style.display = 'none';
 
         if (gw.autoStartState === 'starting' || startingManually) {
           spinner.style.display = 'block';
@@ -280,19 +555,20 @@ export const renderSplashHtml = (): string => `<!DOCTYPE html>
           statusTitle.textContent = 'Iniciando Uxideoar…';
           statusDetail.textContent = 'Levantando base de datos, API y entorno de trabajo.';
           showError(null);
-        } else if (gw.autoStartState === 'error') {
+        } else if (manualStartError || gw.autoStartState === 'error') {
           spinner.style.display = 'none';
           startBtn.style.display = 'inline-block';
           startBtn.textContent = 'Reintentar inicio';
           statusTitle.textContent = 'No se pudo iniciar el motor local';
           statusDetail.textContent = 'Verifica que Docker esté abierto y vuelve a intentarlo.';
-          showError(gw.autoStartError || 'Error al iniciar el stack.');
+          showError(manualStartError || gw.autoStartError || 'Error al iniciar el stack.');
         } else {
           spinner.style.display = 'none';
           startBtn.style.display = 'inline-block';
           startBtn.textContent = 'Iniciar Uxideoar';
           statusTitle.textContent = 'Motor local detenido';
           statusDetail.textContent = 'Pulsa el botón para iniciar Uxideoar en este equipo.';
+          showError(null);
         }
       } catch {
         statusTitle.textContent = 'Conectando con el motor local…';
@@ -300,26 +576,15 @@ export const renderSplashHtml = (): string => `<!DOCTYPE html>
       }
     }
 
-    startBtn.addEventListener('click', async () => {
-      startingManually = true;
-      startBtn.disabled = true;
-      spinner.style.display = 'block';
+    pairStartBtn.addEventListener('click', () => { void startPairing(); });
+    pairConfirmBtn.addEventListener('click', () => { void checkPairing(true); });
+    pairResetBtn.addEventListener('click', () => {
+      pairingError = null;
       showError(null);
-      statusTitle.textContent = 'Iniciando Uxideoar…';
-      statusDetail.textContent = 'Esto puede tardar unos segundos la primera vez.';
-      try {
-        const res = await fetch('/api/kit/stack/start', { method: 'POST' });
-        if (!res.ok) {
-          const body = await res.json().catch(() => ({}));
-          throw new Error(body.error || 'No se pudo iniciar el stack.');
-        }
-      } catch (err) {
-        startingManually = false;
-        showError(err && err.message ? err.message : String(err));
-      } finally {
-        startBtn.disabled = false;
-      }
+      resetPairingUi();
+      void startPairing();
     });
+    startBtn.addEventListener('click', () => { void triggerStartStack(); });
 
     doctorBtn.addEventListener('click', async () => {
       const visible = doctorPanel.style.display === 'block';
@@ -335,8 +600,17 @@ export const renderSplashHtml = (): string => `<!DOCTYPE html>
         doctorList.innerHTML = '';
         for (const check of report.checks || []) {
           const li = document.createElement('li');
-          li.innerHTML = '<strong>[' + check.status.toUpperCase() + '] ' + check.label + '</strong> — ' + check.detail +
-            (check.remediation ? '<br/><span style="color:var(--muted)">' + check.remediation + '</span>' : '');
+          const strong = document.createElement('strong');
+          strong.textContent = '[' + check.status.toUpperCase() + '] ' + check.label;
+          li.appendChild(strong);
+          li.appendChild(document.createTextNode(' — ' + check.detail));
+          if (check.remediation) {
+            li.appendChild(document.createElement('br'));
+            const span = document.createElement('span');
+            span.style.color = 'var(--muted)';
+            span.textContent = check.remediation;
+            li.appendChild(span);
+          }
           doctorList.appendChild(li);
         }
       } catch {

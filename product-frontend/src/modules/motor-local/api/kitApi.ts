@@ -1,9 +1,12 @@
 import type {
+  ApplyShortcutsResult,
   BackupSummary,
   CloudSyncStatus,
   DoctorReport,
   KitConfig,
   ResetResult,
+  ShortcutType,
+  ShortcutsStatus,
   StackAction,
   StackStatus,
   UninstallResult,
@@ -136,6 +139,16 @@ export const kitApi = {
       method: 'POST',
       body: { confirmPhrase: 'DESINSTALAR', purgeData, purgeImages },
     }),
+
+  shortcutsStatus: (): Promise<ShortcutsStatus> =>
+    kitRequest<ShortcutsStatus>('/shortcuts'),
+  updateShortcuts: (
+    types: readonly ShortcutType[],
+  ): Promise<ApplyShortcutsResult> =>
+    kitRequest<ApplyShortcutsResult>('/shortcuts', {
+      method: 'POST',
+      body: { types },
+    }),
 };
 
 export const motorLocalKeys = {
@@ -144,4 +157,5 @@ export const motorLocalKeys = {
   config: ['motor-local', 'config'] as const,
   cloudStatus: ['motor-local', 'cloud-status'] as const,
   backups: ['motor-local', 'backups'] as const,
+  shortcuts: ['motor-local', 'shortcuts'] as const,
 };

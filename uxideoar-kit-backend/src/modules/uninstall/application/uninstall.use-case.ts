@@ -7,6 +7,7 @@ import {
   type DockerCliPort,
 } from '../../../common/infrastructure/docker-cli.port';
 import { acquireOperationLock } from '../../../common/infrastructure/process-lock.adapter';
+import { ShortcutsService } from '../../shortcuts/application/shortcuts.service';
 
 /**
  * Desinstalación, en tres niveles:
@@ -65,6 +66,8 @@ export class UninstallUseCase {
           );
         }
       }
+
+      await new ShortcutsService().removeAll().catch(() => undefined);
 
       if (options.purgeData) {
         await rm(kitHome(), { recursive: true, force: true });
